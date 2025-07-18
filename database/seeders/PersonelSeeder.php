@@ -16,43 +16,41 @@ class PersonelSeeder extends Seeder
         //
         DB::table('personels')->insert([
             [
-                'nrp' => '123456789',
+                'nrp' => '1234567890',
                 'name' => 'John Doe',
-                'email' => 'fasfas@gmail.com',
-                'phone' => '08123456789',
-                'address' => 'Jl. Contoh No. 1',
+                'email' => 'adsa@dsas.com',
+                'phone' => '081234567890',
+                'address' => '123 Main St, City, Country',
                 'date_of_birth' => '1990-01-01',
-                'religion_id' => '1', // Assuming '1' corresponds to Islam in the religions table
-                'marital_status_id' => '1',
-                'photo' => 'path/to/photo1.jpg',
-                'rank' => 'Junior',
-                'position' => 'Software Engineer',
-                'place_of_birth' => 'Jakarta',
-                'actual_department' => 'IT',
+                'religion_id' => 1, // Assuming religion ID 1 exists
+                'marital_status_id' => 1, // Assuming marital status ID 1 exists
+                'photo' => 'path/to/photo.jpg',
+                'rank' => 'Sergeant',
+                'position_code' => 1, // Assuming position code 1 exists
+                'place_of_birth' => 'City, Country',
+                'actual_department' => 'Human Resources',
                 'is_status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'nrp' => '987654321',
+                'nrp' => '0987654321',
                 'name' => 'Jane Smith',
-                'email' => 'dada@gmail.com',
-                'phone' => '08234567890',
-                'address' => 'Jl. Contoh No. 2',
+                'email' => 'ad@dasdsa.com',
+                'phone' => '082345678901',
+                'address' => '456 Elm St, City, Country',
                 'date_of_birth' => '1992-02-02',
-                'religion_id' => '2',
-                'marital_status_id' => '1', // Assuming '1' corresponds to Single in the marital statuses table
+                'religion_id' => 2, // Assuming religion ID 2 exists
+                'marital_status_id' => 2, // Assuming marital status ID 2 exists
                 'photo' => 'path/to/photo2.jpg',
-                'rank' => 'Senior',
-                'position' => 'Project Manager',
-                'place_of_birth' => 'Bandung',
-                'actual_department' => 'Management',
-                'is_status' => 'active',
+                'rank' => 'Lieutenant',
+                'position_code' => 2, // Assuming position code 2 exists
+                'place_of_birth' => 'Another City, Country',
+                'actual_department' => 'IT Department',
+                'is_status' => 'inactive',
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-            // Tambahkan data lain sesuai kebutuhan
         ]);
-        // You can add more personel data here as needed
     }
 }

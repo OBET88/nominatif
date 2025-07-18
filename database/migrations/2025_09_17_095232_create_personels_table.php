@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('personels', function (Blueprint $table) {
             $table->id();
-            $table->string('nrp'); // NRP or NIP
+            $table->string('nrp')->unique();// NRP or NIP
             $table->string('name');
             $table->string('email')->unique();
             $table->string('phone')->nullable();
@@ -26,11 +26,16 @@ return new class extends Migration
 
             $table->string('photo')->nullable(); // Path to the photo file
             $table->string('rank')->nullable(); // e.g., Junior, Senior, Manager // pangkat
-            $table->string('position')->nullable(); // e.g., Software Engineer, Sales Executive //jabatan
+            $table->unsignedInteger('position_code')->nullable()->unique(); // jabatan unik & boleh kosong
             $table->string('place_of_birth')->nullable();           
             $table->string('actual_department')->nullable(); // e.g., HR, IT, Sales //satker nyata
             $table->enum('is_status', ['active', 'inactive'])->default('inactive');
             $table->timestamps();
+
+             // Foreign key ke t_position.code (bukan id)
+            $table->foreign('position_code')->references('code')->on('positions')->onDelete('set null');
+
+            
         });
     }
 

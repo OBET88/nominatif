@@ -29,5 +29,10 @@ class personel extends Model
     {
         return $this->belongsTo(marital_status::class);
     }
+    public function position()
+    {
+        return $this->belongsTo(Position::class, 'positions_code', 'code');
+    }
+
 
 }

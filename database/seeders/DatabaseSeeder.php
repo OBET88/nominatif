@@ -21,10 +21,13 @@ class DatabaseSeeder extends Seeder
         // ]);
  
         $this->call([
-            
-            ReligionsSeeder::class, // Assuming you have a ReligionSeeder
-            MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder
-            PersonelSeeder::class,
+             ReligionsSeeder::class, // Assuming you have a ReligionSeeder
+             MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder         
+             DepartmentSeeder::class, 
+             PositionSeeder::class,      
+             PersonelSeeder::class,
+
+           
         ]);
         // You can add more seeders here as needed
     }

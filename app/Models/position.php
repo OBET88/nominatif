@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class position extends Model
+{
+    /** @use HasFactory<\Database\Factories\PositionFactory> */
+    use HasFactory;
+    protected $fillable = [
+        'code', // Unique code for the position, e.g., POS-001
+        'name', // Name of the position, e.g., Software Engineer, Sales Executive
+        'description', // Optional description of the position
+        'department_id', // Foreign key to departments table
+        'level', // Level of the position, e.g., Junior, Senior, Manager
+        'status', // P for Promosi, M for Mantap
+    ];
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+}
