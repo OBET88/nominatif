@@ -26,7 +26,7 @@ class PersonelSeeder extends Seeder
                 'marital_status_id' => 1, // Assuming marital status ID 1 exists
                 'photo' => 'path/to/photo.jpg',
                 'rank' => 'Sergeant',
-                'position_code' => 1, // Assuming position code 1 exists
+                'position_id' => 1, // Assuming position code 1 exists
                 'place_of_birth' => 'City, Country',
                 'actual_department_id' => '1', // Assuming department ID 1 exists
                 'is_status' => 'active',
@@ -44,7 +44,7 @@ class PersonelSeeder extends Seeder
                 'marital_status_id' => 2, // Assuming marital status ID 2 exists
                 'photo' => 'path/to/photo2.jpg',
                 'rank' => 'Lieutenant',
-                'position_code' => 2, // Assuming position code 2 exists
+                'position_id' => 2, // Assuming position code 2 exists
                 'place_of_birth' => 'Another City, Country',
                 'actual_department_id' => '1', // Assuming department ID 1 exists
                 'is_status' => 'inactive',

@@ -13,29 +13,31 @@ return new class extends Migration
     {
         Schema::create('personels', function (Blueprint $table) {
             $table->id();
-            $table->string('nrp')->unique();// NRP or NIP
+            $table->string('nrp')->unique(); // NRP or NIP
             $table->string('name');
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('address')->nullable();
             $table->date('date_of_birth')->nullable();
             $table->foreignId('religion_id')->nullable()->constrained('religions')->onDelete('set null'); // Foreign key to religions table
-           // $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null'); // Foreign key to marital statuses table
-           // $table->string('marital_status')->nullable(); // e.g., Single, Married, Divorced
-           $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null');
+            // $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null'); // Foreign key to marital statuses table
+            // $table->string('marital_status')->nullable(); // e.g., Single, Married, Divorced
+            $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null');
 
             $table->string('photo')->nullable(); // Path to the photo file
             $table->string('rank')->nullable(); // e.g., Junior, Senior, Manager // pangkat
-            $table->unsignedInteger('position_code')->nullable()->unique(); // jabatan unik & boleh kosong
-            $table->string('place_of_birth')->nullable();           
+            $table->foreignId('position_id')->nullable()->unique()->constrained('positions')->onDelete('set null'); // Foreign key to positions table
+            // $table->unsignedInteger('position_code')->nullable(); // Foreign key to positions table
+            // $table->unsignedInteger('position_code')->nullable()->unique(); // jabatan unik & boleh kosong
+            $table->string('place_of_birth')->nullable();
             $table->foreignId('actual_department_id')->nullable()->constrained('departments')->onDelete('set null'); // Foreign key to departments table
             $table->enum('is_status', ['active', 'inactive'])->default('inactive');
             $table->timestamps();
 
-             // Foreign key ke t_position.code (bukan id)
-            $table->foreign('position_code')->references('code')->on('positions')->onDelete('set null');
+            // Foreign key ke t_position.code (bukan id)
+            // $table->foreign('position_code')->references('code')->on('positions')->onDelete('set null');
 
-            
+
         });
     }
 

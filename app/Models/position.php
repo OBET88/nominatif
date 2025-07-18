@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Position extends Model
-{ 
+{
     /** @use HasFactory<\Database\Factories\PositionFactory> */
     use HasFactory;
     protected $fillable = [
@@ -20,5 +20,9 @@ class Position extends Model
     public function department()
     {
         return $this->hasOne(Department::class);
+    }
+    public function personels()
+    {
+        return $this->hasOne(Personel::class);
     }
 }

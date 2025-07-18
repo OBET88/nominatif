@@ -20,7 +20,7 @@ class Personel extends Model
         'marital_status_id',
         'photo',
         'rank',
-        'positions_code', // Foreign key to the positions table
+        'position_id', // Foreign key to the positions table
     ];
     public function religion()
     {
@@ -39,6 +39,4 @@ class Personel extends Model
     {
         return $this->belongsTo(Department::class);
     }
-
-
 }
