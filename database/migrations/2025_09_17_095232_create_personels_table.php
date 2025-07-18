@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('rank')->nullable(); // e.g., Junior, Senior, Manager // pangkat
             $table->unsignedInteger('position_code')->nullable()->unique(); // jabatan unik & boleh kosong
             $table->string('place_of_birth')->nullable();           
-            $table->string('actual_department')->nullable(); // e.g., HR, IT, Sales //satker nyata
+            $table->foreignId('actual_department_id')->nullable()->constrained('departments')->onDelete('set null'); // Foreign key to departments table
             $table->enum('is_status', ['active', 'inactive'])->default('inactive');
             $table->timestamps();
 

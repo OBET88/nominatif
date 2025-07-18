@@ -5,8 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class position extends Model
-{
+class Position extends Model
+{ 
     /** @use HasFactory<\Database\Factories\PositionFactory> */
     use HasFactory;
     protected $fillable = [
@@ -19,6 +19,6 @@ class position extends Model
     ];
     public function department()
     {
-        return $this->belongsTo(Department::class);
+        return $this->hasOne(Department::class);
     }
 }

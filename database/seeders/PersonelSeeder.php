@@ -28,7 +28,7 @@ class PersonelSeeder extends Seeder
                 'rank' => 'Sergeant',
                 'position_code' => 1, // Assuming position code 1 exists
                 'place_of_birth' => 'City, Country',
-                'actual_department' => 'Human Resources',
+                'actual_department_id' => '1', // Assuming department ID 1 exists
                 'is_status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -46,7 +46,7 @@ class PersonelSeeder extends Seeder
                 'rank' => 'Lieutenant',
                 'position_code' => 2, // Assuming position code 2 exists
                 'place_of_birth' => 'Another City, Country',
-                'actual_department' => 'IT Department',
+                'actual_department_id' => '1', // Assuming department ID 1 exists
                 'is_status' => 'inactive',
                 'created_at' => now(),
                 'updated_at' => now(),
