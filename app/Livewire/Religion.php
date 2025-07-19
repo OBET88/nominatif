@@ -25,11 +25,13 @@ class Religion extends Component
     public $isEdit = false;
     public $id;
     public $cari = '';
+    public $keywordReligion = '';
+    public $keywordDescription = '';
 
     public function save()
     {
         $rules = [
-            'religionsName' => 'required|string|max:255',
+            'religionsName' => 'required|string|max:255|unique:religions,name',
             'description' => 'required|string|max:255',
         ];
 
@@ -45,6 +47,7 @@ class Religion extends Component
             'description.required' => 'Deskripsi wajib diisi!',
             'description.string' => 'Deskripsi harus berupa teks!',
             'description.max' => 'Deskripsi tidak boleh lebih dari 255 karakter!',
+            'religionsName.unique' => 'Nama agama sudah terdaftar!',
         ];
 
         $this->validate($rules, $messages);
@@ -95,13 +98,55 @@ class Religion extends Component
         }
     }
 
+    public function confirmDelete($id)
+    {
+        $this->id = $id;
+        $this->dispatch('open-modal', 'modal-delete');
+    }
+
+    public function delete()
+    {
+        $religion = Religions::find($this->id);
+        if ($religion) {
+            $religion->delete();
+            session()->flash('message', 'Data agama berhasil dihapus.');
+            session()->flash('alert-type', 'success');
+        } else {
+            session()->flash('message', 'Data agama tidak ditemukan.');
+            session()->flash('alert-type', 'danger');
+        }
+
+        $this->dispatch('close-modal');
+    }
+
+    public function searching()
+    {
+        $this->resetPage(); // Reset pagination when searching
+        // $this->cari = $this->keywordReligion;
+    }
+
+    public function resetSearch()
+    {
+        $this->reset(['keywordReligion', 'keywordDescription']);
+        $this->resetPage(); // Reset pagination when resetting search
+    }
+
+
     public function render()
     {
+        $query = Religions::query();
+        if ($this->keywordReligion) {
+            $query->where('name', 'like', '%' . $this->keywordReligion . '%');
+        }
+        if ($this->keywordDescription) {
+            $query->where('description', 'like', '%' . $this->keywordDescription . '%');
+        }
+
         return view(
             'livewire.religion',
             [
                 'headSlot' => 'Religions',
-                'religions' => Religions::orderBy('id', 'desc')->paginate(5)
+                'religions' => $query->orderBy('id', 'desc')->paginate(5)
             ]
         );
     }

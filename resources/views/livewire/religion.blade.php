@@ -9,8 +9,38 @@
             </div>
             <!-- row -->
 
-            {{-- alert --}}
-                @if (session()->has('message'))
+
+    <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Search Form</h4>
+                                <div class="basic-form">
+                                    <form wire:submit.prevent="searching">
+                                        <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                                <label>Religion</label>
+                                                <input type="text" class="form-control" placeholder="Religion" wire:model.defer="keywordReligion">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label>Description</label>
+                                                <input type="text" class="form-control" placeholder="Description" wire:model.defer="keywordDescription">
+                                            </div>
+                                        </div>
+
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                        <button class="btn btn-secondary" type="button" wire:click="resetSearch">Reset</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+            </div>
+            {{-- end search --}}
+    </div>
+
+    {{-- alert --}}
+     @if (session()->has('message'))
                     <div 
                         x-data="{ show: true }" 
                         x-init="setTimeout(() => show = false, 3000)" 
@@ -20,10 +50,11 @@
                     >
                         {{ session('message') }}
                     </div>
-                @endif
-            {{-- end alert --}}
+         @endif
+    {{-- end alert --}}
 
-            <div class="container-fluid">
+
+    <div class="container-fluid">
             {{-- -isi content --}}
                <div class="col-lg-12">
                         <div class="card">
@@ -47,7 +78,7 @@
                                             <tr>
                                                 <th>#</th>
                                                 <th>Religion</th>
-                                                <th>Description</th>
+                                                <th style="width:40%">Description</th>
                                                 <th>Created</th>
                                                
                                                 <th>Tools</th>
@@ -64,12 +95,17 @@
                                                 <td>{{ $religion->created_at }}</td>
                                                 <td>
                                                     {{-- <span class="label gradient-1 rounded">Paid</span> --}}
-                                                    <button type="button" class="label mb-1 btn-warning" wire:click="getOne({{ $religion->id }})" data-toggle="modal" data-target="#modal-form">Edit</button>
+                                                   
+                                                     {{-- <a wire:click="confirmDelete({{ $religion->id }})" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#modal-default">Delete</a> --}}
+
+                                                     <button type="button" class="btn mb-1 btn-rounded btn-outline-warning" wire:click="getOne({{ $religion->id }})" data-toggle="modal" data-target="#modal-form">Edit</button>
+
+                                                     <button type="button" class="btn mb-1 btn-rounded btn-danger" wire:click="confirmDelete({{ $religion->id }})"  data-toggle="modal" data-target="#modal-delete">Delete</button>
                                                 </td>
                                             </tr>
 
                                             
-                                                <a wire:click="confirmDelete({{ $religion->id }})" class="btn btn-danger btn-sm" data-toggle="modal" data-target="#modal-default">Delete</a>
+                                               
                                      @endforeach
                                            
                                         </tbody>
@@ -80,7 +116,7 @@
                         </div>
                     </div>
 
-            </div>
+    </div>
             <!-- #/ container -->
 
 {{-- modal add --}}
@@ -127,6 +163,53 @@
             </div>
         </div>
 {{-- modal add end --}}
+
+
+{{-- modal delete --}}
+      <div wire:ignore.self class="modal fade" id="modal-delete">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">Delete Confirmation</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <p>Are you sure you want to delete this religion?</p>
+            </div>
+            <div class="modal-footer ">
+              <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+              <button wire:click="delete()" type="button" class="btn btn-danger" data-dismiss="modal">Delete</button>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+      </div>
+      <!-- /.modal -->
+
+      {{-- modal delete end --}}
+
+{{-- 
+      <div wire:ignore.self class="modal fade" id="modal-delete" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="modalLabel">Delete Confirmation</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p>Are you sure you want to delete this religion?</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button wire:click="delete()" type="button" class="btn btn-danger">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div> --}}
+
 
 @push('scripts')
 <script>
