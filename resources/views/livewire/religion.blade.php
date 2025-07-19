@@ -39,6 +39,34 @@
             {{-- end search --}}
     </div>
 
+        <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Search Form</h4>
+                                <div class="basic-form">
+                                    <form>
+                                        <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                                <label>Religion</label>
+                                                <input type="text" class="form-control" placeholder="Religion" wire:model.live.debounce.500ms="keywordReligion">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label>Description</label>
+                                                <input type="text" class="form-control" placeholder="Description" wire:model.iive.debounce.500ms="keywordDescription">
+                                            </div>
+                                        </div>
+
+                                       
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+            </div>
+            {{-- end search --}}
+    </div>
+
     {{-- alert --}}
      @if (session()->has('message'))
                     <div 
@@ -60,7 +88,7 @@
                         <div class="card">
                             <div class="card-body">
                             <div class="form-inline justify-content-between">
-                                 <h4 class="card-title
+                                
                                 <h4 class="card-title">{{ $headSlot }}</h4> 
 
                                  {{-- @if (session()->has('message'))

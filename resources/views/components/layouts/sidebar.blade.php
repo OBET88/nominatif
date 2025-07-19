@@ -7,6 +7,11 @@
                             <i class="icon-badge menu-icon"></i><span class="nav-text">Religions</span>
                         </a>
                     </li>
+                     <li>
+                        <a href="/maritalstatus" aria-expanded="false">
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Marital Status</span>
+                        </a>
+                    </li>
 
                     <li class="nav-label">Dashboard</li>
                     <li>
