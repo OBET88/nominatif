@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('positions', function (Blueprint $table) {
             $table->id();
-            $table->unsignedInteger('code')->unique(); // kode posisi yang unik
+            $table->string('code')->unique(); // kode posisi yang unik
             //$table->string('code')->unique(); // Unique code for the position, e.g., POS-001
             $table->string('name'); // Name of the position, e.g., Software Engineer, Sales Executive
             $table->string('description')->nullable(); // Optional description of the position // nama sesuai perpang 73
             $table->foreignId('department_id')->nullable()->constrained('departments')->onDelete('set null'); // Foreign key to departments table
-            $table->string('level')->nullable(); // Level of the position, e.g., Junior, Senior, Manager //jjg pangkat jabatan
-            $table->enum('status', ['P', 'M'])->nullable();//P Promosi M Mantap
+            $table->foreignId('level_id')->nullable()->constrained('levels')->onDelete('set null');; // Level of the position, e.g., Junior, Senior, Manager //jjg pangkat jabatan
+            $table->enum('status', ['P', 'M', '-'])->nullable(); //P Promosi M Mantap
             $table->timestamps();
         });
     }

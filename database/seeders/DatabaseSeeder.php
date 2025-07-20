@@ -19,15 +19,16 @@ class DatabaseSeeder extends Seeder
         //     'name' => 'Test User',
         //     'email' => 'test@example.com',
         // ]);
- 
-        $this->call([
-             ReligionsSeeder::class, // Assuming you have a ReligionSeeder
-             MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder         
-             DepartmentSeeder::class, 
-             PositionSeeder::class,      
-             PersonelSeeder::class,
 
-           
+        $this->call([
+            ReligionsSeeder::class, // Assuming you have a ReligionSeeder
+            MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder         
+            DepartmentSeeder::class,
+            LevelSeeder::class,
+            PositionSeeder::class,
+            PersonelSeeder::class,
+
+
         ]);
         // You can add more seeders here as needed
     }

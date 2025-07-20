@@ -9,10 +9,19 @@
                     </li>
                      <li>
                         <a href="/maritalstatus" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Marital Status</span>
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Marital Statuses</span>
                         </a>
                     </li>
-
+                    <li>
+                        <a href="/department" aria-expanded="false">
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Departments</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/position" aria-expanded="false">
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Positions</span>
+                        </a>
+                    </li>
                     <li class="nav-label">Dashboard</li>
                     <li>
                         <a class="has-arrow" href="javascript:void()" aria-expanded="false">

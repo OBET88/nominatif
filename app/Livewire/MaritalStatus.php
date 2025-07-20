@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 
 use App\Models\MaritalStatus as MaritalStatusModel;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -12,6 +13,10 @@ class MaritalStatus extends Component
 
     use WithPagination;
     protected $paginationTheme = 'bootstrap';
+
+    #[Layout('components.layouts.app', [
+        'title' => 'Religions',
+    ])] //{{-- pengganti ->layout(components.layouts.app) --}}
 
 
     public $maritalStatus;
@@ -111,6 +116,9 @@ class MaritalStatus extends Component
             session()->flash('message', 'Data status pernikahan tidak ditemukan.');
             session()->flash('alert-type', 'danger');
         }
+        $this->reset(['positioncode', 'position', 'description', 'department_id', 'level', 'status', 'isEdit', 'positionId']);
+        $this->resetValidation();
+        $this->dispatch('close-modal');
     }
 
     public function render()

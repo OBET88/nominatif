@@ -118,7 +118,8 @@ class Religion extends Component
             session()->flash('alert-type', 'danger');
         }
         // Reset form
-
+        $this->reset(['positioncode', 'position', 'description', 'department_id', 'level', 'status', 'isEdit', 'positionId']);
+        $this->resetValidation();
         $this->dispatch('close-modal');
     }
 

@@ -1,14 +1,20 @@
 <?php
 
 use App\Livewire\Dashboard;
-use App\Livewire\Religion;
+use App\Livewire\Department;
 use App\Livewire\MaritalStatus;
+use App\Livewire\Position;
+use App\Livewire\Religion;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+
+
+// Route::get('/', function () {
+//     return view('welcome');
+// });
 route::get('/', Dashboard::class)->name('dashboard');
 route::get('/religions', Religion::class)->name('religions');
 route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');
+route::get('/department', Department::class)->name('department');
+route::get('/position', Position::class)->name('position');
 // route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');

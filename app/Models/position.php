@@ -14,12 +14,16 @@ class Position extends Model
         'name', // Name of the position, e.g., Software Engineer, Sales Executive
         'description', // Optional description of the position
         'department_id', // Foreign key to departments table
-        'level', // Level of the position, e.g., Junior, Senior, Manager
+        'level_id', // Level of the position, e.g., Junior, Senior, Manager
         'status', // P for Promosi, M for Mantap
     ];
     public function department()
     {
-        return $this->hasOne(Department::class);
+        return $this->belongsTo(Department::class);
+    }
+    public function level()
+    {
+        return $this->belongsTo(Level::class, 'level_id'); // Assuming 'level' in positions table references 'code' in levels table
     }
     public function personels()
     {

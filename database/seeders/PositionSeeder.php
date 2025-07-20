@@ -20,7 +20,7 @@ class PositionSeeder extends Seeder
                 'name' => 'Software Engineer',
                 'description' => 'Responsible for developing software applications.',
                 'department_id' => 1, // Assuming department ID 1 exists
-                'level' => 'Junior',
+                'level_id' => '1',
                 'status' => 'P', // Promosi
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -30,7 +30,7 @@ class PositionSeeder extends Seeder
                 'name' => 'Project Manager',
                 'description' => 'Oversees project execution and team management.',
                 'department_id' => 2, // Assuming department ID 2 exists
-                'level' => 'Senior',
+                'level_id' => '2',
                 'status' => 'M', // Mantap
                 'created_at' => now(),
                 'updated_at' => now(),
