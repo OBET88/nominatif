@@ -146,7 +146,10 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modalLabel">{{ $isEdit ? 'Edit Position' : 'Add Position' }}</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="save()">
@@ -216,6 +219,7 @@
                        </div>
                   @endif
                   
+                              <button type="button" class="btn btn-default" onclick="closeModalAndReset()">Cancel</button>
 
                                @if ($isEdit)
                                <button type="submit" class="btn btn-danger" >Edit</button>
@@ -238,7 +242,7 @@
             <div class="modal-header">
               <h4 class="modal-title">Delete Confirmation</h4>
               <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">×</span>
+                <span aria-hidden="true">x</span>
               </button>
             </div>
             <div class="modal-body">
@@ -262,26 +266,42 @@
 
 @push('scripts')
 <script>
-    Livewire.on('close-modal', () => {
-        $('#modal-form').modal('hide');
-    });
-</script>
-@endpush
+    // document.addEventListener('livewire:load', function () {
 
-<script>
-    document.addEventListener('livewire:load', function () {
+    //     console.log('Livewire loaded, binding modal events');
+
+    //     // Saat modal ditutup (klik ESC / luar modal)
+    //     $('#modal-form').on('hidden.bs.modal', function () {
+    //         console.log('Modal closed (ESC/click outside)');
+
+    //         // Pastikan Livewire ada baru emit
+    //         if (typeof Livewire !== 'undefined') {
+    //             Livewire.emit('modalClosed');
+    //         } else {
+    //             console.error('Livewire is not defined');
+    //         }
+    //     });
+
+    //     // Saat disuruh close-modal oleh Livewire
+    //     Livewire.on('close-modal', () => {
+    //         $('#modal-form').modal('hide');
+    //     });
+
+    // });
+
+    
+    $(document).ready(function () {
         $('#modal-form').on('hidden.bs.modal', function () {
-            Livewire.emit('modalClosed');
+            console.log('Modal closed manually');
         });
     });
-</script>
 
-<script>
-    Livewire.on('close-modal', () => {
-        $('#modal-form').modal('hide');
-        // $('#modal-delete').modal('hide');
+    const el = document.getElementById('positionModal');
+    el.addEventListener('hidden.bs.modal', function () {
+        @this.$emit('modalClosed');
     });
-</script>
 
+</script>
+@endpush
 
 </div>

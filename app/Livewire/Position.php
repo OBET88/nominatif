@@ -12,29 +12,27 @@ use Livewire\WithPagination;
 class Position extends Component
 {
     use WithPagination;
+
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['modalClosed' => 'resetForm'];
 
-
     #[Layout('components.layouts.app', [
-        'title' => 'Religions',
-    ])] //{{-- pengganti ->layout(components.layouts.app) --}}
+        'title' => 'Positions',
+    ])]
 
-    // Properti untuk menyimpan data posisi
-
+    // Form input
     public $positioncode = '';
     public $position = '';
     public $description = '';
     public $department_id = '';
     public $level_id = '';
     public $status = '';
-    public $isEdit = false; // Untuk menentukan apakah sedang dalam mode edit
-    public $positionId = null; // Untuk menyimpan ID posisi yang sedang diedit
-    public $id; // Untuk menyimpan ID posisi yang akan dihapus
-    // public $department = ''; // Untuk menyimpan nama departemen yang dipilih
 
+    public $isEdit = false;
+    public $positionId = null;
+    public $deleteId = null;
 
-    // Properti untuk menyimpan keyword pencarian
+    // Keyword pencarian
     public $keywordPositionCode = '';
     public $keywordPosition = '';
     public $keywordDescription = '';
@@ -42,56 +40,55 @@ class Position extends Component
     public $keywordLevel = '';
     public $keywordStatus = '';
 
-
-    public function save()
+    public function mount()
     {
-        // Validasi input
-        $rules = [
-            'positioncode' => 'required|unique:positions,code,' . $this->positionId,
+        $this->resetForm();
+    }
+
+    public function rules()
+    {
+        return [
+            'positioncode' => 'required|unique:positions,code,' . ($this->positionId ?? 'NULL'),
             'position' => 'required',
             'description' => 'nullable',
             'department_id' => 'nullable|exists:departments,id',
             'level_id' => 'nullable',
             'status' => 'nullable|in:P,M,-',
         ];
-        if ($this->isEdit && $this->positionId) {
-            $rules['positioncode'] = 'required|unique:positions,code,' . $this->positionId;
-        }
-        $messages = [
+    }
+
+    public function messages()
+    {
+        return [
             'positioncode.required' => 'Kode posisi wajib diisi!',
             'positioncode.unique' => 'Kode posisi sudah terdaftar!',
             'position.required' => 'Nama posisi wajib diisi!',
-            'description.string' => 'Deskripsi harus berupa teks!',
-            'department_id.exists' => 'Departemen yang dipilih tidak valid!',
-            'status.in' => 'Status harus salah satu dari P, M, atau -',
+            'department_id.exists' => 'Departemen tidak valid!',
+            'status.in' => 'Status harus P, M, atau -',
         ];
-        $this->validate($rules, $messages);
+    }
+
+    public function save()
+    {
+        $this->validate();
+
+        $data = [
+            'code' => $this->positioncode,
+            'name' => $this->position,
+            'description' => $this->description,
+            'department_id' => $this->department_id,
+            'level_id' => $this->level_id,
+            'status' => $this->status,
+        ];
+
         if ($this->isEdit && $this->positionId) {
-            // Update
-            $position = ModelsPosition::find($this->positionId);
-            if ($position) {
-                $position->update([
-                    'code' => $this->positioncode,
-                    'name' => $this->position,
-                    'description' => $this->description,
-                    'department_id' => $this->department_id,
-                    'level_id' => $this->level_id,
-                    'status' => $this->status,
-                ]);
-            }
+            ModelsPosition::findOrFail($this->positionId)->update($data);
+            session()->flash('message', 'Data posisi berhasil diperbarui.');
         } else {
-            // Create
-            ModelsPosition::create([
-                'code' => $this->positioncode,
-                'name' => $this->position,
-                'description' => $this->description,
-                'department_id' => $this->department_id,
-                'level_id' => $this->level_id,
-                'status' => $this->status,
-            ]);
+            ModelsPosition::create($data);
+            session()->flash('message', 'Data posisi berhasil disimpan.');
         }
-        session()->flash('message', $this->isEdit ? 'Data posisi berhasil diperbarui.' : 'Data posisi berhasil disimpan.');
-        // Reset form
+
         $this->resetForm();
     }
 
@@ -101,12 +98,13 @@ class Position extends Component
         $this->positionId = $id;
 
         $position = ModelsPosition::find($id);
+
         if ($position) {
             $this->positioncode = $position->code;
             $this->position = $position->name;
             $this->description = $position->description;
             $this->department_id = $position->department_id;
-            $this->level_id = $position->level_id; // Assuming level_id is the foreign key in positions table
+            $this->level_id = $position->level_id;
             $this->status = $position->status;
 
             session()->flash('message_modal', 'Data posisi berhasil dimuat.');
@@ -119,67 +117,87 @@ class Position extends Component
 
     public function confirmDelete($id)
     {
-        $this->id = $id;
-        $this->dispatch('open-modal', 'modal-delete');
+        $this->deleteId = $id;
     }
-
 
     public function delete()
     {
-        $position = ModelsPosition::find($this->id);
+        $position = ModelsPosition::find($this->deleteId);
+
         if ($position) {
             $position->delete();
             session()->flash('message', 'Data posisi berhasil dihapus.');
-            session()->flash('alert-type', 'success');
         } else {
             session()->flash('message', 'Data posisi tidak ditemukan.');
-            session()->flash('alert-type', 'danger');
         }
+
         $this->resetForm();
     }
 
-
     public function resetForm()
     {
-        dd('resetForm terpanggil');
-        $this->reset(['positioncode', 'position', 'description', 'department_id', 'level_id', 'status', 'isEdit', 'positionId']);
+        $this->reset([
+            'positioncode',
+            'position',
+            'description',
+            'department_id',
+            'level_id',
+            'status',
+            'isEdit',
+            'positionId',
+            'deleteId',
+        ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
     }
 
+    public function resetSearch()
+    {
+        $this->reset([
+            'keywordPositionCode',
+            'keywordPosition',
+            'keywordDescription',
+            'keywordDepartmentId',
+            'keywordLevel',
+            'keywordStatus',
+        ]);
+    }
+
     public function render()
     {
-        $query = ModelsPosition::query();
+        $query = ModelsPosition::with(['department', 'level']);
+
         if ($this->keywordPositionCode) {
             $query->where('code', 'like', '%' . $this->keywordPositionCode . '%');
         }
+
         if ($this->keywordPosition) {
             $query->where('name', 'like', '%' . $this->keywordPosition . '%');
         }
+
         if ($this->keywordDescription) {
             $query->where('description', 'like', '%' . $this->keywordDescription . '%');
         }
+
         if ($this->keywordDepartmentId) {
             $query->whereHas('department', function ($q) {
                 $q->where('name', 'like', '%' . $this->keywordDepartmentId . '%');
             });
         }
+
         if ($this->keywordLevel) {
             $query->where('level_id', 'like', '%' . $this->keywordLevel . '%');
         }
+
         if ($this->keywordStatus) {
             $query->where('status', 'like', '%' . $this->keywordStatus . '%');
         }
 
-
-        return view(
-            'livewire.position',
-            [
-                'headSlot' => 'Position',
-                'positions' => $query->orderBy('id', 'desc')->paginate(5),
-                'departments' => Department::all(),
-                'levels' => Level::all(),
-            ]
-        );
+        return view('livewire.position', [
+            'headSlot' => 'Position',
+            'positions' => $query->orderBy('id', 'desc')->paginate(5),
+            'departments' => Department::all(),
+            'levels' => Level::all(),
+        ]);
     }
 }
