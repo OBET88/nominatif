@@ -1,0 +1,362 @@
+<div>
+     <div class="row page-titles mx-0">
+                <div class="col p-md-0">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Home</a> / <a href="/">{{ $headSlot }}</a></li>
+                        {{-- <li class="breadcrumb-item active"><a href="javascript:void(0)">Home</a></li> --}}
+                    </ol>
+                </div>
+            </div>
+            <!-- row -->
+
+
+    <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Search Personel</h4>
+                                <div class="basic-form">
+                                    <form wire:submit.prevent="searching">
+                                        <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                                <label>NRP/NIP</label>
+                                                <input type="text" class="form-control" placeholder="NRP" wire:model.defer="keywordNrp">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label>Name</label>
+                                                <input type="text" class="form-control" placeholder="Name" wire:model.defer="keywordName">
+                                            </div>
+                                        </div>
+
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                        <button class="btn btn-secondary" type="button" wire:click="resetSearch">Reset</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+            </div>
+            {{-- end search --}}
+    </div>
+
+        <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Search Personel</h4>
+                                <div class="basic-form">
+                                    <form>
+                                        <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                                <label>NRP/NIK</label>
+                                                <input type="text" class="form-control" placeholder="NRP" wire:model.live.debounce.500ms="keywordNrp">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label>Name</label>
+                                                <input type="text" class="form-control" placeholder="Name" wire:model.iive.debounce.500ms="keywordName">
+                                            </div>
+                                        </div>
+
+                                       
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+            </div>
+            {{-- end search --}}
+    </div>
+
+    {{-- alert --}}
+     @if (session()->has('message'))
+                    <div 
+                        x-data="{ show: true }" 
+                        x-init="setTimeout(() => show = false, 3000)" 
+                        x-show="show" 
+                        class="alert alert-success alert-dismissible fade show" 
+                        role="alert"
+                    >
+                        {{ session('message') }}
+                    </div>
+         @endif
+    {{-- end alert --}}
+
+
+    <div class="container-fluid">
+            {{-- -isi content --}}
+               <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-body">
+                            <div class="form-inline justify-content-between">
+                                
+                                <h4 class="card-title">{{ $headSlot }}</h4> 
+
+                                 {{-- @if (session()->has('message'))
+                      <div class="alert alert-{{ session('alert-type', 'success') }} alert-dismissible fade show" role="alert">
+                          {{ session('message') }}
+                       </div>
+                  @endif --}}
+
+                                 <button type="button" class="btn mb-1 btn-rounded btn-secondary" data-toggle="modal" data-target="#modal-form"><span class="btn-icon-left"><i class="fa fa-plus color-secondary"></i> </span>Add</button>
+                            </div>
+
+                                <div class="table-responsive">
+                                    <table class="table header-border">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>NRP/NIK</th>
+                                                <th>NAME</th>
+                                                <th>EMAIL</th>
+                                                <th>PHONE</th>
+                                                <th>DATE OF BIRTH</th>
+                                                <th>RANK</th>
+                                                <th>POSITION</th>
+                                                <th>RELIGION</th>
+                                                <th>MARITAL STATUS</th>
+                                                <th>ACTUAL DEPARTMENT</th>
+                                                <th>STATUS</th>
+                                                <th>Tools</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ( $personels as $key => $personel )
+                                            <tr>
+                                                <td>{{ $key + $personels->firstitem() }}</td>
+
+                                                <td>{{ $personel->nrp }}</td>
+                                                <td>{{ $personel->name }}</td>
+                                                <td>{{ $personel->email }}</td>
+                                                <td>{{ $personel->phone }}</td>
+                                                <td>{{ $personel->date_of_birth }}</td>
+                                                <td>{{ $personel->rank }}</td>
+                                                <td>{{ $personel->position->name ?? '-' }}</td>
+                                                <td>{{ $personel->religion->name ?? '-' }}</td>
+                                                <td>{{ $personel->maritalStatus->status ?? '-' }}</td>
+                                                <td>{{ $personel->actual_department->name ??'-' }}</td>
+                                                <td>{{ $personel->is_status }}</td>
+                                                
+                                                <td>
+                                                    
+                                                     <button type="button" class="btn mb-1 btn-rounded btn-outline-warning" wire:click="getOne({{ $personel->id }})" data-toggle="modal" data-target="#modal-form">Edit</button>
+
+                                                     <button type="button" class="btn mb-1 btn-rounded btn-danger" wire:click="confirmDelete({{ $personel->id }})"  data-toggle="modal" data-target="#modal-delete">Delete</button>
+                                                </td>
+                                            </tr>
+
+                                            
+                                               
+                                     @endforeach
+                                           
+                                        </tbody>
+                                    </table>
+                                    {{ $personels->links() }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+    </div>
+            <!-- #/ container -->
+
+{{-- modal add --}}
+        <div wire:ignore.self class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modalLabel">Tambah Personel</h5>
+                        <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">x</button>
+                    </div>
+                    <div class="modal-body">
+                        <form wire:submit.prevent="save()">
+                            <div class="form-group">
+                                <label>NRP</label>
+                                <input type="text" class="form-control" wire:model="nrp" placeholder="Type NRP">
+                                @error('nrp')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                             <div class="form-group">
+                                <label>NAME</label>
+                                <input type="text" class="form-control" wire:model="name" placeholder="Type Name">
+                                @error('name')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>EMAIL</label>
+                                <input type="text" class="form-control" wire:model="email" placeholder="Type eMail">
+                                @error('email')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>PHONE</label>
+                                <input type="text" class="form-control" wire:model="phone" placeholder="Type Phone">
+                                @error('phone')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>ADDRESS</label>
+                                <input type="text" class="form-control" wire:model="address" placeholder="Type Address">
+                                @error('address')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>PLACE OF BIRTH</label>
+                                <input type="text" class="form-control" wire:model="place_of_birth" placeholder="Type Place of Birth">
+                                @error('place_of_birth')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>DATE OF BIRTH</label>
+                                 <input type="date" class="form-control" wire:model="date_of_birth" placeholder="Type Date of Birth" id="mdate">
+                                 @error('date_of_birth')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>RELIGION</label>x
+                                <select class="form-control" wire:model="religion_id">
+                                    <option value="">Select Religion</option>
+                                    @foreach ($religions as $religion)
+                                        <option value="{{ $religion->id }}">{{ $religion->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('religion_id')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>MARITAL STATUS</label>
+                                <select class="form-control" wire:model="marital_status">
+                                    <option value="">Select Marital Status</option>
+                                    @foreach ($maritalStatuses as $maritalStatus)
+                                        <option value="{{ $maritalStatus->id }}">{{ $maritalStatus->status }}</option>
+                                    @endforeach
+                                </select>
+                                @error('marital_status')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>Photo</label>
+                                <input type="text" class="form-control" wire:model="photo" placeholder="Type Photo URL">
+                                @error('photo')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>RANK</label>
+                                <input type="text" class="form-control" wire:model="rank" placeholder="Type Rank">
+                                @error('rank')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>POSITION</label>
+                                <select class="form-control" wire:model="position">
+                                        <option value="">Select Position</option>
+                                        @foreach ($positions as $position)
+                                            <option value="{{ $position->id }}">{{ $position->name }}</option>
+                                        @endforeach
+                                    </select>
+                                @error('position')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>ACTUAL DEPARTMENT</label>
+                                <select class="form-control" wire:model="actual_department">
+                                    <option value="">Select Actual Department</option>
+                                    @foreach ($actualDepartments as $actualDepartment)
+                                        <option value="{{ $actualDepartment->id }}">{{ $actualDepartment->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('actual_department')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>STATUS</label>
+                                <input type="text" class="form-control" wire:model="status" placeholder="Type Status">
+                                @error('status')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="modal-footer form-inline justify-content-between">
+
+                                 @if (session()->has('message_modal'))
+                      <div class="alert alert-{{ session('alert-type', 'success') }} alert-dismissible fade show" role="alert">
+                          {{ session('message_modal') }}
+                       </div>
+                  @endif
+
+                               @if ($isEdit)
+                               <button type="submit" class="btn btn-danger" >Edit</button>
+                               @else
+                               <button type="submit" class="btn btn-secondary" >Save</button>
+                               @endif
+                                  </div>
+                          </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+{{-- modal add end --}}
+
+
+{{-- modal delete --}}
+      <div wire:ignore.self class="modal fade" id="modal-delete">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h4 class="modal-title">Delete Confirmation</h4>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div class="modal-body">
+              <p>Are you sure you want to delete this personel?</p>
+            </div>
+            <div class="modal-footer ">
+              <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+              <button wire:click="delete()" type="button" class="btn btn-danger" data-dismiss="modal">Delete</button>
+            </div>
+          </div>
+          <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+      </div>
+      <!-- /.modal -->
+
+      {{-- modal delete end --}}
+
+
+
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Modal Form
+        $('#modal-form').on('hidden.bs.modal', function () {
+            console.log('Modal Form closed manually');
+            Livewire.dispatch('modalClosed');
+        });
+         //  Saat disuruh close-modal oleh Livewire
+        Livewire.on('close-modal', () => {
+            $('#modal-form').modal('hide');
+        });
+        // Modal Delete
+        $('#modal-delete').on('hidden.bs.modal', function () {
+            console.log('Modal Delete closed manually');
+            Livewire.dispatch('modalClosed');
+        });
+    });
+</script>
+@endpush
+
+</div>

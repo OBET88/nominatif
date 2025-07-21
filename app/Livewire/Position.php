@@ -45,47 +45,64 @@ class Position extends Component
         $this->resetForm();
     }
 
-    public function rules()
-    {
-        return [
-            'positioncode' => 'required|unique:positions,code,' . ($this->positionId ?? 'NULL'),
-            'position' => 'required',
-            'description' => 'nullable',
-            'department_id' => 'nullable|exists:departments,id',
-            'level_id' => 'nullable',
-            'status' => 'nullable|in:P,M,-',
-        ];
-    }
 
-    public function messages()
-    {
-        return [
-            'positioncode.required' => 'Kode posisi wajib diisi!',
-            'positioncode.unique' => 'Kode posisi sudah terdaftar!',
-            'position.required' => 'Nama posisi wajib diisi!',
-            'department_id.exists' => 'Departemen tidak valid!',
-            'status.in' => 'Status harus P, M, atau -',
-        ];
-    }
 
     public function save()
     {
-        $this->validate();
-
-        $data = [
-            'code' => $this->positioncode,
-            'name' => $this->position,
-            'description' => $this->description,
-            'department_id' => $this->department_id,
-            'level_id' => $this->level_id,
-            'status' => $this->status,
+        $rules = [
+            'positioncode' => 'required|string|max:50|unique:positions,code,' . ($this->positionId ?? 'NULL'),
+            'position' => 'required|string|max:255',
+            'description' => 'nullable|string|max:255',
+            'department_id' => 'nullable|exists:departments,id',
+            'level_id' => 'nullable|exists:levels,id',
+            'status' => 'nullable|in:P,M,-',
         ];
 
         if ($this->isEdit && $this->positionId) {
-            ModelsPosition::findOrFail($this->positionId)->update($data);
-            session()->flash('message', 'Data posisi berhasil diperbarui.');
+            $rules['positioncode'] = 'required|string|max:50|unique:positions,code,' . $this->positionId;
+        }
+
+        $messages = [
+            'positioncode.required' => 'Position Code wajib diisi!',
+            'positioncode.string' => 'Position Code harus berupa teks!',
+            'positioncode.max' => 'Position Code tidak boleh lebih dari 50 karakter!',
+            'positioncode.unique' => 'Position Code sudah terdaftar!',
+            'position.required' => 'Position wajib diisi!',
+            'position.string' => 'Position harus berupa teks!',
+            'position.max' => 'Position tidak boleh lebih dari 255 karakter!',
+            'description.string' => 'Deskripsi harus berupa teks!',
+            'description.max' => 'Deskripsi tidak boleh lebih dari 255 karakter!',
+            'department_id.exists' => 'Departemen yang dipilih tidak valid!',
+            'level_id.exists' => 'Level yang dipilih tidak valid!',
+            'status.in' => 'Status harus salah satu dari: P, M, -',
+        ];
+
+        $this->validate($rules, $messages);
+
+        if ($this->isEdit && $this->positionId) {
+            // Update
+            $position = ModelsPosition::find($this->positionId);
+            if ($position) {
+                $position->update([
+                    'code' => $this->positioncode,
+                    'name' => $this->position,
+                    'description' => $this->description,
+                    'department_id' => $this->department_id,
+                    'level_id' => $this->level_id,
+                    'status' => $this->status,
+                ]);
+            }
+            session()->flash('message', 'Data posisi berhasil diperbaharui.');
         } else {
-            ModelsPosition::create($data);
+            // Create
+            ModelsPosition::create([
+                'code' => $this->positioncode,
+                'name' => $this->position,
+                'description' => $this->description,
+                'department_id' => $this->department_id,
+                'level_id' => $this->level_id,
+                'status' => $this->status,
+            ]);
             session()->flash('message', 'Data posisi berhasil disimpan.');
         }
 

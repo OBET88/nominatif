@@ -22,6 +22,12 @@
                             <i class="icon-badge menu-icon"></i><span class="nav-text">Positions</span>
                         </a>
                     </li>
+                    <li class="nav-label">Personel</li>
+                    <li>
+                        <a href="/personel" aria-expanded="false">
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Nominatif</span>
+                        </a>
+                    </li>
                     <li class="nav-label">Dashboard</li>
                     <li>
                         <a class="has-arrow" href="javascript:void()" aria-expanded="false">

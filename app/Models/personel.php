@@ -11,16 +11,20 @@ class Personel extends Model
     use HasFactory;
 
     protected $fillable = [
+        'nrp',
         'name',
         'email',
         'phone',
         'address',
+        'place_of_birth',
         'date_of_birth',
         'religion_id', // Assuming this is a foreign key to the religions table
         'marital_status_id',
         'photo',
         'rank',
         'position_id', // Foreign key to the positions table
+        'actual_department_id', // Foreign key to the departments table
+        'status',
     ];
     public function religion()
     {
@@ -28,7 +32,7 @@ class Personel extends Model
     }
     public function maritalStatus()
     {
-        return $this->belongsTo(Marital_status::class);
+        return $this->belongsTo(MaritalStatus::class);
     }
     public function position()
     {

@@ -79,9 +79,7 @@ class Department extends Component
         }
 
         // Reset fields
-        $this->reset(['department', 'departmentcode', 'description', 'isEdit', 'department_id']);
-        $this->resetValidation();
-        $this->dispatch('close-modal');
+        $this->resetForm();
     }
 
     public function getOne($id)
@@ -118,11 +116,22 @@ class Department extends Component
             session()->flash('message', 'Data departemen tidak ditemukan.');
             session()->flash('alert-type', 'danger');
         }
-        $this->reset(['positioncode', 'position', 'description', 'department_id', 'level', 'status', 'isEdit', 'positionId']);
+
+        $this->resetForm();
+    }
+
+    public function resetForm()
+    {
+        $this->reset([
+            'department',
+            'departmentcode',
+            'description',
+            'department_id',
+            'isEdit',
+        ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
     }
-
     public function render()
     {
         $query = DepartmentModel::query();

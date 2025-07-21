@@ -12,6 +12,7 @@ class Religion extends Component
 
     use WithPagination;
     protected $paginationTheme = 'bootstrap';
+    protected $listeners = ['modalClosed' => 'resetForm'];
 
     #[Layout('components.layouts.app', [
         'title' => 'Religions',
@@ -75,9 +76,7 @@ class Religion extends Component
         }
 
         // Reset form
-        $this->reset(['religionsName', 'description', 'isEdit', 'religion_id']);
-        $this->resetValidation();
-        $this->dispatch('close-modal');
+        $this->resetForm();
     }
 
     public function getOne($id)
@@ -118,9 +117,7 @@ class Religion extends Component
             session()->flash('alert-type', 'danger');
         }
         // Reset form
-        $this->reset(['positioncode', 'position', 'description', 'department_id', 'level', 'status', 'isEdit', 'positionId']);
-        $this->resetValidation();
-        $this->dispatch('close-modal');
+        $this->resetForm();
     }
 
     public function searching()
@@ -129,6 +126,19 @@ class Religion extends Component
         // $this->cari = $this->keywordReligion;
     }
 
+    public function resetForm()
+    {
+        $this->reset([
+            'religionsName',
+            'description',
+            'isEdit',
+            'religion_id',
+            'keywordReligion',
+            'keywordDescription',
+        ]);
+        $this->resetValidation();
+        $this->dispatch('close-modal');
+    }
     public function resetSearch()
     {
         $this->reset(['maritalStatus', 'description', 'isEdit', 'marital_status_id', 'keywordReligion', 'keywordDescription']);

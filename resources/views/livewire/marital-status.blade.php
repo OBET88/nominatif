@@ -203,8 +203,23 @@
 
 @push('scripts')
 <script>
-    Livewire.on('close-modal', () => {
-        $('#modal-form').modal('hide');
+    document.addEventListener('DOMContentLoaded', function () {
+        // Modal Form
+        $('#modal-form').on('hidden.bs.modal', function () {
+            console.log('Modal Form closed manually');
+            Livewire.dispatch('modalClosed');
+        });
+
+                 //  Saat disuruh close-modal oleh Livewire
+        Livewire.on('close-modal', () => {
+            $('#modal-form').modal('hide');
+        });
+
+        // Modal Delete
+        $('#modal-delete').on('hidden.bs.modal', function () {
+            console.log('Modal Delete closed manually');
+            Livewire.dispatch('modalClosed');
+        });
     });
 </script>
 @endpush

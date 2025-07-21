@@ -10,8 +10,17 @@
 
     <!-- Favicon icon -->
     <link rel="icon" type="/assets/image/png" sizes="16x16" href="images/favicon.png">
+
+        <!-- Custom Stylesheet -->
+    <link href="/assets/plugins/bootstrap-material-datetimepicker/css/bootstrap-material-datetimepicker.css" rel="stylesheet">
+
+
+    
+
     <!-- Custom Stylesheet -->
     <link href="/assets/css/style.css" rel="stylesheet">
+    <!-- Custom Stylesheet -->
+    
     
     @livewireStyles
 </head>
@@ -96,6 +105,12 @@
     <script src="/assets/js/gleek.js"></script>
     <script src="/assets/js/styleSwitcher.js"></script>
 
+    <script src="/assets/plugins/moment/moment.js"></script>
+    <script src="/assets/plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>
+    
+    <!-- Date Picker Plugin JavaScript -->
+    <script src="/assets/plugins/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>   
+    <script src="/assets/js/plugins-init/form-pickers-init.js"></script>
 
 
    

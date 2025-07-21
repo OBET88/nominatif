@@ -266,42 +266,26 @@
 
 @push('scripts')
 <script>
-    // document.addEventListener('livewire:load', function () {
-
-    //     console.log('Livewire loaded, binding modal events');
-
-    //     // Saat modal ditutup (klik ESC / luar modal)
-    //     $('#modal-form').on('hidden.bs.modal', function () {
-    //         console.log('Modal closed (ESC/click outside)');
-
-    //         // Pastikan Livewire ada baru emit
-    //         if (typeof Livewire !== 'undefined') {
-    //             Livewire.emit('modalClosed');
-    //         } else {
-    //             console.error('Livewire is not defined');
-    //         }
-    //     });
-
-    //     // Saat disuruh close-modal oleh Livewire
-    //     Livewire.on('close-modal', () => {
-    //         $('#modal-form').modal('hide');
-    //     });
-
-    // });
-
-    
-    $(document).ready(function () {
+    document.addEventListener('DOMContentLoaded', function () {
+        // Modal Form
         $('#modal-form').on('hidden.bs.modal', function () {
-            console.log('Modal closed manually');
+            console.log('Modal Form closed manually');
+            Livewire.dispatch('modalClosed');
+        });
+
+         //  Saat disuruh close-modal oleh Livewire
+        Livewire.on('close-modal', () => {
+            $('#modal-form').modal('hide');
+        });
+
+        // Modal Delete
+        $('#modal-delete').on('hidden.bs.modal', function () {
+            console.log('Modal Delete closed manually');
+            Livewire.dispatch('modalClosed');
         });
     });
-
-    const el = document.getElementById('positionModal');
-    el.addEventListener('hidden.bs.modal', function () {
-        @this.$emit('modalClosed');
-    });
-
 </script>
+
 @endpush
 
 </div>

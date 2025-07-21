@@ -153,7 +153,7 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modalLabel">Tambah Jurusan</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close">x</button>
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="save()">
@@ -241,8 +241,21 @@
 
 @push('scripts')
 <script>
-    Livewire.on('close-modal', () => {
-        $('#modal-form').modal('hide');
+    document.addEventListener('DOMContentLoaded', function () {
+        // Modal Form
+        $('#modal-form').on('hidden.bs.modal', function () {
+            console.log('Modal Form closed manually');
+            Livewire.dispatch('modalClosed');
+        });
+         //  Saat disuruh close-modal oleh Livewire
+        Livewire.on('close-modal', () => {
+            $('#modal-form').modal('hide');
+        });
+        // Modal Delete
+        $('#modal-delete').on('hidden.bs.modal', function () {
+            console.log('Modal Delete closed manually');
+            Livewire.dispatch('modalClosed');
+        });
     });
 </script>
 @endpush

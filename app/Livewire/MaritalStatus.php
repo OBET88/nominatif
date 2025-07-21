@@ -13,6 +13,7 @@ class MaritalStatus extends Component
 
     use WithPagination;
     protected $paginationTheme = 'bootstrap';
+    protected $listeners = ['modalClosed' => 'resetForm'];
 
     #[Layout('components.layouts.app', [
         'title' => 'Religions',
@@ -72,9 +73,7 @@ class MaritalStatus extends Component
         }
 
         // Reset fields
-        $this->reset(['maritalStatus', 'description', 'isEdit', 'marital_status_id']);
-        $this->resetValidation();
-        $this->dispatch('close-modal');
+        $this->resetForm();
     }
 
     public function getOne($id)
@@ -116,11 +115,20 @@ class MaritalStatus extends Component
             session()->flash('message', 'Data status pernikahan tidak ditemukan.');
             session()->flash('alert-type', 'danger');
         }
-        $this->reset(['positioncode', 'position', 'description', 'department_id', 'level', 'status', 'isEdit', 'positionId']);
+        $this->resetForm();
+    }
+
+    public function resetForm()
+    {
+        $this->reset([
+            'maritalStatus',
+            'description',
+            'isEdit',
+            'marital_status_id',
+        ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
     }
-
     public function render()
     {
         $query = MaritalStatusModel::query();
