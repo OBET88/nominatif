@@ -33,14 +33,14 @@ class Personel extends Component
     public $phone;
     public $address;
     public $place_of_birth;
-    public $date_of_birth;
+    public $date_of_birth = null; // Initialize as null to avoid validation issues
     public $religion_id;
     public $marital_status;
     public $position;
     public $rank;
     public $actual_department;
     public $photo;
-    public $status = 'active';
+    public $status;
     public $isEdit = false;
 
 
@@ -50,29 +50,36 @@ class Personel extends Component
         $rules = [
             'nrp' => 'required|unique:personels,nrp',
             'name' => 'required|string|max:255',
-
-            'religion_id' => 'required|string|max:255',
+            'religion_id' => 'required|integer|exists:religions,id',
             'email' => 'required|email|max:255',
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'place_of_birth' => 'required|string|max:255',
-            // 'date_of_birth' => 'required',
-            'marital_status' => 'required|string|max:255',
-            // 'photo' => 'nullable|image|max:2048', // Assuming photo is an image file
-            'position' => 'required|string|max:255',
-            'rank' => 'required|string|max:255',
-            'actual_department' => 'required|exists:departments,id',
+            //'date_of_birth' => 'required|date',
+            'marital_status' => 'required|integer|exists:marital_statuses,id',
+            'position' => 'required|integer|exists:positions,id',
+            'rank' => 'required|integer|exists:ranks,id',
+            'actual_department' => 'required|integer|exists:departments,id', 
             'status' => 'in:active,inactive',
         ];
+        // Pastikan date_of_birth selalu dalam format Y-m-d
+        if (!empty($this->date_of_birth)) {
+            try {
+                $this->date_of_birth = date('Y-m-d', strtotime($this->date_of_birth));
+            } catch (\Exception $e) {
+                $this->date_of_birth = null;
+            }
+        }
 
         if ($this->isEdit && $this->personelId) {
             $rules['nrp'] = 'required|unique:personels,nrp,' . $this->personelId;
+            $rules['position'] = 'required|unique:personels,position_id,' . $this->personelId;
             // $rules['position_id'] = 'required|unique:personels,position_id,' . $this->position;
         }
 
         $messages = [
-            'nrp.required' => 'NRP wajib diisi!',
-            'nrp.unique' => 'NRP sudah terdaftar!',
+            // 'nrp.required' => 'NRP wajib diisi!',
+            // 'nrp.unique' => 'NRP sudah terdaftar!',
             'name.required' => 'Nama wajib diisi!',
             'place_of_birth.required' => 'Tempat lahir wajib diisi!',
             // 'date_of_birth.required' => 'Tanggal lahir wajib diisi!',
@@ -103,11 +110,11 @@ class Personel extends Component
                     'phone' => $this->phone,
                     'address' => $this->address,
                     'place_of_birth' => $this->place_of_birth,
-                    // 'date_of_birth' => $this->date_of_birth,
+                   // 'date_of_birth' => $this->date_of_birth,
                     'religion_id' => $this->religion_id,
                     'marital_status_id' => $this->marital_status,
                     'photo' => $this->photo,
-                    'rank' => $this->rank,
+                    'rank_id' => $this->rank,
                     'position_id' => $this->position,
                     'actual_department_id' => $this->actual_department,
                     'is_status' => $this->status,
@@ -125,11 +132,11 @@ class Personel extends Component
                 'phone' => $this->phone,
                 'address' => $this->address,
                 'place_of_birth' => $this->place_of_birth,
-                // 'date_of_birth' => $this->date_of_birth,
+                'date_of_birth' => $this->date_of_birth,
                 'religion_id' => $this->religion_id,
                 'marital_status_id' => $this->marital_status,
                 'photo' => $this->photo,
-                'rank' => $this->rank,
+                'rank_id' => $this->rank,
                 'position_id' => $this->position,
                 'actual_department_id' => $this->actual_department,
                 'is_status' => $this->status,
@@ -138,6 +145,40 @@ class Personel extends Component
         }
         // Reset fields
         $this->resetForm();
+    }
+
+    public function getOne($personelId)
+    {
+        $this->isEdit = true;
+       // $this->personelId = $id;
+
+      
+
+        $this->isEdit = true;
+        $personel = ModelsPersonel::find($personelId);
+        if ($personel) {
+            $this->personelId = $personel->id;
+            $this->nrp = $personel->nrp;
+            $this->name = $personel->name;
+            $this->email = $personel->email;
+            $this->phone = $personel->phone;
+            $this->address = $personel->address;
+            $this->place_of_birth = $personel->place_of_birth;
+            $this->date_of_birth =$personel->date_of_birth;
+            $this->religion_id = $personel->religion_id;
+            $this->marital_status = $personel->marital_status_id;
+            $this->photo = $personel->photo;
+            $this->rank = $personel->rank_id;
+            $this->position = $personel->position_id;
+            $this->actual_department = $personel->actual_department_id;
+            $this->status = $personel->is_status;
+
+            session()->flash('message_modal', 'Data personel berhasil dimuat.');
+            session()->flash('alert-type', 'success');
+        } else {
+            session()->flash('message_modal', 'Data personel tidak ditemukan.');
+            session()->flash('alert-type', 'danger');
+        }
     }
 
     public function resetForm()

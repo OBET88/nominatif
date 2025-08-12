@@ -294,13 +294,7 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
-                            <div class="form-group">
-                                <label>STATUS</label>
-                                <input type="text" class="form-control" wire:model="status" placeholder="Type Status">
-                                @error('status')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
+
                                 {{-- end kanan --}}
                              </div>
                              </div>
