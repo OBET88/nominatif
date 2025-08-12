@@ -181,6 +181,33 @@ class Personel extends Component
         }
     }
 
+    public function confirmDelete($personelId)
+    {
+        $this->personelId = $personelId;
+        $this->dispatch('open-modal', 'modal-delete');
+    }
+
+    public function delete()
+    {
+        $personel = ModelsPersonel::find($this->personelId);
+        if ($personel) {
+            $personel->delete();
+            // $this->reset(['nrp', 'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth', 'religion_id', 'marital_status', 'rank', 'photo', 'position', 'actual_department', 'status']);
+            // $this->resetValidation();
+            session()->flash('message', 'Data personel berhasil dihapus.');
+            session()->flash('alert-type', 'success');
+        } else {
+            session()->flash('message', 'Data personel tidak ditemukan.');
+            session()->flash('alert-type', 'danger');
+        }
+        // Reset form
+        $this->resetForm();
+    }
+
+    /**
+     * Reset form fields and validation.
+     */
+
     public function resetForm()
     {
         $this->reset([
