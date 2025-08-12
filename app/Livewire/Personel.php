@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\MaritalStatus;
 use App\Models\Personel as ModelsPersonel;
 use App\Models\Religions;
+use App\Models\Rank;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -178,7 +179,8 @@ class Personel extends Component
             'personels' => $query->orderBy('id', 'desc')->paginate(5),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
-            'positions' => Position::all(),
+            'positions' => Position::where('taken', 'N')->get(),
+            'ranks' => Rank::where('active', 'Y')->get(),
             'actualDepartments' => Department::all(),
         ]);
     }

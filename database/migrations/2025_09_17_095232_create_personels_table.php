@@ -25,7 +25,7 @@ return new class extends Migration
             $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null');
 
             $table->string('photo')->nullable(); // Path to the photo file
-            $table->string('rank')->nullable(); // e.g., Junior, Senior, Manager // pangkat
+            $table->foreignId('rank_id')->nullable()->constrained('ranks')->onDelete('set null'); // e.g., Junior, Senior, Manager // pangkat
             $table->foreignId('position_id')->nullable()->unique()->constrained('positions')->onDelete('set null'); // Foreign key to positions table
             // $table->unsignedInteger('position_code')->nullable(); // Foreign key to positions table
             // $table->unsignedInteger('position_code')->nullable()->unique(); // jabatan unik & boleh kosong

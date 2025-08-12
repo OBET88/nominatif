@@ -20,6 +20,7 @@ return new class extends Migration
             $table->foreignId('department_id')->nullable()->constrained('departments')->onDelete('set null'); // Foreign key to departments table
             $table->foreignId('level_id')->nullable()->constrained('levels')->onDelete('set null');; // Level of the position, e.g., Junior, Senior, Manager //jjg pangkat jabatan
             $table->enum('status', ['P', 'M', '-'])->nullable(); //P Promosi M Mantap
+            $table->enum('taken',['Y','N'])->default('N')->nullable(); // User who created the position
             $table->timestamps();
         });
     }

@@ -129,7 +129,8 @@
                                                 <td>{{ $personel->email }}</td>
                                                 <td>{{ $personel->phone }}</td>
                                                 <td>{{ $personel->date_of_birth }}</td>
-                                                <td>{{ $personel->rank }}</td>
+                                                <td>{{ $personel->rank->name ?? '-' }}</td>  {{-- rank nama field di tabel sesuai dengan nama fuction di model personel --}}
+                                               
                                                 <td>{{ $personel->position->name ?? '-' }}</td>
                                                 <td>{{ $personel->religion->name ?? '-' }}</td>
                                                 <td>{{ $personel->maritalStatus->status ?? '-' }}</td>
@@ -161,7 +162,7 @@
 
 {{-- modal add --}}
         <div wire:ignore.self class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
-            <div class="modal-dialog" role="document">
+            <div class="modal-dialog modal-lg" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modalLabel">Tambah Personel</h5>
@@ -169,6 +170,9 @@
                     </div>
                     <div class="modal-body">
                         <form wire:submit.prevent="save()">
+                            <div class="row">
+                            <div class="col-md-6">
+                           
                             <div class="form-group">
                                 <label>NRP</label>
                                 <input type="text" class="form-control" wire:model="nrp" placeholder="Type NRP">
@@ -218,7 +222,12 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
-                            <div class="form-group">
+                           
+
+                             </div>
+                             <div class="col-md-6">
+                                {{-- start kanan --}}
+                                 <div class="form-group">
                                 <label>RELIGION</label>x
                                 <select class="form-control" wire:model="religion_id">
                                     <option value="">Select Religion</option>
@@ -251,7 +260,12 @@
                             </div>
                             <div class="form-group">
                                 <label>RANK</label>
-                                <input type="text" class="form-control" wire:model="rank" placeholder="Type Rank">
+                                 <select class="form-control" wire:model="rank">
+                                        <option value="">Select Rank</option>
+                                        @foreach ($ranks as $rank)
+                                            <option value="{{ $rank->id }}">{{ $rank->name }}</option>
+                                        @endforeach
+                                    </select>
                                 @error('rank')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
@@ -287,6 +301,9 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
+                                {{-- end kanan --}}
+                             </div>
+                             </div>
                             <div class="modal-footer form-inline justify-content-between">
 
                                  @if (session()->has('message_modal'))

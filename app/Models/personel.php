@@ -21,7 +21,7 @@ class Personel extends Model
         'religion_id', // Assuming this is a foreign key to the religions table
         'marital_status_id',
         'photo',
-        'rank',
+        'rank_id',
         'position_id', // Foreign key to the positions table
         'actual_department_id', // Foreign key to the departments table
         'status',
@@ -42,5 +42,9 @@ class Personel extends Model
     public function actual_department()
     {
         return $this->belongsTo(Department::class);
+    }
+    public function rank()
+    {
+        return $this->belongsTo(Rank::class);
     }
 }

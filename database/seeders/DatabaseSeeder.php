@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             DepartmentSeeder::class,
             LevelSeeder::class,
             PositionSeeder::class,
+            RankSeeder::class, // Seeder for ranks
             PersonelSeeder::class,
 
 

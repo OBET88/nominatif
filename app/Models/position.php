@@ -16,6 +16,7 @@ class Position extends Model
         'department_id', // Foreign key to departments table
         'level_id', // Level of the position, e.g., Junior, Senior, Manager
         'status', // P for Promosi, M for Mantap
+        'taken', // Y for Yes, N for No available
     ];
     public function department()
     {
