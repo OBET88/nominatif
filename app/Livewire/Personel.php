@@ -12,10 +12,11 @@ use App\Models\Rank;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
 
 class Personel extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['modalClosed' => 'resetForm'];
@@ -40,14 +41,15 @@ class Personel extends Component
     public $rank;
     public $actual_department;
     public $photo;
-    public $status;
+   // public $photo; // Untuk upload file
+    public $is_status; // Use is_status to avoid conflict with Laravel's built-in status
     public $isEdit = false;
 
 
     public function save()
     {
 
-        $rules = [
+    $rules = [
             'nrp' => 'required|unique:personels,nrp',
             'name' => 'required|string|max:255',
             'religion_id' => 'required|integer|exists:religions,id',
@@ -55,12 +57,13 @@ class Personel extends Component
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'place_of_birth' => 'required|string|max:255',
-            //'date_of_birth' => 'required|date',
+            'date_of_birth' => 'required|date',
             'marital_status' => 'required|integer|exists:marital_statuses,id',
             'position' => 'required|integer|exists:positions,id',
             'rank' => 'required|integer|exists:ranks,id',
             'actual_department' => 'required|integer|exists:departments,id', 
-            'status' => 'in:active,inactive',
+            'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            
         ];
         // Pastikan date_of_birth selalu dalam format Y-m-d
         if (!empty($this->date_of_birth)) {
@@ -77,12 +80,12 @@ class Personel extends Component
             // $rules['position_id'] = 'required|unique:personels,position_id,' . $this->position;
         }
 
-        $messages = [
+    $messages = [
             // 'nrp.required' => 'NRP wajib diisi!',
             // 'nrp.unique' => 'NRP sudah terdaftar!',
             'name.required' => 'Nama wajib diisi!',
             'place_of_birth.required' => 'Tempat lahir wajib diisi!',
-            // 'date_of_birth.required' => 'Tanggal lahir wajib diisi!',
+            'date_of_birth.required' => 'Tanggal lahir wajib diisi!',
             'religion_id.required' => 'Agama wajib diisi!',
             'email.email' => 'Format email tidak valid!',
             'email.max' => 'Email tidak boleh lebih dari 255 karakter!',
@@ -96,10 +99,22 @@ class Personel extends Component
             'position.required' => 'Posisi wajib diisi!',
             'rank.required' => 'Pangkat wajib diisi!',
             'actual_department.required' => 'Departemen aktual wajib diisi!',
+            'photo.required' => 'Foto wajib diupload!',
+            'photo.mimes' => 'Foto harus berupa file gambar (jpg, jpeg, png, gif, webp)!',
+            'photo.max' => 'Ukuran foto maksimal 2MB!',
         ];
 
         $this->validate($rules, $messages);
-        if ($this->isEdit && $this->personelId) {
+
+        // Handle upload foto
+        if ($this->photo && is_object($this->photo)) {
+            $photoPath = $this->photo->store('photos', 'public');
+            $this->photo = $photoPath;
+        } elseif (!$this->photo || $this->photo === '') {
+            // Jika tidak upload, set default
+            $this->photo = 'photos/default.png'; // pastikan file ini ada di storage/app/public/photos/default.png
+        }
+    if ($this->isEdit && $this->personelId) {
             // Update
             $personel = ModelsPersonel::find($this->personelId);
             if ($personel) {
@@ -110,18 +125,20 @@ class Personel extends Component
                     'phone' => $this->phone,
                     'address' => $this->address,
                     'place_of_birth' => $this->place_of_birth,
-                   // 'date_of_birth' => $this->date_of_birth,
+                    'date_of_birth' => $this->date_of_birth,
                     'religion_id' => $this->religion_id,
                     'marital_status_id' => $this->marital_status,
                     'photo' => $this->photo,
                     'rank_id' => $this->rank,
                     'position_id' => $this->position,
                     'actual_department_id' => $this->actual_department,
-                    'is_status' => $this->status,
+                    'is_status' => 'inactive', // Default status
                 ]);
                 session()->flash('message', 'Data personel berhasil diperbarui.');
+                //  $this->resetForm();
             } else {
                 session()->flash('message', 'Data personel tidak ditemukan.');
+                //  $this->resetForm();
             }
         } else {
             // Create
@@ -139,7 +156,7 @@ class Personel extends Component
                 'rank_id' => $this->rank,
                 'position_id' => $this->position,
                 'actual_department_id' => $this->actual_department,
-                'is_status' => $this->status,
+                'is_status' => 'active', // Default status
             ]);
             session()->flash('message', 'Data personel berhasil disimpan.');
         }
@@ -171,7 +188,7 @@ class Personel extends Component
             $this->rank = $personel->rank_id;
             $this->position = $personel->position_id;
             $this->actual_department = $personel->actual_department_id;
-            $this->status = $personel->is_status;
+            $this->is_status = $personel->is_status;
 
             session()->flash('message_modal', 'Data personel berhasil dimuat.');
             session()->flash('alert-type', 'success');
@@ -191,9 +208,14 @@ class Personel extends Component
     {
         $personel = ModelsPersonel::find($this->personelId);
         if ($personel) {
+            // Hapus file foto jika bukan default
+            if ($personel->photo && $personel->photo !== 'photos/default.png') {
+                $photoPath = storage_path('app/public/' . $personel->photo);
+                if (file_exists($photoPath)) {
+                    @unlink($photoPath);
+                }
+            }
             $personel->delete();
-            // $this->reset(['nrp', 'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth', 'religion_id', 'marital_status', 'rank', 'photo', 'position', 'actual_department', 'status']);
-            // $this->resetValidation();
             session()->flash('message', 'Data personel berhasil dihapus.');
             session()->flash('alert-type', 'success');
         } else {
@@ -216,6 +238,7 @@ class Personel extends Component
             'name',
             'email',
             'phone',
+            'address',
             'place_of_birth',
             'date_of_birth',
             'religion_id',
@@ -224,7 +247,7 @@ class Personel extends Component
             'photo',
             'position',
             'actual_department',
-            'status',
+            'is_status',
             'isEdit',
         ]);
         $this->resetValidation();

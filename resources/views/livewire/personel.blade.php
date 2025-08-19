@@ -217,7 +217,7 @@
                             </div>
                             <div class="form-group">
                                 <label>DATE OF BIRTH</label>
-                                 <input type="date" class="form-control" wire:model="date_of_birth" placeholder="Type Date of Birth" id="mdate">
+                                 <input type="date" class="form-control" wire:model="date_of_birth">
                                  @error('date_of_birth')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
@@ -227,8 +227,62 @@
                              </div>
                              <div class="col-md-6">
                                 {{-- start kanan --}}
-                                 <div class="form-group">
-                                <label>RELIGION</label>x
+
+
+                                                                                {{-- Preview gambar --}}
+                                                @if($photo)
+                                                    <div class="mt-2">
+                                                        <b>Preview:</b><br>
+                                                        @if(is_object($photo))
+                                                            <img src="{{ $photo->temporaryUrl() }}" alt="Preview" style="max-width: 150px; max-height: 150px;" class="img-thumbnail">
+                                                        @else
+                                                            <img src="{{ asset('storage/' . $photo) }}" alt="Preview" style="max-width: 150px; max-height: 150px;" class="img-thumbnail">
+                                                        @endif
+                                                    </div>
+                                                @endif
+
+                            <div class="form-group">
+                                <label>PHOTO</label>
+
+                                 <div>
+                                            {{-- <div class="input-group-prepend">
+                                                <button class="btn btn-outline-dark" type="button">Button</button>
+                                            </div> --}}
+                                                <div class="custom-file my-1">
+                                                    <input type="file" class="custom-file-input" wire:model="photo" id="photo">
+                                                    <label class="custom-file-label" for="photo">
+                                                        @if(is_object($photo))
+                                                            {{ $photo->getClientOriginalName() }}
+                                                        @elseif($photo)
+                                                            {{ basename($photo) }}
+                                                        @else
+                                                            Choose file
+                                                        @endif
+                                                    </label>
+                                                    <div wire:loading wire:target="photo" class="text-info small mt-1">
+                                                        <i class="fa fa-spinner fa-spin"></i> Uploading photo...
+                                                    </div>
+                                                </div>
+
+                                        </div>
+
+                               {{-- <div class="custom-file">
+                                                <input type="file" class="custom-file-input" wire:model="photo">
+                                                <label class="custom-file-label">Choose file</label>
+                                </div>
+                                <div class="form-group">
+                                            <input type="file" class="form-control-file">
+                                        </div> --}}
+                                {{-- @error('photo_file')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror --}}
+                                @error('photo')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+
+                            <div class="form-group">
+                                <label>RELIGION</label>
                                 <select class="form-control" wire:model="religion_id">
                                     <option value="">Select Religion</option>
                                     @foreach ($religions as $religion)
@@ -251,13 +305,13 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
-                            <div class="form-group">
+                            {{-- <div class="form-group">
                                 <label>Photo</label>
                                 <input type="text" class="form-control" wire:model="photo" placeholder="Type Photo URL">
                                 @error('photo')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
-                            </div>
+                            </div> --}}
                             <div class="form-group">
                                 <label>RANK</label>
                                  <select class="form-control" wire:model="rank">

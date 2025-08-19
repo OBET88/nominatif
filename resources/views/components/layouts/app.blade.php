@@ -14,7 +14,8 @@
         <!-- Custom Stylesheet -->
     <link href="/assets/plugins/bootstrap-material-datetimepicker/css/bootstrap-material-datetimepicker.css" rel="stylesheet">
 
-
+    <!-- Date picker plugins css -->
+    <link href="/assets/plugins/bootstrap-datepicker/bootstrap-datepicker.min.css" rel="stylesheet">
     
 
     <!-- Custom Stylesheet -->
