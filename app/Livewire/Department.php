@@ -11,6 +11,7 @@ class Department extends Component
 {
     use WithPagination;
     protected $paginationTheme = 'bootstrap';
+    protected $listeners = ['modalClosed' => 'resetForm'];
 
     #[Layout('components.layouts.app', [
         'title' => 'Religions',
