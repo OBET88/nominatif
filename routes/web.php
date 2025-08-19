@@ -1,4 +1,6 @@
 <?php
+use App\Http\Controllers\DepartmentImportController;
+
 
 use App\Livewire\Dashboard;
 use App\Livewire\Department;
@@ -19,4 +21,6 @@ route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');
 route::get('/department', Department::class)->name('department');
 route::get('/position', Position::class)->name('position');
 route::get('/personel', Personel::class)->name('position');
+//Route::post('/departments/import', [DepartmentImportController::class, 'import'])->name('departments.import');
+
 // route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');

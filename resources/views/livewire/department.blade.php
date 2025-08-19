@@ -1,4 +1,13 @@
 <div>
+
+            <!-- row -->
+            <div class="row page-titles mx-0">
+                <div class="col p-md-0">
+
+                </div>
+
+
+
      <div class="row page-titles mx-0">
                 <div class="col p-md-0">
                     <ol class="breadcrumb">
@@ -119,6 +128,37 @@
 
     </div>
             <!-- #/ container -->
+
+        <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">Upload/Download</h4>
+                                <div class="basic-form">
+                     <a href="/assets/format_file/format_department.xlsx" class="btn btn-link p-0 mb-2" download>Download Format Excel</a>
+                    <form wire:submit.prevent="importExcel" class="mb-3" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Import Departments (Excel)</label>
+                            <input type="file" wire:model="importFile" class="form-control-file" required>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm" wire:loading.attr="disabled">Import Excel</button>
+                        <div wire:loading wire:target="importFile" class="text-info small mt-1">
+                            <i class="fa fa-spinner fa-spin"></i> Uploading file...
+                        </div>
+                    </form>
+                    @if(session('success'))
+                        <div class="alert alert-success mt-2">{{ session('success') }}</div>
+                    @endif
+                    @if(session('import_error'))
+                        <div class="alert alert-danger mt-2">{{ session('import_error') }}</div>
+                    @endif
+                                </div>
+                            </div>
+                        </div>
+            </div>
+            {{-- end upload download --}}
+    </div>
 
 {{-- modal add --}}
         <div wire:ignore.self class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">

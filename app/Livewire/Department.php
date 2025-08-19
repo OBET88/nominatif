@@ -6,10 +6,13 @@ use App\Models\Department as DepartmentModel;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\DepartmentsImport;
 
 class Department extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['modalClosed' => 'resetForm'];
 
@@ -27,6 +30,21 @@ class Department extends Component
     public $keywordDepartmentCode = '';
     public $keywordDepartment = '';
     public $keywordDescription = '';
+    public $importFile;
+
+    public function importExcel()
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls',
+        ]);
+        try {
+            Excel::import(new DepartmentsImport, $this->importFile);
+            session()->flash('success', 'Import departments berhasil!');
+        } catch (\Exception $e) {
+            session()->flash('import_error', $e->getMessage());
+        }
+        $this->reset('importFile');
+    }
 
     // Method untuk menyimpan data departemen
     public function save()
