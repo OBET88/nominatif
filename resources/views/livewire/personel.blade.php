@@ -10,51 +10,49 @@
             <!-- row -->
 
 
-    <div class="container-fluid">
-            {{-- form Search --}}
-            <div class="col-lg-12">
-            <div class="card">
-                            <div class="card-body">
-                                <h4 class="card-title">Search Personel</h4>
-                                <div class="basic-form">
-                                    <form wire:submit.prevent="searching">
-                                        <div class="form-row">
-                                            <div class="form-group col-md-6">
-                                                <label>NRP/NIP</label>
-                                                <input type="text" class="form-control" placeholder="NRP" wire:model.defer="keywordNrp">
-                                            </div>
-                                            <div class="form-group col-md-6">
-                                                <label>Name</label>
-                                                <input type="text" class="form-control" placeholder="Name" wire:model.defer="keywordName">
-                                            </div>
-                                        </div>
-
-                                        <button class="btn btn-primary" type="submit">Search</button>
-                                        <button class="btn btn-secondary" type="button" wire:click="resetSearch">Reset</button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-            </div>
-            {{-- end search --}}
-    </div>
-
         <div class="container-fluid">
             {{-- form Search --}}
             <div class="col-lg-12">
             <div class="card">
                             <div class="card-body">
-                                <h4 class="card-title">Search Personel</h4>
+                                <h4 class="card-title">Search Form</h4>
                                 <div class="basic-form">
-                                    <form>
+                                    <form >
                                         <div class="form-row">
-                                            <div class="form-group col-md-6">
-                                                <label>NRP/NIK</label>
-                                                <input type="text" class="form-control" placeholder="NRP" wire:model.live.debounce.500ms="keywordNrp">
+                                            <div class="form-group col-md-2">
+                                                <label>NRP/NIP</label>
+                                                <input type="text" class="form-control" placeholder="NRP/NIP" wire:model.live.debounce.500ms="keywordNrp">
                                             </div>
-                                            <div class="form-group col-md-6">
+                                            <div class="form-group col-md-2">
                                                 <label>Name</label>
-                                                <input type="text" class="form-control" placeholder="Name" wire:model.iive.debounce.500ms="keywordName">
+                                                <input type="text" class="form-control" placeholder="Name" wire:model.live.debounce.500ms="keywordName">
+                                            </div>
+                                             <div class="form-group col-md-2">
+                                                <label>Religion</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordReligion">
+                                                    <option value="">Select Religion</option>
+                                                    @foreach ($religions as $religion)
+                                                        <option value="{{ $religion->id }}">{{ $religion->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-md-2">
+                                                <label>LEVEL</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordLevelId">
+                                                    <option value="">Select Levels</option>
+                                                    @foreach ($levels as $level)
+                                                        <option value="{{ $level->id }}">{{ $level->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-md-2">
+                                                <label>DEPARTMENT</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordDepartment">
+                                                    <option value="">Select Department</option>
+                                                    @foreach ($actualDepartments as $Departments)
+                                                        <option value="{{ $Departments->id }}">{{ $Departments->name }}</option>
+                                                    @endforeach
+                                                </select>
                                             </div>
                                         </div>
 
@@ -66,6 +64,7 @@
             </div>
             {{-- end search --}}
     </div>
+
 
     {{-- alert --}}
      @if (session()->has('message'))
@@ -107,11 +106,11 @@
                                                 <th>#</th>
                                                 <th>NRP/NIK</th>
                                                 <th>NAME</th>
-                                                <th>EMAIL</th>
-                                                <th>PHONE</th>
-                                                <th>DATE OF BIRTH</th>
                                                 <th>RANK</th>
                                                 <th>POSITION</th>
+                                                <th>DEPARTMENT</th>
+                                                <th>DATE OF BIRTH</th>
+                                                <th>LEVEL</th>
                                                 <th>RELIGION</th>
                                                 <th>MARITAL STATUS</th>
                                                 <th>ACTUAL DEPARTMENT</th>
@@ -126,12 +125,11 @@
 
                                                 <td>{{ $personel->nrp }}</td>
                                                 <td>{{ $personel->name }}</td>
-                                                <td>{{ $personel->email }}</td>
-                                                <td>{{ $personel->phone }}</td>
-                                                <td>{{ $personel->date_of_birth }}</td>
                                                 <td>{{ $personel->rank->name ?? '-' }}</td>  {{-- rank nama field di tabel sesuai dengan nama fuction di model personel --}}
-                                               
                                                 <td>{{ $personel->position->name ?? '-' }}</td>
+                                                <td>{{ $personel->position->department->name }}</td>
+                                                <td>{{ $personel->date_of_birth }}</td>
+                                                <td>{{ $personel->position->level->name ?? '-' }}</td>
                                                 <td>{{ $personel->religion->name ?? '-' }}</td>
                                                 <td>{{ $personel->maritalStatus->status ?? '-' }}</td>
                                                 <td>{{ $personel->actual_department->name ??'-' }}</td>
@@ -159,6 +157,48 @@
 
     </div>
             <!-- #/ container -->
+
+
+                    <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                         <h4 class="card-title">Import Form</h4>
+                                            <div class="basic-form">
+                                                <a href="/assets/format_file/template_upload_employees.xlsx" class="btn btn-link p-0 mb-2" download>Download Format Excel</a>
+                                                <form wire:submit.prevent="importExcel" class="mb-3">
+                                                    <div class="form-group">
+                                                        <label>Import Personel (Excel)</label>
+                                                        <input type="file" wire:model="importFile" class="form-control-file" required>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-success" wire:loading.attr="disabled">Import Excel</button>
+                                                    <div wire:loading wire:target="importFile" class="text-info small mt-1">
+                                                        <i class="fa fa-spinner fa-spin"></i> Mengambil Berkas...
+                                                    </div>
+                                                </form>
+                                                @if(session('message'))
+                                                    <div class="alert alert-info mt-2">{{ session('message') }}</div>
+                                                @endif
+                                            </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        export
+                                    </div>
+                                </div>
+
+                               
+
+                            </div>
+                        </div>
+            </div>
+            {{-- end search --}}
+    </div>
+
+
 
 {{-- modal add --}}
         <div wire:ignore.self class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
@@ -265,7 +305,6 @@
                                                 </div>
 
                                         </div>
-
                                {{-- <div class="custom-file">
                                                 <input type="file" class="custom-file-input" wire:model="photo">
                                                 <label class="custom-file-label">Choose file</label>

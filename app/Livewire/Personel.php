@@ -5,6 +5,7 @@ namespace App\Livewire;
 
 use App\Models\Position;
 use App\Models\Department;
+use App\Models\Level;
 use App\Models\MaritalStatus;
 use App\Models\Personel as ModelsPersonel;
 use App\Models\Religions;
@@ -13,6 +14,9 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
+use App\Imports\PersonelsImport;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class Personel extends Component
 {
@@ -27,6 +31,9 @@ class Personel extends Component
 
     public $keywordNrp = '';
     public $keywordName = '';
+    public $keywordReligion = '';
+    public $keywordLevelId = '';
+    public $keywordDepartment ='';
     public $personelId;
     public $nrp;
     public $name;
@@ -40,11 +47,28 @@ class Personel extends Component
     public $position;
     public $rank;
     public $actual_department;
-    public $photo;
+    public $photo;     // untuk file upload baru
+    public $oldPhoto;  // untuk path foto lama
+    // public $photo;
    // public $photo; // Untuk upload file
     public $is_status; // Use is_status to avoid conflict with Laravel's built-in status
     public $isEdit = false;
+    public $importFile;
 
+
+    public function importExcel()
+    {
+        $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls',
+        ]);
+        try {
+            Excel::import(new PersonelsImport, $this->importFile);
+            session()->flash('message', 'Import personel berhasil!');
+        } catch (\Exception $e) {
+            session()->flash('message', 'Import gagal: ' . $e->getMessage());
+        }
+        $this->reset('importFile');
+    }
 
     public function save()
     {
@@ -62,9 +86,15 @@ class Personel extends Component
             'position' => 'required|integer|exists:positions,id|unique:personels,position_id',
             'rank' => 'required|integer|exists:ranks,id',
             'actual_department' => 'required|integer|exists:departments,id', 
-            'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp|max:2048',
+           // 'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp|max:2048',
             
         ];
+
+        // validasi foto hanya kalau user upload file baru
+        if ($this->photo && is_object($this->photo)) {
+            $rules['photo'] = 'mimes:jpg,jpeg,png,gif,webp|max:2048';
+        }
+
         // Pastikan date_of_birth selalu dalam format Y-m-d
         if (!empty($this->date_of_birth)) {
             try {
@@ -100,7 +130,7 @@ class Personel extends Component
             'position.unique' => 'Posisi sudah terdaftar untuk personel lain!',
             'rank.required' => 'Pangkat wajib diisi!',
             'actual_department.required' => 'Departemen aktual wajib diisi!',
-            'photo.required' => 'Foto wajib diupload!',
+            // 'photo.required' => 'Foto wajib diupload!',
             'photo.mimes' => 'Foto harus berupa file gambar (jpg, jpeg, png, gif, webp)!',
             'photo.max' => 'Ukuran foto maksimal 2MB!',
         ];
@@ -119,6 +149,8 @@ class Personel extends Component
             // Update
             $personel = ModelsPersonel::find($this->personelId);
             if ($personel) {
+
+                
                 $personel->update([
                     'nrp' => $this->nrp,
                     'name' => $this->name,
@@ -250,6 +282,8 @@ class Personel extends Component
             'actual_department',
             'is_status',
             'isEdit',
+            'oldPhoto', // Reset old photo path
+            'importFile', // Reset import file
         ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
@@ -265,6 +299,19 @@ class Personel extends Component
                 if ($this->keywordName) {
                     $query->where('name', 'like', '%' . $this->keywordName . '%');
                 }
+                if ($this->keywordReligion) {
+                    $query->where('religion_id', 'like', '%' . $this->keywordReligion . '%');
+                }
+                if ($this->keywordLevelId) {
+                    $query->whereHas('position.level', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
+                        $q->where('id', 'like', '%' . $this->keywordLevelId . '%');
+                    });
+                }
+                if ($this->keywordDepartment) {
+                    $query->whereHas('position.department', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
+                        $q->where('id', 'like', '%' . $this->keywordDepartment . '%');
+                    });
+                }
             });
         return view('livewire.personel', [
             'headSlot' => 'Position',
@@ -274,6 +321,7 @@ class Personel extends Component
             'positions' => Position::where('taken', 'N')->get(),
             'ranks' => Rank::where('active', 'Y')->get(),
             'actualDepartments' => Department::all(),
+            'levels' => Level::all(), // Assuming you have a Level model and table
         ]);
     }
 }
