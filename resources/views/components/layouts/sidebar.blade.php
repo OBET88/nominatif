@@ -28,6 +28,14 @@
                             <i class="icon-badge menu-icon"></i><span class="nav-text">Nominatif</span>
                         </a>
                     </li>
+
+                    <li class="nav-label">Activation</li>
+                    <li>
+                        <a href="/personelactivation" aria-expanded="false">
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Activation</span>
+                        </a>
+                    </li>
+
                     <li class="nav-label">Dashboard</li>
                     <li>
                         <a class="has-arrow" href="javascript:void()" aria-expanded="false">

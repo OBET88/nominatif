@@ -18,19 +18,15 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('address')->nullable();
+            $table->string('place_of_birth')->nullable();
             $table->date('date_of_birth')->nullable();
             $table->foreignId('religion_id')->nullable()->constrained('religions')->onDelete('set null'); // Foreign key to religions table
-            // $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null'); // Foreign key to marital statuses table
-            // $table->string('marital_status')->nullable(); // e.g., Single, Married, Divorced
             $table->foreignId('marital_status_id')->nullable()->constrained('marital_statuses')->onDelete('set null');
-
             $table->string('photo')->nullable(); // Path to the photo file
             $table->foreignId('rank_id')->nullable()->constrained('ranks')->onDelete('set null'); // e.g., Junior, Senior, Manager // pangkat
-            $table->foreignId('position_id')->nullable()->unique()->constrained('positions')->onDelete('set null'); // Foreign key to positions table
-            // $table->unsignedInteger('position_code')->nullable(); // Foreign key to positions table
-            // $table->unsignedInteger('position_code')->nullable()->unique(); // jabatan unik & boleh kosong
-            $table->string('place_of_birth')->nullable();
+            $table->foreignId('position_id')->nullable()->unique()->constrained('positions')->onDelete('set null'); // Foreign key to positions table 
             $table->foreignId('actual_department_id')->nullable()->constrained('departments')->onDelete('set null'); // Foreign key to departments table
+            $table->date('date_of_joining')->nullable(); // Date when the personel joined the organization
             $table->enum('is_status', ['active', 'inactive'])->default('inactive');
             $table->timestamps();
 

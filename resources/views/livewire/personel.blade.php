@@ -127,7 +127,7 @@
                                                 <td>{{ $personel->name }}</td>
                                                 <td>{{ $personel->rank->name ?? '-' }}</td>  {{-- rank nama field di tabel sesuai dengan nama fuction di model personel --}}
                                                 <td>{{ $personel->position->name ?? '-' }}</td>
-                                                <td>{{ $personel->position->department->name }}</td>
+                                                <td>{{ $personel->position->department->name ?? '-'}}</td>
                                                 <td>{{ $personel->date_of_birth }}</td>
                                                 <td>{{ $personel->position->level->name ?? '-' }}</td>
                                                 <td>{{ $personel->religion->name ?? '-' }}</td>
