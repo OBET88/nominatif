@@ -17,7 +17,7 @@ class Department extends Model
         'alias2',
         'alias3',
     ];
-    
+
     public function position()
     {
         return $this->hasMany(Position::class, 'department_id', 'id');
@@ -25,7 +25,7 @@ class Department extends Model
     }
     public function personels()
     {
-        return $this->hasMany(Personel::class, 'actual_department_id', 'id');
+        return $this->hasMany(Personel::class, 'position_id', 'id');
         // return $this->hasMany(Personel::class);
     }
 }

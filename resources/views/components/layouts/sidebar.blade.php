@@ -36,6 +36,13 @@
                         </a>
                     </li>
 
+                    <li class="nav-label">Report</li>
+                    <li>
+                        <a href="/printnominatif" aria-expanded="false">
+                            <i class="icon-badge menu-icon"></i><span class="nav-text">Print Nominatif</span>
+                        </a>
+                    </li>
+
                     <li class="nav-label">Dashboard</li>
                     <li>
                         <a class="has-arrow" href="javascript:void()" aria-expanded="false">
