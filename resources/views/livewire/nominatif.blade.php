@@ -40,17 +40,17 @@
                                                 </select>
                                             </div>
                                             <div class="form-group col-md-2">
-                                                <label>LEVEL</label>
-                                                <select class="form-control" wire:model.live.debounce.500ms="keywordLevelId">
-                                                    <option value="">Select Levels</option>
-                                                    @foreach ($levels as $level)
-                                                        <option value="{{ $level->id }}">{{ $level->name }}</option>
+                                                <label>Rank</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordRankId">
+                                                    <option value="">Select Ranks</option>
+                                                    @foreach ($ranks as $rank)
+                                                        <option value="{{ $rank->id }}">{{ $rank->name }}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
                                             <div class="form-group col-md-2">
-                                                <label>DEPARTMENT</label>
-                                                {{-- <select class="form-control" wire:model.live.debounce.500ms="keywordDepartment">
+                                                <label>Branch</label>
+                                                {{-- <select class="form-control" wire:model.live.debounce.500ms="keywordBranchId">
                                                     <option value="">Select Department</option>
                                                     @foreach ($actualDepartments as $Departments)
                                                         <option value="{{ $Departments->id }}">{{ $Departments->name }}</option>

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Religions;
 use App\Models\Department;
 use App\Models\Level;
+use App\Models\rank;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Livewire\Component;
 
@@ -13,6 +14,8 @@ class PrintNominatif extends Component
 
     public $keywordNrp = '';
     public $keywordName = '';
+    public $keywordReligion = '';
+    public $keywordRankId = '';
 
 
     public function download()
@@ -27,6 +30,11 @@ class PrintNominatif extends Component
                 if ($this->keywordName) {
                     $query->whereHas('personels', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
                         $q->where('name', 'like', '%' . $this->keywordName . '%');
+                    });
+                }
+                if ($this->keywordReligion) {
+                    $query->whereHas('personels', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
+                        $q->where('religion_id', 'like', '%' . $this->keywordReligion . '%');
                     });
                 }
             });
@@ -58,6 +66,16 @@ class PrintNominatif extends Component
                         $q->where('name', 'like', '%' . $this->keywordName . '%');
                     });
                 }
+                if ($this->keywordReligion) {
+                    $query->whereHas('personels', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
+                        $q->where('religion_id', 'like', '%' . $this->keywordReligion . '%');
+                    });
+                }
+                if ($this->keywordRankId) {
+                    $query->whereHas('personels', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
+                        $q->where('rank_id', 'like', '%' . $this->keywordRankId . '%');
+                    });
+                }
             });
 
         return view('livewire.nominatif', [
@@ -65,8 +83,9 @@ class PrintNominatif extends Component
             'departments' => $query->get(),
             // 'departments' => $query->orderBy('id', 'asc')->get(),
             'actualDepartments' => Department::all(),
-            'levels' => Level::all(),
+            // 'levels' => Level::all(),
             'religions' => Religions::all(),
+            'ranks' => rank::all(),
         ]);
     }
 }
