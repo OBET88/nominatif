@@ -13,8 +13,10 @@ return new class extends Migration
     {
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique(); // Unique name for the department
-            $table->string('description')->nullable(); // Optional description of the department
+            $table->string('name')->nullable(); // Unique name for the department
+            $table->string('alias1')->nullable();
+            $table->string('alias2')->nullable();
+            $table->string('alias3')->nullable();
             $table->string('code')->unique(); // Unique code for the department, e.g
             $table->timestamps();
         });

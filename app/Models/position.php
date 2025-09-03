@@ -20,7 +20,8 @@ class Position extends Model
     ];
     public function department()
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'department_id', 'id');
+        // return $this->belongsTo(Department::class);
     }
     public function level()
     {
@@ -28,6 +29,7 @@ class Position extends Model
     }
     public function personels()
     {
-        return $this->hasOne(Personel::class);
+        return $this->hasOne(Personel::class, 'position_id', 'id');
+        // return $this->hasMany(Personel::class);
     }
 }

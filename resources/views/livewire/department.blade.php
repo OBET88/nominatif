@@ -84,7 +84,9 @@
                                                 <th>#</th>
                                                 <th>Code</th>
                                                 <th>Department</th>
-                                                <th style="width:40%">Description</th>
+                                                <th>Alias 1</th>
+                                                <th>Alias 2</th>
+                                                <th>Alias 3</th>
                                                 <th>Created</th>                                               
                                                 <th>Tools</th>
                                             </tr>
@@ -96,7 +98,9 @@
                                                 
                                                 <td>{{ $department->code }}</td>
                                                 <td>{{ $department->name }}</td>
-                                                <td>{{ $department->description }}</td>
+                                                <td>{{ $department->alias1 }}</td>
+                                                <td>{{ $department->alias2 }}</td>
+                                                <td>{{ $department->alias3 }}</td>
                                                
                                                 <td>{{ $department->created_at }}</td>
                                                 <td>
@@ -136,7 +140,7 @@
                             <div class="card-body">
                                 <h4 class="card-title">Upload/Download</h4>
                                 <div class="basic-form">
-                     <a href="/assets/format_file/format_department.xlsx" class="btn btn-link p-0 mb-2" download>Download Format Excel</a>
+                     <a href="/assets/format_file/template_department.xlsx" class="btn btn-link p-0 mb-2" download>Download Format Excel</a>
                     <form wire:submit.prevent="importExcel" class="mb-3" enctype="multipart/form-data">
                         <div class="form-group">
                             <label>Import Departments (Excel)</label>

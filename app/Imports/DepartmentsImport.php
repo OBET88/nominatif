@@ -21,7 +21,9 @@ class DepartmentsImport implements ToModel, WithHeadingRow
         }
         return new Department([
             'name' => $row['name'],
-            'description' => $row['description'] ?? null,
+            'alias1' => $row['alias1'] ?? null,
+            'alias2' => $row['alias2'] ?? null,
+            'alias3' => $row['alias3'] ?? null,
             'code' => $row['code'] ?? null, // Assuming 'code' is also a column in your Excel file
         ]);
     }

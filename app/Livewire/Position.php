@@ -8,10 +8,13 @@ use App\Models\Position as ModelsPosition;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\WithFileUploads;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\PositionsImport;
 
 class Position extends Component
 {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['modalClosed' => 'resetForm'];
@@ -39,6 +42,7 @@ class Position extends Component
     public $keywordDepartmentId = '';
     public $keywordLevel = '';
     public $keywordStatus = '';
+    public $importFile;
 
     public function mount()
     {
@@ -46,7 +50,20 @@ class Position extends Component
     }
 
 
-
+    public function importExcel()
+    {
+        // This function can be implemented if needed for importing positions
+         $this->validate([
+            'importFile' => 'required|file|mimes:xlsx,xls',
+        ]);
+        try {
+            Excel::import(new PositionsImport, $this->importFile);
+            session()->flash('success', 'Import departments berhasil!');
+        } catch (\Exception $e) {
+            session()->flash('import_error', $e->getMessage());
+        }
+        $this->reset('importFile');
+    }
     public function save()
     {
         $rules = [

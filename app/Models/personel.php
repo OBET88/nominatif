@@ -25,6 +25,8 @@ class Personel extends Model
         'position_id', // Foreign key to the positions table
         'actual_department_id', // Foreign key to the departments table
         'status', 
+        'date_of_joining',
+        'nik' // National Identification Number        
     ];
     public function religion()
     {
@@ -36,12 +38,15 @@ class Personel extends Model
     }
     public function position()
     {
-        return $this->belongsTo(Position::class);
+        return $this->belongsTo(Position::class, 'position_id', 'id');
+        // return $this->hasOne(Position::class);
+        // return $this->belongsTo(Position::class);
         // return $this->hasOne(Position::class, 'positions_code', 'code');
     }
     public function actual_department()
     {
-        return $this->belongsTo(Department::class);
+        return $this->belongsTo(Department::class, 'actual_department_id', 'id');
+        // return $this->belongsTo(Department::class);
     }
     public function rank()
     {

@@ -32,6 +32,7 @@ class PersonelSeeder extends Seeder
                 'is_status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'nik' => '1234567890123456' // Example NIK
             ],
             [
                 'nrp' => '0987654321',
@@ -50,6 +51,7 @@ class PersonelSeeder extends Seeder
                 'is_status' => 'inactive',
                 'created_at' => now(),
                 'updated_at' => now(),
+                'nik' => '6543210987654321' // Example NIK
             ],
         ]);
     }

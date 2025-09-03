@@ -159,7 +159,7 @@
             <!-- #/ container -->
 
 
-                    <div class="container-fluid">
+            <div class="container-fluid">
             {{-- form Search --}}
             <div class="col-lg-12">
             <div class="card">
@@ -224,6 +224,13 @@
                                 <label>NAME</label>
                                 <input type="text" class="form-control" wire:model="name" placeholder="Type Name">
                                 @error('name')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>NIK</label>
+                                <input type="text" class="form-control" wire:model="nik" placeholder="Type NIK">
+                                @error('nik')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>

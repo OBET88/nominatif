@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nrp')->unique(); // NRP or NIP
             $table->string('name');
+            $table->string('nik',16)->unique(); // National Identification Number
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('address')->nullable();

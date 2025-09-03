@@ -107,8 +107,8 @@
                                                 <td>{{ $position->code }}</td>
                                                 <td>{{ $position->name }}</td>
                                                 <td>{{ $position->description }}</td>
-                                                <td>{{ $position->department->name }}</td>
-                                                <td>{{ $position->level->name }}</td>
+                                                <td>{{ $position->department->name ?? '-'}}</td>
+                                                <td>{{ $position->level->name ?? '-'}}</td>
                                                 <td>{{ $position->status }}</td>
                                                 <td>
                                                    
@@ -137,6 +137,45 @@
                         </div>
                     </div>
 
+    </div>
+
+    <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                         <h4 class="card-title">Import Position</h4>
+                                            <div class="basic-form">
+                                                <a href="/assets/format_file/template_positions.xlsx" class="btn btn-link p-0 mb-2" download>Download Format Excel</a>
+                                                <form wire:submit.prevent="importExcel" class="mb-3">
+                                                    <div class="form-group">
+                                                        <label>Import Position (Excel)</label>
+                                                        <input type="file" wire:model="importFile" class="form-control-file" required>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-success" wire:loading.attr="disabled">Import Excel</button>
+                                                    <div wire:loading wire:target="importFile" class="text-info small mt-1">
+                                                        <i class="fa fa-spinner fa-spin"></i> Mengambil Berkas...
+                                                    </div>
+                                                </form>
+                                                @if(session('message'))
+                                                    <div class="alert alert-info mt-2">{{ session('message') }}</div>
+                                                @endif
+                                            </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        export
+                                    </div>
+                                </div>
+
+                               
+
+                            </div>
+                        </div>
+            </div>
+            {{-- end search --}}
     </div>
             <!-- #/ container -->
 

@@ -16,25 +16,25 @@ class DepartmentSeeder extends Seeder
         //
         DB::table('departments')->insert([
             [
-                'name' => 'Human Resources',
-                'description' => 'Handles employee relations and benefits.',
+                'name' => 'Unsur Pimpinan',
+                'alias1' => 'Unsur Pimpinan',
+                'alias2' => '',
+                'alias3' => '',
                 'code' => 'HR001',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
-                'name' => 'Ditbinpers',
-                'description' => 'Manages personnel and administrative tasks.',
-                'code' => 'DBP001',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'name' => 'Inspektorat',
+                'alias1' => 'Unsur Pembantu Pimpinan',
+                'alias2' => 'Inspektorat',
+                'alias3' => '',
+                'code' => 'FIN001',
             ],
             [
                 'name' => 'Denma',
-                'description' => 'Responsible for administrative and logistical support.',
-                'code' => 'DEN001',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'alias1' => '',
+                'alias2' => 'Denma',
+                'alias3' => 'Pok Komando',
+                'code' => 'IT001',
             ],
              
     ]);

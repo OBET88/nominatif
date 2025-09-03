@@ -13,15 +13,19 @@ class Department extends Model
     protected $fillable = [
         'code', // Unique code for the department, e.g., HR-001
         'name', // Name of the department, e.g., Human Resources, IT Department
-        'description', // Optional description of the department
+        'alias1',
+        'alias2',
+        'alias3',
     ];
     
     public function position()
     {
-        return $this->hasMany(Position::class);
+        return $this->hasMany(Position::class, 'department_id', 'id');
+        // return $this->hasMany(Position::class);
     }
     public function personels()
     {
-        return $this->hasMany(Personel::class);
+        return $this->hasMany(Personel::class, 'actual_department_id', 'id');
+        // return $this->hasMany(Personel::class);
     }
 }

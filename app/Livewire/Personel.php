@@ -54,6 +54,7 @@ class Personel extends Component
     public $is_status; // Use is_status to avoid conflict with Laravel's built-in status
     public $isEdit = false;
     public $importFile;
+    public $nik; // National Identification Number
 
 
     public function importExcel()
@@ -86,6 +87,7 @@ class Personel extends Component
             'position' => 'required|integer|exists:positions,id|unique:personels,position_id',
             'rank' => 'required|integer|exists:ranks,id',
             'actual_department' => 'required|integer|exists:departments,id', 
+            'nik' => 'required|unique:personels,nik|size:16',
            // 'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp|max:2048',
             
         ];
@@ -107,6 +109,7 @@ class Personel extends Component
         if ($this->isEdit && $this->personelId) {
             $rules['nrp'] = 'required|unique:personels,nrp,' . $this->personelId;
             $rules['position'] = 'required|unique:personels,position_id,' . $this->personelId;
+            $rules['nik'] = 'required|unique:personels,nik,' . $this->personelId;
             // $rules['position_id'] = 'required|unique:personels,position_id,' . $this->position;
         }
 
@@ -133,6 +136,9 @@ class Personel extends Component
             // 'photo.required' => 'Foto wajib diupload!',
             'photo.mimes' => 'Foto harus berupa file gambar (jpg, jpeg, png, gif, webp)!',
             'photo.max' => 'Ukuran foto maksimal 2MB!',
+            'nik.required' => 'NIK wajib diisi!',
+            'nik.unique' => 'NIK sudah terdaftar!',
+            'nik.size' => 'NIK harus 16 karakter!'
         ];
 
         $this->validate($rules, $messages);
@@ -165,7 +171,8 @@ class Personel extends Component
                     'rank_id' => $this->rank,
                     'position_id' => $this->position,
                     'actual_department_id' => $this->actual_department,
-                    'is_status' => 'inactive', // Default status
+                    //'is_status' => 'inactive', // Default status
+                    'nik' => $this->nik,
                 ]);
                 session()->flash('message', 'Data personel berhasil diperbarui.');
                 //  $this->resetForm();
@@ -189,7 +196,8 @@ class Personel extends Component
                 'rank_id' => $this->rank,
                 'position_id' => $this->position,
                 'actual_department_id' => $this->actual_department,
-                'is_status' => 'active', // Default status
+               // 'is_status' => 'inactive', // Default status
+                'nik' => $this->nik,
             ]);
             session()->flash('message', 'Data personel berhasil disimpan.');
         }
@@ -221,7 +229,8 @@ class Personel extends Component
             $this->rank = $personel->rank_id;
             $this->position = $personel->position_id;
             $this->actual_department = $personel->actual_department_id;
-            $this->is_status = $personel->is_status;
+           // $this->is_status = $personel->is_status;
+            $this->nik = $personel->nik;
 
             session()->flash('message_modal', 'Data personel berhasil dimuat.');
             session()->flash('alert-type', 'success');
@@ -284,6 +293,7 @@ class Personel extends Component
             'isEdit',
             'oldPhoto', // Reset old photo path
             'importFile', // Reset import file
+            'nik',
         ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
