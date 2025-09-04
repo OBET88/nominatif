@@ -77,7 +77,7 @@
                                                                             <td>{{ $position->personels->name ?? '(Belum diisi personel)' }}</td>
                                                                             <td>{{ $position->personels->rank->name ?? '(error jabatan)' }}</td>
                                                                             <td style="text-align: center">{{ $position->status ?? '(error status)' }}</td>
-                                                                            <td></td>
+                                                                            <td style="text-align: center">{{ $position->Branch->name ?? '(error Matra)' }} / {{$position->personels->rank->category->name ?? '(error kategori)'}}</td>
                                                                             <td>{{ $position->personels->nrp ?? '(error nrp)' }}</td>
                                                                             <td>{{ $position->personels->date_of_joining ?? '(error joining)' }}</td>
                                                                         </tr>

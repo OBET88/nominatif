@@ -32,7 +32,8 @@ class PersonelSeeder extends Seeder
                 'is_status' => 'active',
                 'created_at' => now(),
                 'updated_at' => now(),
-                'nik' => '1234567890123456' // Example NIK
+                'nik' => '1234567890123456', // Example NIK
+                'branch_id' => 1, // Assuming branch ID 1 exists
             ],
             [
                 'nrp' => '0987654321',
@@ -51,7 +52,29 @@ class PersonelSeeder extends Seeder
                 'is_status' => 'inactive',
                 'created_at' => now(),
                 'updated_at' => now(),
-                'nik' => '6543210987654321' // Example NIK
+                'nik' => '6543210987654321', // Example NIK
+                'branch_id' => 2, // Assuming branch ID 2 exists
+            ],
+            // Add more personels as needed
+            [
+                'nrp' => '1122334455',
+                'name' => 'Alice Johnson',
+                'email' => 'sdad@dafs.com',
+                'phone' => '083456789012',
+                'address' => '789 Oak St, City, Country',
+                'date_of_birth' => '1988-03-03',
+                'religion_id' => 3, // Assuming religion ID 3 exists
+                'marital_status_id' => 1, // Assuming marital status ID 1 exists
+                'photo' => 'path/to/photo3.jpg',
+                'rank_id' => '3',
+                'position_id' => 3, // Assuming position code 1 exists
+                'place_of_birth' => 'Third City, Country',
+                'actual_department_id' => '2', // Assuming department ID 2 exists
+                'is_status' => 'active',
+                'created_at' => now(),
+                'updated_at' => now(),
+                'nik' => '1122334455667788', // Example NIK
+                'branch_id' => 1, // Assuming branch ID 1 exists
             ],
         ]);
     }

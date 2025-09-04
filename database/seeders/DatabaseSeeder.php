@@ -25,8 +25,10 @@ class DatabaseSeeder extends Seeder
             MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder         
             DepartmentSeeder::class,
             LevelSeeder::class,
-            PositionSeeder::class,
-            RankSeeder::class, // Seeder for ranks
+            BranchSeeder::class, // Seeder for branches
+            CategorySeeder::class, // Seeder for categories
+             RankSeeder::class, // Seeder for ranks  
+            PositionSeeder::class,                     
             PersonelSeeder::class,
 
 

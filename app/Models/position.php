@@ -32,4 +32,9 @@ class Position extends Model
         return $this->hasOne(Personel::class, 'position_id', 'id');
         // return $this->hasMany(Personel::class);
     }
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class, 'branch_id', 'id');
+        // return $this->belongsTo(Branch::class);
+    }
 }

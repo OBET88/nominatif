@@ -10,6 +10,7 @@ use App\Models\MaritalStatus;
 use App\Models\Personel as ModelsPersonel;
 use App\Models\Religions;
 use App\Models\Rank;
+use App\Models\Branch;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -55,6 +56,8 @@ class Personel extends Component
     public $isEdit = false;
     public $importFile;
     public $nik; // National Identification Number
+    public $branch_id; // Branch ID for the personel
+
 
 
     public function importExcel()
@@ -324,7 +327,7 @@ class Personel extends Component
                 }
             });
         return view('livewire.personel', [
-            'headSlot' => 'Position',
+            'headSlot' => 'Personel',
             'personels' => $query->orderBy('id', 'desc')->paginate(5),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
@@ -332,6 +335,7 @@ class Personel extends Component
             'ranks' => Rank::where('active', 'Y')->get(),
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table
+            'branches' => Branch::all(), // Assuming you have a Branch model and table
         ]);
     }
 }

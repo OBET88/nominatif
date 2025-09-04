@@ -49,13 +49,26 @@
                                                 </select>
                                             </div>
                                             <div class="form-group col-md-2">
-                                                <label>Branch</label>
-                                                {{-- <select class="form-control" wire:model.live.debounce.500ms="keywordBranchId">
-                                                    <option value="">Select Department</option>
-                                                    @foreach ($actualDepartments as $Departments)
-                                                        <option value="{{ $Departments->id }}">{{ $Departments->name }}</option>
+                                                <label>BRANCH</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordBranchId">
+                                                    <option value="">Select Branch</option>
+                                                    @foreach ($branches as $branch)
+                                                        <option value="{{ $branch->id }}">{{ $branch->name }}</option>
                                                     @endforeach
-                                                </select> --}}
+                                                </select>
+                                                @error('keywordBranchId')
+                                                    <span class="text-danger small">{{ $message }}</span>
+                                                @enderror 
+                                            </div>
+
+                                            <div class="form-group col-md-2">
+                                                <label>Filters</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordFilter">
+                                                    <option value="">All</option>
+                                                    <option value="filled">Filled</option>
+                                                    <option value="empty">Empty</option>
+                                                </select>
+                                                   
                                             </div>
                                         </div>
 
@@ -142,7 +155,7 @@
                                                                             <td>{{ $position->personels->name ?? '(Belum diisi personel)' }}</td>
                                                                             <td>{{ $position->personels->rank->name ?? '(error jabatan)' }}</td>
                                                                             <td style="text-align: center">{{ $position->status ?? '(error status)' }}</td>
-                                                                            <td></td>
+                                                                            <td style="text-align: center">{{ $position->personels->Branch->name ?? '(error Matra)' }} / {{$position->personels->rank->category->name ?? '(error kategori)'}}</td>
                                                                             <td>{{ $position->personels->nrp ?? '(error nrp)' }}</td>
                                                                             <td>{{ $position->personels->date_of_joining ?? '(error joining)' }}</td>
                                                                         </tr>

@@ -36,11 +36,25 @@
                         </a>
                     </li>
 
-                    <li class="nav-label">Report</li>
+                    {{-- <li class="nav-label">Report</li>
                     <li>
                         <a href="/printnominatif" aria-expanded="false">
                             <i class="icon-badge menu-icon"></i><span class="nav-text">Print Nominatif</span>
                         </a>
+                    </li> --}}
+
+                    <li class="nav-label">Report</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Report</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            
+                            <li><a href="/printnominatifnik">Nominatif NIK</a></li>
+                            <li><a href="/printnominatif">Nominatif Rutin</a></li>
+                            {{-- <li><a href="/printnominatif">Nominatif Rutin</a></li> --}}
+                            
+                        </ul>
                     </li>
 
                     <li class="nav-label">Dashboard</li>

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nrp')->unique(); // NRP or NIP
             $table->string('name');
             $table->string('nik',16)->unique(); // National Identification Number
+            $table->foreignId('branch_id')->nullable()->constrained('branches')->onDelete('set null'); // Foreign key to branches table
             $table->string('email')->unique();
             $table->string('phone')->nullable();
             $table->string('address')->nullable();

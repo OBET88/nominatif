@@ -106,6 +106,7 @@
                                                 <th>#</th>
                                                 <th>NRP/NIK</th>
                                                 <th>NAME</th>
+                                                <th>BRANCH</th>
                                                 <th>RANK</th>
                                                 <th>POSITION</th>
                                                 <th>DEPARTMENT</th>
@@ -125,6 +126,7 @@
 
                                                 <td>{{ $personel->nrp }}</td>
                                                 <td>{{ $personel->name }}</td>
+                                                <td>{{ $personel->branch->name ?? '-' }}</td>
                                                 <td>{{ $personel->rank->name ?? '-' }}</td>  {{-- rank nama field di tabel sesuai dengan nama fuction di model personel --}}
                                                 <td>{{ $personel->position->name ?? '-' }}</td>
                                                 <td>{{ $personel->position->department->name ?? '-'}}</td>
@@ -274,6 +276,19 @@
                              </div>
                              <div class="col-md-6">
                                 {{-- start kanan --}}
+
+                                <div class="form-group">
+                                <label>BRANCH</label>
+                                <select class="form-control" wire:model="branch_id">
+                                    <option value="">Select Branch</option>
+                                    @foreach ($branches as $branch)
+                                        <option value="{{ $branch->id }}">{{ $branch->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('branch_id')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
 
 
                                                                                 {{-- Preview gambar --}}

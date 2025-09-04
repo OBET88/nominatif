@@ -13,11 +13,17 @@ class rank extends Model
         'code', // Unique code for the rank, e.g., RANK-001
         'name', // Name of the rank, e.g., Sergeant, Lieutenant
         'active', // Status of the rank, Y for active, N for inactive
+        'category_id' // Foreign key to categories table
     ];
 
 
         public function personels()
     {
         return $this->hasMany(Personel::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(category::class, 'category_id', 'id');
     }
 }
