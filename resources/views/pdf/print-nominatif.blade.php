@@ -74,21 +74,22 @@
                                                                             <td style="text-align: center">{{$no++}}</td>
                                                                             <td style="text-align: center">{{ $loop->iteration }}</td>
                                                                             <td>{{ $position->name }}</td>
-                                                                            <td>{{ $position->personels->name ?? '(Belum diisi personel)' }}</td>
-                                                                            <td>{{ $position->personels->rank->name ?? '(error jabatan)' }}</td>
+                                                                            <td>{{ $position->personel->name ?? '(Belum diisi personel)' }}</td>
+                                                                            <td>{{ $position->personel->rank->name ?? '(error jabatan)' }}</td>
                                                                             <td style="text-align: center">{{ $position->status ?? '(error status)' }}</td>
-                                                                            <td style="text-align: center">{{ $position->Branch->name ?? '(error Matra)' }} / {{$position->personels->rank->category->name ?? '(error kategori)'}}</td>
-                                                                            <td>{{ $position->personels->nrp ?? '(error nrp)' }}</td>
-                                                                            <td>{{ $position->personels->date_of_joining ?? '(error joining)' }}</td>
+                                                                            <td style="text-align: center">{{ $position->personel?->branch?->name ?? '(error Matra)' }} / {{$position->personel?->rank?->category?->name ?? '(error kategori)'}}</td>
+                                                                            <td>{{ $position->personel->nrp ?? '(error nrp)' }}</td>
+                                                                           <td>{{ $position->personel->date_of_joining ?? '(error joining)' }}</td>
                                                                         </tr>
-                                                                        <tr>
-                                                                            <td colspan="9"></td>
-                                                                        </tr>
+                                                                        
                                                                     @empty
                                                                         <tr>
-                                                                            <td colspan="9">(Belum diisi Personel)</td>
+                                                                            <td colspan="9">(Belum diisi jabatan)</td>
                                                                         </tr>
                                                                     @endforelse
+                                                                    <tr>
+                                                                            <td colspan="9"></td>
+                                                                     </tr>
                                                 
                                                 @empty
                                                     <p>(Belum ada department)</p>

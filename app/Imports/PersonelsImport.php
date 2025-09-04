@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Imports;
 
 use App\Models\Personel;
@@ -15,6 +16,7 @@ class PersonelsImport implements ToModel, WithHeadingRow
             'nrp'                 => $row['nrp'],
             'name'                => $row['name'],
             'nik'                 => $row['nik'],
+            'branch_id'           => $row['branch_id'],
             'email'               => $row['email'],
             'phone'               => $row['phone'],
             'address'             => $row['address'],
@@ -25,12 +27,12 @@ class PersonelsImport implements ToModel, WithHeadingRow
             'photo'               => $row['photo'] ?: 'photos/default.png',
             'rank_id'             => $row['rank_id'],
             'position_id'         => $row['position_id'],
-            'actual_department_id'=> $row['actual_department_id'],
+            'actual_department_id' => $row['actual_department_id'],
             'is_status'           => $row['is_status'] ?: 'active',
         ]);
     }
 
-        private function transformDate($value)
+    private function transformDate($value)
     {
         try {
             // Jika numeric → Excel serial date → konversi ke format tanggal

@@ -13,6 +13,7 @@ class Position extends Model
         'code', // Unique code for the position, e.g., POS-001
         'name', // Name of the position, e.g., Software Engineer, Sales Executive
         'description', // Optional description of the position
+        'branch_id', // Foreign key to branches table
         'department_id', // Foreign key to departments table
         'level_id', // Level of the position, e.g., Junior, Senior, Manager
         'status', // P for Promosi, M for Mantap
@@ -27,7 +28,7 @@ class Position extends Model
     {
         return $this->belongsTo(Level::class, 'level_id'); // Assuming 'level' in positions table references 'code' in levels table
     }
-    public function personels()
+    public function personel()
     {
         return $this->hasOne(Personel::class, 'position_id', 'id');
         // return $this->hasMany(Personel::class);

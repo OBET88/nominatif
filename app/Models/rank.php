@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class rank extends Model
+class Rank extends Model
 {
     /** @use HasFactory<\Database\Factories\RankFactory> */
     use HasFactory;
@@ -17,7 +17,7 @@ class rank extends Model
     ];
 
 
-        public function personels()
+    public function personels()
     {
         return $this->hasMany(Personel::class);
     }
