@@ -32,6 +32,7 @@ class PersonelActivation extends Component
     public $keywordReligion = '';
     public $keywordLevelId = '';
     public $keywordDepartment = '';
+    public $keywordStatus = '';
     public $personelId;
     public $positionId;
 
@@ -113,10 +114,19 @@ class PersonelActivation extends Component
                         $q->where('id', 'like', '%' . $this->keywordLevelId . '%');
                     });
                 }
+                // if ($this->keywordDepartment) {
+                //     $query->where('actual_department_id', 'like', '%' . $this->keywordDepartment . '%');
+                // }
+
+                // jika mau actual department pakai actual_department
                 if ($this->keywordDepartment) {
                     $query->whereHas('position.department', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
-                        $q->where('id', 'like', '%' . $this->keywordDepartment . '%');
+                        $q->where('name', 'like', '%' . $this->keywordDepartment . '%');
                     });
+                }
+
+                if ($this->keywordStatus) {
+                    $query->where('is_status', $this->keywordStatus);
                 }
             });
         return view('livewire.personel-activation', [

@@ -37,7 +37,7 @@
                                                 </select>
                                             </div>
                                             <div class="form-group col-md-2">
-                                                <label>LEVEL</label>
+                                                <label>Level</label>
                                                 <select class="form-control" wire:model.live.debounce.500ms="keywordLevelId">
                                                     <option value="">Select Levels</option>
                                                     @foreach ($levels as $level)
@@ -46,12 +46,21 @@
                                                 </select>
                                             </div>
                                             <div class="form-group col-md-2">
-                                                <label>DEPARTMENT</label>
-                                                <select class="form-control" wire:model.live.debounce.500ms="keywordDepartment">
+                                                <label>Department</label>
+                                                <input type="text" class="form-control" placeholder="Department" wire:model.live.debounce.500ms="keywordDepartment">
+                                                {{-- <select class="form-control" wire:model.live.debounce.500ms="keywordDepartment">
                                                     <option value="">Select Department</option>
                                                     @foreach ($actualDepartments as $Departments)
-                                                        <option value="{{ $Departments->id }}">{{ $Departments->name }}</option>
+                                                        <option value="{{ $Departments->name }}">{{ $Departments->name }}</option>
                                                     @endforeach
+                                                </select> --}}
+                                            </div>
+                                            <div class="form-group col-md-2">
+                                                <label>Status</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordStatus">
+                                                    <option value="">Select Status</option>
+                                                    <option value="active">Active</option>
+                                                    <option value="inactive">Inactive</option>
                                                 </select>
                                             </div>
                                         </div>
