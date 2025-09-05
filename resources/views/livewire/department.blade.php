@@ -188,10 +188,25 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
+                            
                              <div class="form-group">
-                                <label for="nama_jurusan">Description</label>
-                                <input type="text" class="form-control" id="description" wire:model="description" placeholder="Type Description">
-                                @error('description')
+                                <label for="nama_jurusan">Alias 1</label>
+                                <input type="text" class="form-control" id="description" wire:model="alias1" placeholder="Type Description">
+                                @error('alias1')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                             <div class="form-group">
+                                <label for="nama_jurusan">Alias 2</label>
+                                <input type="text" class="form-control" id="description" wire:model="alias2" placeholder="Type Description">
+                                @error('alias2')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                             <div class="form-group">
+                                <label for="nama_jurusan">Alias 3</label>
+                                <input type="text" class="form-control" id="description" wire:model="alias3" placeholder="Type Description">
+                                @error('alias3')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>

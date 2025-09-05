@@ -23,13 +23,15 @@ class Department extends Component
     // Properti untuk menyimpan data departemen
     public $department;
     public $departmentcode;
-    public $description;
+    public $alias1;
+    public $alias2;
+    public $alias3;
     public $department_id = null;
     public $isEdit = false;
     public $id;
     public $keywordDepartmentCode = '';
     public $keywordDepartment = '';
-    public $keywordDescription = '';
+    public $keywordalias1 = '';
     public $importFile;
 
     public function importExcel()
@@ -50,26 +52,30 @@ class Department extends Component
     public function save()
     {
         $rules = [
-            'department' => 'required|string|max:255|unique:departments,name',
+            'department' => 'required|string|max:60',
             'departmentcode' => 'required|string|max:50|unique:departments,code',
-            'description' => 'required|string|max:255',
+            'alias1' => 'required|string|max:60',
+            'alias2' => 'nullable|string|max:60',
+            'alias3' => 'nullable|string|max:60',
         ];
         if ($this->isEdit && $this->department_id) {
-            $rules['department'] = 'required|string|max:255|unique:departments,name,' . $this->department_id;
             $rules['departmentcode'] = 'required|string|max:50|unique:departments,code,' . $this->department_id;
         }
         $messages = [
             'department.required' => 'Department wajib diisi!',
             'department.string' => 'Department harus berupa teks!',
             'department.max' => 'Department tidak boleh lebih dari 255 karakter!',
-            'department.unique' => 'Department sudah terdaftar!',
             'departmentcode.required' => 'Department Code wajib diisi!',
             'departmentcode.string' => 'Department Code harus berupa teks!',
             'departmentcode.max' => 'Department Code tidak boleh lebih dari 50 karakter!',
             'departmentcode.unique' => 'Department Code sudah terdaftar!',
-            'description.required' => 'Deskripsi wajib diisi!',
-            'description.string' => 'Deskripsi harus berupa teks!',
-            'description.max' => 'Deskripsi tidak boleh lebih dari 255 karakter!',
+            'alias1.required' => 'Deskripsi wajib diisi!',
+            'alias1.string' => 'Deskripsi harus berupa teks!',
+            'alias1.max' => 'Deskripsi tidak boleh lebih dari 60 karakter!',
+            'alias2.string' => 'Alias 2 harus berupa teks!',
+            'alias2.max' => 'Alias 2 tidak boleh lebih dari 60 karakter!',
+            'alias3.string' => 'Alias 3 harus berupa teks!',
+            'alias3.max' => 'Alias 3 tidak boleh lebih dari 60 karakter!',
 
 
         ];
@@ -81,7 +87,9 @@ class Department extends Component
                 $dept->update([
                     'name' => $this->department,
                     'code' => $this->departmentcode,
-                    'description' => $this->description,
+                    'alias1' => $this->alias1,
+                    'alias2' => $this->alias2,
+                    'alias3' => $this->alias3,
                 ]);
             }
             session()->flash('message', 'Data departemen berhasil diperbaharui.');
@@ -91,7 +99,9 @@ class Department extends Component
             DepartmentModel::create([
                 'name' => $this->department,
                 'code' => $this->departmentcode,
-                'description' => $this->description,
+                'alias1' => $this->alias1,
+                'alias2' => $this->alias2,
+                'alias3' => $this->alias3,
             ]);
             session()->flash('message', 'Data departemen berhasil disimpan.');
             session()->flash('alert-type', 'success');
@@ -107,7 +117,9 @@ class Department extends Component
         if ($dept) {
             $this->department = $dept->name;
             $this->departmentcode = $dept->code;
-            $this->description = $dept->description;
+            $this->alias1 = $dept->alias1;
+            $this->alias2 = $dept->alias2;
+            $this->alias3 = $dept->alias3;
             $this->department_id = $dept->id;
             $this->isEdit = true;
             session()->flash('message_modal', 'Data departement berhasil dimuat.');
@@ -144,7 +156,9 @@ class Department extends Component
         $this->reset([
             'department',
             'departmentcode',
-            'description',
+            'alias1',
+            'alias2',
+            'alias3',
             'department_id',
             'isEdit',
         ]);
@@ -160,8 +174,8 @@ class Department extends Component
         if ($this->keywordDepartment) {
             $query->where('name', 'like', '%' . $this->keywordDepartment . '%');
         }
-        if ($this->keywordDescription) {
-            $query->where('description', 'like', '%' . $this->keywordDescription . '%');
+        if ($this->keywordalias1) {
+            $query->where('alias1', 'like', '%' . $this->keywordalias1 . '%');
         }
 
         return view(

@@ -60,6 +60,7 @@ class Personel extends Component
 
 
 
+
     public function importExcel()
     {
         $this->validate([
@@ -161,7 +162,7 @@ class Personel extends Component
             $personel = ModelsPersonel::find($this->personelId);
             if ($personel) {
 
-
+                $oldPositionId = $personel->position_id; // simpan posisi lama
                 $personel->update([
                     'nrp' => $this->nrp,
                     'name' => $this->name,
@@ -176,10 +177,21 @@ class Personel extends Component
                     'rank_id' => $this->rank,
                     'position_id' => $this->position,
                     'actual_department_id' => $this->actual_department,
-                    //'is_status' => 'inactive', // Default status
+                    'is_status' => 'active', // Set status to active when updating
                     'nik' => $this->nik,
                     'branch_id' => $this->branch_id,
                 ]);
+
+                // kosongkan posisi lama kalau pindah
+                if ($oldPositionId && $oldPositionId != $this->position) {
+                    Position::where('id', $oldPositionId)->update(['taken' => 'N']);
+                }
+
+                // tandai posisi baru jadi terisi
+                if ($this->position) {
+                    Position::where('id', $this->position)->update(['taken' => 'Y']);
+                }
+
                 session()->flash('message', 'Data personel berhasil diperbarui.');
                 //  $this->resetForm();
             } else {
@@ -202,7 +214,7 @@ class Personel extends Component
                 'rank_id' => $this->rank,
                 'position_id' => $this->position,
                 'actual_department_id' => $this->actual_department,
-                // 'is_status' => 'inactive', // Default status
+                'is_status' => 'active', // Set default status to active when creating
                 'nik' => $this->nik,
                 'branch_id' => $this->branch_id,
             ]);
@@ -332,12 +344,30 @@ class Personel extends Component
                     });
                 }
             });
+
+
+        // default ambil posisi kosong
+        $positions = Position::where('taken', 'N')->get();
+
+        // kalau lagi edit, tambahkan posisi lama meskipun taken=Y
+        if ($this->isEdit && $this->position) {
+            $currentPosition = Position::find($this->position);
+            if ($currentPosition) {
+                $positions->push($currentPosition);
+            }
+        }
+
+
+
         return view('livewire.personel', [
             'headSlot' => 'Personel',
-            'personels' => $query->orderBy('id', 'desc')->paginate(5),
+            'personels' => $query
+                ->where('is_status', 'active') // Hanya tampilkan personel dengan status 'active'
+                ->orderBy('id', 'desc')
+                ->paginate(5),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
-            'positions' => Position::where('taken', 'N')->get(),
+            'positions' => Position::all(),
             'ranks' => Rank::where('active', 'Y')->get(),
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table

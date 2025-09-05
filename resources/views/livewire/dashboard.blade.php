@@ -12,6 +12,10 @@
             <div class="container-fluid">
             {{-- -isi content --}}
             ISI DASHBOARD DISINI {{ $satu }}
+<br>
+Waktu Server {{ $jam }}
+
+            {{-- -isi content --}}
             </div>
             <!-- #/ container -->
 </div>

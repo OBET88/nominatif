@@ -75,9 +75,20 @@
                                        
                                     </form>
                                 </div>
-                                <button wire:click="download" class="btn btn-danger">
-                                    Download PDF Nominatif
-                            </button>
+                                <button 
+    wire:click="download" 
+    class="btn btn-danger" 
+    wire:loading.attr="disabled"
+>
+    <span wire:loading.remove wire:target="download">
+        <i class="fa fa-file-pdf"></i> Download PDF Nominatif
+    </span>
+
+    <span wire:loading wire:target="download">
+        <i class="fa fa-spinner fa-spin"></i> Sedang memproses...
+    </span>
+</button>
+
                             </div> 
                         </div>
             </div>

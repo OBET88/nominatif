@@ -144,11 +144,11 @@
             wire:click="deactivate({{ $personel->id }})"
             wire:loading.attr="disabled">
 
-        <span wire:loading.remove wire:target="deactivate({{ $personel->id }})">
+        <span wire:loading.remove wire:target="deactivate({{ $personel->id, $personel->position_id }})">
             <i class="fa fa-check"></i> Active
         </span>
 
-        <span wire:loading wire:target="deactivate({{ $personel->id }})">
+        <span wire:loading wire:target="deactivate({{ $personel->id, $personel->position_id }})">
             <i class="fa fa-spinner fa-spin"></i> Processing...
         </span>
     </button>

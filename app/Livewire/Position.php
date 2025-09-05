@@ -53,7 +53,7 @@ class Position extends Component
     public function importExcel()
     {
         // This function can be implemented if needed for importing positions
-         $this->validate([
+        $this->validate([
             'importFile' => 'required|file|mimes:xlsx,xls',
         ]);
         try {
@@ -219,13 +219,17 @@ class Position extends Component
             });
         }
 
-        if ($this->keywordLevel) {
-            $query->where('level_id', 'like', '%' . $this->keywordLevel . '%');
+        if ($this->keywordLevel !== '' && $this->keywordLevel !== null) {
+            $query->where('level_id', $this->keywordLevel);
         }
 
-        if ($this->keywordStatus) {
-            $query->where('status', 'like', '%' . $this->keywordStatus . '%');
+        if ($this->keywordStatus !== '' && $this->keywordStatus !== null) {
+            $query->where('status', $this->keywordStatus);
         }
+
+        // 🔍 Debug sementara
+        // \Log::info('Filter Level:', [$this->keywordLevel]);
+        // \Log::info('Filter Status:', [$this->keywordStatus]);
 
         return view('livewire.position', [
             'headSlot' => 'Position',

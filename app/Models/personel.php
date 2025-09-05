@@ -24,7 +24,7 @@ class Personel extends Model
         'rank_id',
         'position_id', // Foreign key to the positions table
         'actual_department_id', // Foreign key to the departments table
-        'status',
+        'is_status',
         'date_of_joining',
         'nik', // National Identification Number   
         'branch_id' // Foreign key to the branches table     

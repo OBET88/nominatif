@@ -31,13 +31,14 @@ class PersonelActivation extends Component
     public $keywordName = '';
     public $keywordReligion = '';
     public $keywordLevelId = '';
-    public $keywordDepartment ='';
+    public $keywordDepartment = '';
     public $personelId;
-    
+    public $positionId;
+
 
     public function activate($personelId)
     {
-         $this->personelId = $personelId;
+        $this->personelId = $personelId;
         $personel = ModelsPersonel::Find($this->personelId);
         if ($personel) {
             $personel->is_status = 'active';
@@ -56,11 +57,22 @@ class PersonelActivation extends Component
         $this->personelId = $personelId;
         $personel = ModelsPersonel::Find($this->personelId);
         if ($personel) {
+
+            // simpan dulu sebelum di-nullkan
+            $positionId = $personel->position_id;
+
+            // update personel
             $personel->is_status = 'inactive';
-            $personel->position_id = null; // Set position_id to null when deactivating
-            $personel->actual_department_id = null; // Set actual_department_id to null when deactivating
+            $personel->position_id = null;
+            $personel->actual_department_id = null;
             $personel->save();
-            session()->flash('message', 'Personel ' . $personel->name . ' berhasil dinonaktifkan.');
+
+            // update posisi agar jadi tidak terisi
+            if ($positionId) {
+                Position::where('id', $positionId)->update(['taken' => 'N']);
+            }
+
+            session()->flash('message', 'Personel ' . $personel->position_id . ' berhasil dinonaktifkan.');
             session()->flash('alert-type', 'success');
         } else {
             session()->flash('message', 'Personel tidak ditemukan.');
@@ -77,7 +89,7 @@ class PersonelActivation extends Component
     {
         $this->reset([
             'personelId',
-           
+
         ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
@@ -109,7 +121,7 @@ class PersonelActivation extends Component
             });
         return view('livewire.personel-activation', [
             'headSlot' => 'Activation',
-            'personels' => $query->orderBy('id', 'desc')->paginate(5),
+            'personels' => $query->orderBy('updated_at', 'desc')->paginate(5),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
             'positions' => Position::where('taken', 'N')->get(),

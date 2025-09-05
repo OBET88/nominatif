@@ -48,7 +48,13 @@
                                             </div>
                                             <div class="form-group col-md-2">
                                                 <label>Status</label>
-                                                <input type="text" class="form-control" placeholder="Status" wire:model.live.debounce.500ms="keywordStatus">
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordStatus">
+                                                <option value="">Select Status</option>
+                                                <option value="-">-</option>
+                                                <option value="P">Promosi</option>
+                                                <option value="M">Mantap</option>
+                                            </select>
+                                                {{-- <input type="text" class="form-control" placeholder="Status" wire:model.live.debounce.500ms="keywordStatus"> --}}
                                             </div>
                                         </div>
 
@@ -100,29 +106,37 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @forelse ( $positions as $key => $position)
-                                            <tr>
-                                                <td>{{ $key + $positions->firstitem() }}</td>
-                                                
-                                                <td>{{ $position->code }}</td>
-                                                <td>{{ $position->name }}</td>
-                                                <td>{{ $position->description }}</td>
-                                                <td>{{ $position->department->name ?? '-'}}</td>
-                                                <td>{{ $position->level->name ?? '-'}}</td>
-                                                <td>{{ $position->status }}</td>
-                                                <td>
-                                                   
+                                           @forelse ($positions as $key => $pos)
+<tr>
+    <td>{{ $key + $positions->firstItem() }}</td>
+    <td>{{ $pos->code }}</td>
+    <td>{{ $pos->name }}</td>
+    <td>{{ $pos->description }}</td>
+    <td>{{ $pos->department->name ?? '-' }}</td>
+    <td>{{ $pos->level->name ?? '-' }}</td>
+    <td>{{ $pos->status }}</td>
+    <td>
+        <button type="button" 
+                class="btn mb-1 btn-rounded btn-outline-warning" 
+                wire:click="getOne({{ $pos->id }})" 
+                data-toggle="modal" data-target="#modal-form">
+            Edit
+        </button>
 
-                                                     <button type="button" class="btn mb-1 btn-rounded btn-outline-warning" wire:click="getOne({{ $position->id }})" data-toggle="modal" data-target="#modal-form">Edit</button>
-
-                                                     <button type="button" class="btn mb-1 btn-rounded btn-danger" wire:click="confirmDelete({{ $position->id }})"  data-toggle="modal" data-target="#modal-delete">Delete</button>
-                                                </td>
-                                            </tr>
-                                            @empty
-    <tr>
-        <td colspan="8" class="text-center">No data found.</td>
-    </tr>
+        <button type="button" 
+                class="btn mb-1 btn-rounded btn-danger" 
+                wire:click="confirmDelete({{ $pos->id }})"  
+                data-toggle="modal" data-target="#modal-delete">
+            Delete
+        </button>
+    </td>
+</tr>
+@empty
+<tr>
+    <td colspan="8" class="text-center">No data found.</td>
+</tr>
 @endforelse
+
                                            
 
                                             
