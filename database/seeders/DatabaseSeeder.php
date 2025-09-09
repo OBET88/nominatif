@@ -28,8 +28,8 @@ class DatabaseSeeder extends Seeder
             BranchSeeder::class, // Seeder for branches
             CategorySeeder::class, // Seeder for categories
              RankSeeder::class, // Seeder for ranks  
-            PositionSeeder::class,                     
-            PersonelSeeder::class,
+            // PositionSeeder::class,                     
+            // PersonelSeeder::class,
 
 
         ]);

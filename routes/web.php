@@ -10,6 +10,7 @@ use App\Livewire\Religion;
 use App\Livewire\Personel;
 use App\Livewire\PersonelActivation;
 use App\Livewire\PrintNominatif;
+use App\Livewire\NominatifNik;
 use Illuminate\Support\Facades\Route;
 
 
@@ -24,7 +25,8 @@ route::get('/department', Department::class)->name('department');
 route::get('/position', Position::class)->name('position');
 route::get('/personel', Personel::class)->name('personel');
 route::get('/personelactivation', PersonelActivation::class)->name('personelactivation');
-route::get('/printnominatif', PrintNominatif::class)->name('printnominatif');
+route::get('/nominatif', PrintNominatif::class)->name('nominatif');
+route::get('/nominatifnik', NominatifNik::class)->name('nominatifnik');
 
 //Route::post('/departments/import', [DepartmentImportController::class, 'import'])->name('departments.import');
 

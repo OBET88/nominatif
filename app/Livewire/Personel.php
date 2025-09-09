@@ -57,6 +57,7 @@ class Personel extends Component
     public $importFile;
     public $nik; // National Identification Number
     public $branch_id; // Branch ID for the personel
+    public $korps; // Corps or Division
 
 
 
@@ -180,6 +181,7 @@ class Personel extends Component
                     'is_status' => 'active', // Set status to active when updating
                     'nik' => $this->nik,
                     'branch_id' => $this->branch_id,
+                    'korps' => $this->korps,
                 ]);
 
                 // kosongkan posisi lama kalau pindah
@@ -217,6 +219,7 @@ class Personel extends Component
                 'is_status' => 'active', // Set default status to active when creating
                 'nik' => $this->nik,
                 'branch_id' => $this->branch_id,
+                'korps' => $this->korps,
             ]);
             session()->flash('message', 'Data personel berhasil disimpan.');
         }
@@ -251,6 +254,7 @@ class Personel extends Component
             // $this->is_status = $personel->is_status;
             $this->nik = $personel->nik;
             $this->branch_id = $personel->branch_id;
+            $this->korps = $personel->korps;
 
             session()->flash('message_modal', 'Data personel berhasil dimuat.');
             session()->flash('alert-type', 'success');
@@ -315,6 +319,7 @@ class Personel extends Component
             'importFile', // Reset import file
             'nik',
             'branch_id',
+            'korps',
         ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
@@ -322,7 +327,35 @@ class Personel extends Component
 
     public function render()
     {
-        $query = ModelsPersonel::with(['religion', 'maritalStatus', 'position', 'actual_department'])
+        $query = ModelsPersonel::select([
+        'id',
+        'nrp',
+        'name',
+        'branch_id',
+        'rank_id',
+        'position_id',
+        'religion_id',
+        'marital_status_id',
+        'actual_department_id',
+        'date_of_birth',
+        'is_status'
+    ])
+        ->with([
+            // 'religion',
+            // 'maritalStatus',
+            // 'position', 
+            // 'actual_department'
+
+        'branch:id,name',
+        'rank:id,name',
+        'religion:id,name',
+        'maritalStatus:id,status',
+        'position:id,name,department_id,level_id',
+        'position.department:id,name',
+        'position.level:id,name',
+        'actual_department:id,name'
+                
+            ])
             ->where(function ($query) {
                 if ($this->keywordNrp) {
                     $query->where('nrp', 'like', '%' . $this->keywordNrp . '%');

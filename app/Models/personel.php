@@ -27,7 +27,8 @@ class Personel extends Model
         'is_status',
         'date_of_joining',
         'nik', // National Identification Number   
-        'branch_id' // Foreign key to the branches table     
+        'branch_id', // Foreign key to the branches table  
+        'korps', // Corps or Division   
     ];
     public function religion()
     {

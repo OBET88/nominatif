@@ -290,6 +290,14 @@
                                 @enderror 
                             </div>
 
+                            <div class="form-group">
+                                <label>KORPS</label>
+                               <input type="text" class="form-control" wire:model="korps" placeholder="Type Korps">
+                                @error('korps')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+
 
                                                                                 {{-- Preview gambar --}}
                                                 @if($photo)

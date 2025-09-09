@@ -50,8 +50,8 @@
                         </a>
                         <ul aria-expanded="false">
                             
-                            <li><a href="/printnominatifnik">Nominatif NIK</a></li>
-                            <li><a href="/printnominatif">Nominatif Rutin</a></li>
+                            <li><a href="/nominatifnik">Nominatif NIK</a></li>
+                            <li><a href="/nominatif">Nominatif Rutin</a></li>
                             {{-- <li><a href="/printnominatif">Nominatif Rutin</a></li> --}}
                             
                         </ul>

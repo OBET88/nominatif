@@ -19,7 +19,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-001',
                 'name' => 'Bintang 2',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -27,15 +27,15 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-002',
                 'name' => 'Bintang 1',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
                 'code' => 'RANK-003',
-                'name' => 'Kolenel',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'name' => 'Kolonel',
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -43,7 +43,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-004',
                 'name' => 'Letkol',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -51,7 +51,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-005',
                 'name' => 'Mayor',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -59,7 +59,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-006',
                 'name' => 'Kapten',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -67,7 +67,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-007',
                 'name' => 'Lettu',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -75,7 +75,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-008',
                 'name' => 'Letda',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -83,7 +83,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-009',
                 'name' => 'Peltu',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -91,7 +91,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-010',
                 'name' => 'Pelda',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -99,7 +99,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-011',
                 'name' => 'Serma',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -107,7 +107,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-012',
                 'name' => 'Serka',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -115,7 +115,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-013',
                 'name' => 'Sertu',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -123,7 +123,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-014',
                 'name' => 'Serda',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -131,7 +131,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-015',
                 'name' => 'Kopka',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -139,7 +139,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-016',
                 'name' => 'Koptu',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -147,7 +147,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-017',
                 'name' => 'Kopda',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -155,7 +155,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-018',
                 'name' => 'Praka',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -163,7 +163,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-019',
                 'name' => 'Pratu',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -171,7 +171,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-020',
                 'name' => 'Prada',
-                'category_id' => 1, // Assuming 'TNI' has ID 2 in categories table
+                'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -179,7 +179,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-021',
                 'name' => 'IV/c',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -187,7 +187,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-022',
                 'name' => 'IV/b',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -195,7 +195,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-023',
                 'name' => 'IV/a',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -203,7 +203,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-024',
                 'name' => 'III/d',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -211,7 +211,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-025',
                 'name' => 'III/c',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -219,7 +219,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-026',
                 'name' => 'III/b',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -227,7 +227,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-027',
                 'name' => 'III/a',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -235,7 +235,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-028',
                 'name' => 'II/d',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -243,7 +243,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-029',
                 'name' => 'II/c',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -251,7 +251,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-030',
                 'name' => 'II/b',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -259,7 +259,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-031',
                 'name' => 'II/a',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -267,7 +267,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-032',
                 'name' => 'I/d',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -275,7 +275,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-033',
                 'name' => 'I/c',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -283,7 +283,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-034',
                 'name' => 'I/b',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -291,7 +291,7 @@ class RankSeeder extends Seeder
             [
                 'code' => 'RANK-035',
                 'name' => 'I/a',
-                'category_id' => 2, // Assuming 'PNS' has ID 1 in categories table
+                'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
                 'created_at' => now(),
                 'updated_at' => now(),
