@@ -56,6 +56,22 @@
                             
                         </ul>
                     </li>
+                     <li class="nav-label">Monthly Report</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Report</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            
+                            <li><a href="/monthly110">Report 110.1</a></li>
+                            <li><a href="/monthly110">Report 112.1</a></li>
+                            <li><a href="/monthly110">Report 210 PNS</a></li>
+                            <li><a href="/monthly110">Report 110.1</a></li>
+                            <li><a href="/monthly110">Report 212</a></li>
+                            <li><a href="/monthly110">Report Rekap</a></li>
+                            
+                        </ul>
+                    </li>
 
                     <li class="nav-label">Dashboard</li>
                     <li>

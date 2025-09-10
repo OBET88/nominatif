@@ -11,6 +11,7 @@ use App\Livewire\Personel;
 use App\Livewire\PersonelActivation;
 use App\Livewire\PrintNominatif;
 use App\Livewire\NominatifNik;
+use App\Livewire\monthly110;
 use Illuminate\Support\Facades\Route;
 
 
@@ -27,6 +28,7 @@ route::get('/personel', Personel::class)->name('personel');
 route::get('/personelactivation', PersonelActivation::class)->name('personelactivation');
 route::get('/nominatif', PrintNominatif::class)->name('nominatif');
 route::get('/nominatifnik', NominatifNik::class)->name('nominatifnik');
+route::get('/monthly110', monthly110::class)->name('monthly110');
 
 //Route::post('/departments/import', [DepartmentImportController::class, 'import'])->name('departments.import');
 

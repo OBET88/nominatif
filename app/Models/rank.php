@@ -26,4 +26,10 @@ class Rank extends Model
     {
         return $this->belongsTo(category::class, 'category_id', 'id');
     }
+    public function activePersonelsWithPosition()
+    {
+        return $this->hasMany(Personel::class)
+                    ->where('active', 'Y')
+                    ->whereNotNull('position_id');
+    }
 }

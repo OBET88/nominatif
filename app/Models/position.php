@@ -38,4 +38,9 @@ class Position extends Model
         return $this->belongsTo(Branch::class, 'branch_id', 'id');
         // return $this->belongsTo(Branch::class);
     }
+    public function gender()
+    {
+        return $this->belongsTo(gender::class,'gender_id','id');
+        // return $this->belongsTo
+    }
 }

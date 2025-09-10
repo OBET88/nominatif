@@ -164,7 +164,7 @@
                                                                             <td style="text-align: center">{{ $loop->iteration }}</td>
                                                                             <td>{{ $position->name }}</td>
                                                                             <td>{{ $position->personel->name ?? '(Belum diisi personel)' }}</td>
-                                                                            <td>{{ $position->personel->rank->name ?? '(error jabatan)' }}</td>
+                                                                            <td>{{ $position->personel->rank->name ?? '(error jabatan)' }} {{ $position->personel->korps ?? '(error korps)' }}</td>
                                                                             <td style="text-align: center">{{ $position->status ?? '(error status)' }}</td>
                                                                             <td style="text-align: center">{{ $position->personel->Branch->name ?? '(error Matra)' }} / {{$position->personel->rank->category->name ?? '(error kategori)'}}</td>
                                                                             <td>{{ $position->personel->nrp ?? '(error nrp)' }}</td>

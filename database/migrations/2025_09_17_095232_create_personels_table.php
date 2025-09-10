@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('nrp')->unique(); // NRP or NIP
             $table->string('name');
+            $table->foreignId('gender_id')->nullable()->constrained('genders')->onDelete('set null'); // Foreign
+            $table->string('children')->nullable(); // Number of children
             $table->string('nik',16)->unique(); // National Identification Number
             $table->foreignId('branch_id')->nullable()->constrained('branches')->onDelete('set null'); // Foreign key to branches table
             $table->string('korps')->nullable(); // Corps or Division

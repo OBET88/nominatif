@@ -29,6 +29,9 @@ class Personel extends Model
         'nik', // National Identification Number   
         'branch_id', // Foreign key to the branches table  
         'korps', // Corps or Division   
+        'gender_id',
+        'children', // Number of children
+        'date_of_joining'
     ];
     public function religion()
     {
@@ -58,4 +61,5 @@ class Personel extends Model
     {
         return $this->belongsTo(Branch::class);
     }
+    
 }

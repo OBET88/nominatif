@@ -237,6 +237,19 @@
                                 @enderror 
                             </div>
                             <div class="form-group">
+                                <label>GENDER</label>
+                                <select class="form-control" wire:model="gender_id">
+                                    <option value="">Select Gender</option>
+                                    @foreach ($genders as $gender)
+                                        <option value="{{ $gender->id }}">{{ $gender->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('gender_id')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            
+                            <div class="form-group">
                                 <label>EMAIL</label>
                                 <input type="text" class="form-control" wire:model="email" placeholder="Type eMail">
                                 @error('email')
@@ -272,6 +285,13 @@
                                 @enderror 
                             </div>
                            
+                             <div class="form-group">
+                                <label>DATE OF JOINING</label>
+                                 <input type="date" class="form-control" wire:model="date_of_joining">
+                                 @error('date_of_joining')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
 
                              </div>
                              <div class="col-md-6">
@@ -349,7 +369,13 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
-
+                            <div class="form-group">
+                                <label>CHILDREN</label>
+                                <input type="text" class="form-control" wire:model="children" placeholder="Type children">
+                                @error('children')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
                             <div class="form-group">
                                 <label>RELIGION</label>
                                 <select class="form-control" wire:model="religion_id">

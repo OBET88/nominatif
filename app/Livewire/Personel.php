@@ -11,6 +11,7 @@ use App\Models\Personel as ModelsPersonel;
 use App\Models\Religions;
 use App\Models\Rank;
 use App\Models\Branch;
+use App\Models\Gender;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -58,6 +59,9 @@ class Personel extends Component
     public $nik; // National Identification Number
     public $branch_id; // Branch ID for the personel
     public $korps; // Corps or Division
+    public $gender_id;
+    public $children; // Number of children
+    public $date_of_joining;
 
 
 
@@ -94,6 +98,8 @@ class Personel extends Component
             'actual_department' => 'required|integer|exists:departments,id',
             'nik' => 'required|unique:personels,nik|size:16',
             'branch_id' => 'required|integer|exists:branches,id',
+            'gender_id' => 'required|integer|exists:genders,id',
+            'date_of_joining' => 'required|date',
             // 'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp|max:2048',
 
         ];
@@ -146,6 +152,8 @@ class Personel extends Component
             'nik.unique' => 'NIK sudah terdaftar!',
             'nik.size' => 'NIK harus 16 karakter!',
             'branch_id.required' => 'Branch wajib diisi!',
+            'gender_id.required' => 'Jenis kelamin wajib diisi!',
+            'date_of_joining.required' => 'Tanggal bergabung wajib diisi!',
         ];
 
         $this->validate($rules, $messages);
@@ -182,6 +190,9 @@ class Personel extends Component
                     'nik' => $this->nik,
                     'branch_id' => $this->branch_id,
                     'korps' => $this->korps,
+                    'gender_id' =>$this->gender_id,
+                    'children' =>$this->children,
+                    'date_of_joining' =>$this->date_of_joining,
                 ]);
 
                 // kosongkan posisi lama kalau pindah
@@ -220,6 +231,9 @@ class Personel extends Component
                 'nik' => $this->nik,
                 'branch_id' => $this->branch_id,
                 'korps' => $this->korps,
+                'gender_id' =>$this->gender_id,
+                'children' =>$this->children,
+                'date_of_joining' =>$this->date_of_joining,
             ]);
             session()->flash('message', 'Data personel berhasil disimpan.');
         }
@@ -255,6 +269,9 @@ class Personel extends Component
             $this->nik = $personel->nik;
             $this->branch_id = $personel->branch_id;
             $this->korps = $personel->korps;
+            $this->gender_id = $personel->gender_id;
+            $this->children = $personel->children;
+            $this->date_of_joining = $personel->date_of_joining;
 
             session()->flash('message_modal', 'Data personel berhasil dimuat.');
             session()->flash('alert-type', 'success');
@@ -320,6 +337,9 @@ class Personel extends Component
             'nik',
             'branch_id',
             'korps',
+            'gender_id',
+            'children',
+            'date_of_joining',
         ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
@@ -405,6 +425,8 @@ class Personel extends Component
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table
             'branches' => Branch::all(), // Assuming you have a Branch model and table
+            'availablePositions' => $positions,
+            'genders' => Gender::all(), // Assuming you have
         ]);
     }
 }
