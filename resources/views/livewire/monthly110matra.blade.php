@@ -1,0 +1,158 @@
+<div>
+
+        <div class="row page-titles mx-0">
+                <div class="col p-md-0">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/">Dashboard</a>/<a href="/">{{ $headSlot }}</a></li>
+                        {{-- <li class="breadcrumb-item active"><a href="javascript:void(0)">Home</a></li> --}}
+                    </ol>
+                </div>
+            </div>
+            <!-- row -->
+
+
+
+
+                    <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                {{-- <h4 class="card-title">Search Form</h4>
+                                <div class="basic-form">
+                                    <form >
+                                        <div class="form-row">
+                                         
+                                            <div class="form-group col-md-2">
+                                                <label>Filters</label>
+                                                <select class="form-control" wire:model.live.debounce.500ms="keywordFilter">
+                                                    <option value="">All</option>
+                                                    <option value="filled">Filled</option>
+                                                    <option value="empty">Empty</option>
+                                                </select>
+                                                   
+                                            </div>
+                                        </div>
+
+                                       
+                                    </form>
+                                </div> --}}
+                                <button 
+    wire:click="download" 
+    class="btn btn-danger" 
+    wire:loading.attr="disabled"
+>
+    <span wire:loading.remove wire:target="download">
+        <i class="fa fa-file-pdf"></i> Download PDF form {{ $headSlot}}
+    </span>
+
+    <span wire:loading wire:target="download">
+        <i class="fa fa-spinner fa-spin"></i> Sedang memproses...
+    </span>
+</button>
+
+                            </div> 
+                        </div>
+            </div>
+            {{-- end search --}}
+    </div>
+
+                    <div class="container-fluid">
+            {{-- form Search --}}
+            <div class="col-lg-12">
+            <div class="card">
+                            <div class="card-body">
+                                <h4 class="card-title">{{ $headSlot }}</h4>
+                                <div class="basic-form">
+                                           {{-- looping per branch --}}
+                                            @foreach ($rekapBranches as $branchData)
+    <h3>{{ $branchData['branch'] }}</h3>
+    <table>
+        <thead>
+        <tr>
+            <th rowspan="4" style="text-align: center">NO</th>
+            <th rowspan="4" style="text-align: center">PANGKAT</th>
+            <th colspan="11" style="text-align: center">KATEGORI</th>
+            <th rowspan="3" colspan="3" style="text-align: center">JUMLAH BESAR</th>
+            <th rowspan="4" style="text-align: center">KET</th>
+       </tr>
+        <tr>
+            <th rowspan="2" colspan="3" style="text-align: center">AKTIF ORGANIK SATUAN</th>
+            <th colspan="8" style="text-align: center">NON AKTIF ORGANIK SATUAN</th>
+        </tr>
+         <tr>
+            <th colspan="2" style="text-align: center">LF</th>
+            <th colspan="2" style="text-align: center">SKORSING</th>
+            <th colspan="2" style="text-align: center">MPP</th>
+            <th colspan="2" style="text-align: center">JUMLAH</th>
+        </tr>
+        <tr>
+            <th style="text-align: center">PRIA</th>
+            <th style="text-align: center">WANITA</th>
+            <th style="text-align: center">JUMLAH</th>
+            <th style="text-align: center">PRIA</th>
+            <th style="text-align: center">WANITA</th>
+            <th style="text-align: center">PRIA</th>
+            <th style="text-align: center">WANITA</th>
+            <th style="text-align: center">PRIA</th>
+            <th style="text-align: center">WANITA</th>
+            <th style="text-align: center">PRIA</th>
+            <th style="text-align: center">WANITA</th>
+            <th style="text-align: center">JUMLAH</th>
+        </tr>
+        </thead>
+        <tbody>
+            @foreach($branchData['rows'] as $row)
+                <tr>
+                    <td style="text-align:center">{{ $loop->iteration }}</td>
+                    <td>{{ $row->name }}</td>
+                    <td>{{ $row->male }}</td>
+                    <td>{{ $row->female }}</td>
+                    <td>{{ $row->total }}</td>
+                    <td>{{ $row->janda }}</td>
+                    <td>{{ $row->duda }}</td>
+                    <td>{{ $row->total_duda_janda }}</td>
+                    <td>{{ $row->suami }}</td>
+                    <td>{{ $row->istri }}</td>
+                    <td>{{ $row->total_suami_istri }}</td>
+                    <td>{{ $row->anak }}</td>
+                </tr>
+            @endforeach
+
+            {{-- total per branch --}}
+            <tr class="fw-bold">
+                <td colspan="2">Total {{ $branchData['branch'] }}</td>
+                <td>{{ $branchData['total']->male }}</td>
+                <td>{{ $branchData['total']->female }}</td>
+                <td>{{ $branchData['total']->total }}</td>
+                <td>{{ $branchData['total']->janda }}</td>
+                <td>{{ $branchData['total']->duda }}</td>
+                <td>{{ $branchData['total']->total_duda_janda }}</td>
+                <td>{{ $branchData['total']->suami }}</td>
+                <td>{{ $branchData['total']->istri }}</td>
+                <td>{{ $branchData['total']->total_suami_istri }}</td>
+                <td>{{ $branchData['total']->anak }}</td>
+            </tr>
+        </tbody>
+    </table>
+@endforeach
+
+                                           {{-- looping per branch --}}
+
+
+
+                                </div>
+                            </div> 
+                        </div>
+            </div>
+    
+            <!-- #/ container -->
+
+ <style>
+        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+        th, td { border: 1px solid #000; padding: 6px; text-align: left; }
+        th { background: #f0f0f0; }
+        .department-row { background: #ddd; font-weight: bold; }
+    </style>  
+</div>

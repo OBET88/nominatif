@@ -18,8 +18,8 @@
             <div class="col-lg-12">
             <div class="card">
                             <div class="card-body">
-                                <h4 class="card-title">Search Form</h4>
-                                <div class="basic-form">
+                                {{-- <h4 class="card-title">Download</h4> --}}
+                                {{-- <div class="basic-form">
                                     <form >
                                         <div class="form-row">
                                          
@@ -36,14 +36,14 @@
 
                                        
                                     </form>
-                                </div>
+                                </div> --}}
                                 <button 
     wire:click="download" 
     class="btn btn-danger" 
     wire:loading.attr="disabled"
 >
     <span wire:loading.remove wire:target="download">
-        <i class="fa fa-file-pdf"></i> Download PDF Nominatif
+        <i class="fa fa-file-pdf"></i> Download PDF {{ $headSlot}}
     </span>
 
     <span wire:loading wire:target="download">
@@ -72,6 +72,7 @@
             <th rowspan="3" style="text-align: center">DSP</th>
             <th colspan="3" style="text-align: center">NYATA</th>
             <th colspan="3" style="text-align: center">WARAKAWURI</th>
+            <th rowspan="3" style="text-align: center">SUAMI</th>
             <th rowspan="3" style="text-align: center">ISTRI</th>
             <th rowspan="3" style="text-align: center">JUMLAH</th>
             <th rowspan="3" style="text-align: center">
@@ -95,22 +96,38 @@
             <tr>
                 <td style="text-align: center">{{ $no++ }}</td>
                 <td>{{ $rank->name }}</td>
-                <td style="text-align: center">{{ $rank->total ?? '-'}}  </td>
+                <td style="text-align: center">333</td>
                 <td style="text-align: center">{{ $rank->male}}</td>
                 <td style="text-align: center">{{ $rank->female}}</td>
                 <td style="text-align: center">{{ $rank->total}}</td>
-                <td style="text-align: center">-</td>
-                <td style="text-align: center">-</td>
-                <td style="text-align: center">-</td>
-                <td style="text-align: center">-</td>
-                <td style="text-align: center">-</td>
-                <td style="text-align: center">-</td>
+                <td style="text-align: center">{{ $rank->janda}}</td>
+                <td style="text-align: center">{{ $rank->duda}}</td>
+                <td style="text-align: center">{{ $rank->total_duda_janda}}</td>
+                <td style="text-align: center">{{ $rank->suami}}</td>
+                <td style="text-align: center">{{ $rank->istri}}</td>
+                <td style="text-align: center">{{ $rank->total_suami_istri}}</td>
+                <td style="text-align: center">{{ $rank->anak }}</td>
             </tr>
         @empty
             <tr>
                 <td colspan="12" style="text-align: center">(Belum ada data rank)</td>
             </tr>
         @endforelse
+        <tr style="font-weight: bold; background-color: #f0f0f0;">
+                <td colspan="2" style="text-align: center"><b>Total</b></td>
+                <td></td>
+                
+                <td style="text-align: center">{{ $totalKeseluruhan->male}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->female}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->total_person}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->janda}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->duda}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->total_duda_janda}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->suami}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->istri}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->total_suami_istri}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->anak }}</td>
+            </tr>
     </tbody>
 </table>
 

@@ -12,6 +12,8 @@ use App\Livewire\PersonelActivation;
 use App\Livewire\PrintNominatif;
 use App\Livewire\NominatifNik;
 use App\Livewire\monthly110;
+use App\Livewire\monthly112;
+use App\Livewire\monthly110matra;
 use Illuminate\Support\Facades\Route;
 
 
@@ -19,16 +21,18 @@ use Illuminate\Support\Facades\Route;
 // Route::get('/', function () {
 //     return view('welcome');
 // });
-route::get('/', Dashboard::class)->name('dashboard');
-route::get('/religions', Religion::class)->name('religions');
-route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');
-route::get('/department', Department::class)->name('department');
-route::get('/position', Position::class)->name('position');
-route::get('/personel', Personel::class)->name('personel');
-route::get('/personelactivation', PersonelActivation::class)->name('personelactivation');
-route::get('/nominatif', PrintNominatif::class)->name('nominatif');
-route::get('/nominatifnik', NominatifNik::class)->name('nominatifnik');
-route::get('/monthly110', monthly110::class)->name('monthly110');
+Route::get('/', Dashboard::class)->name('dashboard');
+Route::get('/religions', Religion::class)->name('religions');
+Route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');
+Route::get('/department', Department::class)->name('department');
+Route::get('/position', Position::class)->name('position');
+Route::get('/personel', Personel::class)->name('personel');
+Route::get('/personelactivation', PersonelActivation::class)->name('personelactivation');
+Route::get('/nominatif', PrintNominatif::class)->name('nominatif');
+Route::get('/nominatifnik', NominatifNik::class)->name('nominatifnik');
+Route::get('/monthly110', Monthly110::class)->name('monthly110');
+Route::get('/monthly110matra', monthly110matra::class)->name('monthly110matra');
+Route::get('/monthly112', Monthly112::class)->name('monthly112');
 
 //Route::post('/departments/import', [DepartmentImportController::class, 'import'])->name('departments.import');
 
