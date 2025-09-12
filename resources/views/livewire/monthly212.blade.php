@@ -69,30 +69,57 @@
         <tr>
             <th rowspan="3" style="text-align: center">NO</th>
             <th rowspan="3" style="text-align: center">GOLONGAN <br> RUANG</th>
-            <th rowspan="3" style="text-align: center">DSP</th>
-            <th colspan="3" style="text-align: center">NYATA</th>
-            <th colspan="3" style="text-align: center">WARAKAWURI</th>
-            <th colspan="3" style="text-align: center">TOTAL</th>
-            <th rowspan="3" style="text-align: center">SUAMI</th>
-            <th rowspan="3" style="text-align: center">ISTRI</th>
+            <th colspan="22" style="text-align: center">KATEGORI</th>
+            <th colspan="2" rowspan="3" style="text-align: center">PNS TNI</th>
             <th rowspan="3" style="text-align: center">JUMLAH</th>
-            <th rowspan="3" style="text-align: center">
-                ANAK MENDAPAT <br> TUNJANGAN
-            </th>
-            <th rowspan="3" style="text-align: center">
-                KET
-            </th>
+            <th rowspan="3" style="text-align: center">KET</th>
         </tr>
         <tr>
-            <th rowspan="2" style="text-align: center">PRIA</th>
-            <th rowspan="2" style="text-align: center">WANITA</th>
-            <th rowspan="2" style="text-align: center">JUMLAH</th>
-            <th rowspan="2" style="text-align: center">PRIA</th>
-            <th rowspan="2" style="text-align: center">WANITA</th>
-            <th rowspan="2" style="text-align: center">JUMLAH</th>
-            <th rowspan="2" style="text-align: center">PRIA</th>
-            <th rowspan="2" style="text-align: center">WANITA</th>
-            <th rowspan="2" style="text-align: center">JUMLAH</th>
+            <th colspan="8" style="text-align: center">AKTIF ORGANIK SATUAN</th>
+            <th colspan="14" style="text-align: center">NON AKTIF ORGANIK SATUAN</th>
+        </tr>
+        <tr>
+            <th colspan="2" style="text-align: center">PNS</th>
+            <th colspan="2" style="text-align: center">CPNS</th>
+            <th colspan="2" style="text-align: center">MILTIT</th>
+            <th colspan="2" style="text-align: center">JUMLAH</th>
+            <th colspan="2" style="text-align: center">BEBAS TUGAS</th>
+            <th colspan="2" style="text-align: center">DIPEKERJAKAN</th>
+            <th colspan="2" style="text-align: center">DIPERBANTUKAN</th>
+            <th colspan="2" style="text-align: center">LF</th>
+            <th colspan="2" style="text-align: center">SBG PJB NGR</th>
+            <th colspan="2" style="text-align: center">SKORSING</th>
+            <th colspan="2" style="text-align: center">JUMLAH</th>
+        </tr>
+        <tr>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+            <th style="text-align: center"></th>
+            <th style="text-align: center"></th>
         </tr>
     </thead>
 
@@ -103,10 +130,11 @@
             <tr>
                 <td style="text-align: center">{{ $no++ }}</td>
                 <td>{{ $rank->name }}</td>
-                <td style="text-align: center">333</td>
+                
                 <td style="text-align: center">{{ $rank->male}}</td>
                 <td style="text-align: center">{{ $rank->female}}</td>
-                <td style="text-align: center">{{ $rank->total}}</td>                
+                <td style="text-align: center">333</td>
+                <td style="text-align: center">444</td>                
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
@@ -125,9 +153,7 @@
             </tr>
         @endforelse
         <tr style="font-weight: bold; background-color: #f0f0f0;">
-                <td colspan="2" style="text-align: center"><b>Total</b></td>
-                <td></td>
-                
+                <td colspan="2" style="text-align: center"><b>Total</b></td>            
                 <td style="text-align: center">{{ $totalKeseluruhan->male}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->female}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total}}</td>
