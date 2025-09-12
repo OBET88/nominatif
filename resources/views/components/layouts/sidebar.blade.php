@@ -65,9 +65,8 @@
                             
                             <li><a href="/monthly110">Report 110.1</a></li>
                             <li><a href="/monthly112">Report 112.1</a></li>
-                            <li><a href="/monthly110">Report 210 PNS</a></li>
-                            <li><a href="/monthly110">Report 110.1</a></li>
-                            <li><a href="/monthly110">Report 212</a></li>
+                            <li><a href="/monthly210">Report 210 PNS</a></li>
+                            <li><a href="/monthly212">Report 212</a></li>
                             <li><a href="/monthly110">Report Rekap</a></li>
                             
                         </ul>

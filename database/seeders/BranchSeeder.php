@@ -35,6 +35,11 @@ class BranchSeeder extends Seeder
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
+            [
+                'name' => 'CPNS',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
 
         ]);
     }

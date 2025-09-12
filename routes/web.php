@@ -14,6 +14,8 @@ use App\Livewire\NominatifNik;
 use App\Livewire\monthly110;
 use App\Livewire\monthly112;
 use App\Livewire\monthly110matra;
+use App\Livewire\Monthly210;
+use App\Livewire\Monthly212;
 use Illuminate\Support\Facades\Route;
 
 
@@ -33,6 +35,10 @@ Route::get('/nominatifnik', NominatifNik::class)->name('nominatifnik');
 Route::get('/monthly110', Monthly110::class)->name('monthly110');
 Route::get('/monthly110matra', monthly110matra::class)->name('monthly110matra');
 Route::get('/monthly112', Monthly112::class)->name('monthly112');
+Route::get('/monthly210', Monthly210::class)->name('monthly210');
+Route::get('/monthly212', Monthly212::class)->name('monthly212');
+
+
 
 //Route::post('/departments/import', [DepartmentImportController::class, 'import'])->name('departments.import');
 
