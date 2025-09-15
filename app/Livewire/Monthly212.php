@@ -14,142 +14,90 @@ class Monthly212 extends Component
         'title' => 'Bentuk Pers-212',
     ])]
 
-public function getRekapRankMP()
+
+
+// Method untuk mendapatkan data rekap personel berdasarkan pangkat dan jenis kelamin
+public function getRanks()
 {
-    $agg = Personel::select(
-            'personels.rank_id',
-            'positions.status',
-            'personels.gender_id',
-            'personels.marital_status_id',
-            DB::raw('COUNT(*) as total'),
-            DB::raw('SUM(personels.children) as children') // <-- jumlah anak
-        )
-        ->leftJoin('positions', 'positions.id', '=', 'personels.position_id')
-         ->where('personels.branch_id', 4) // <-- filter khusus branch_id = 4
-        ->groupBy(
-            'personels.rank_id',
-            'positions.status',
-            'personels.gender_id',
-            'personels.marital_status_id'
-        )
+    return Rank::where('category_id', 1)
+        ->orderBy('id')
         ->get();
-
-    $ranks = Rank::where('category_id',1)->orderBy('id')->get();
-
-    $map = [];
-    foreach ($agg as $row) {
-        if (!isset($map[$row->rank_id][$row->status])) {
-            $map[$row->rank_id][$row->status] = [];
-        }
-        if (!isset($map[$row->rank_id][$row->status][$row->gender_id])) {
-            $map[$row->rank_id][$row->status][$row->gender_id] = [];
-        }
-        if (!isset($map[$row->rank_id][$row->status][$row->gender_id][$row->marital_status_id])) {
-            $map[$row->rank_id][$row->status][$row->gender_id][$row->marital_status_id] = [
-                'total'    => 0,
-                'children' => 0,
-            ];
-        }
-
-        $map[$row->rank_id][$row->status][$row->gender_id][$row->marital_status_id]['total']    += $row->total;
-        $map[$row->rank_id][$row->status][$row->gender_id][$row->marital_status_id]['children'] += $row->children;
-    }
-
-    $out = collect();
-    foreach ($ranks as $rank) {
-        if ($rank->id <= 4) {
-            $out->push($this->buildRow($rank->name . ' (M)', $map[$rank->id]['M'] ?? []));
-            $out->push($this->buildRow($rank->name . ' (P)', $map[$rank->id]['P'] ?? []));
-        } else {
-            $combined = $this->combineStatus($map[$rank->id]['M'] ?? [], $map[$rank->id]['P'] ?? []);
-            $out->push($this->buildRow($rank->name, $combined));
-        }
-    }
-
-    return $out;
 }
 
-private function buildRow($name, $data)
+// Method untuk mendapatkan rekap personel berdasarkan pangkat dan jenis kelamin untuk cabang tertentu
+public function getRekapPersonel($branchId)
 {
-    $male   = 0;
-    $female = 0;
-
-    foreach ($data as $genderId => $maritals) {
-        foreach ($maritals as $maritalId => $info) {
-            $count = $info['total'] ?? 0;
-            if ($genderId == 1) {
-                $male += $count;
-            } elseif ($genderId == 2) {
-                $female += $count;
-            }
-        }
-    }
-
-    return (object)[
-        'name'   => $name,
-        'male'   => $male,
-        'female' => $female,
-        'total'  => $male + $female,
-    ];
+    return Personel::select(
+            'rank_id',
+            'gender_id',
+            DB::raw('COUNT(*) as total')
+        )
+        ->where('is_status', 'active')
+        ->where('branch_id', $branchId)
+        ->groupBy('rank_id', 'gender_id')
+        ->get();
 }
 
 
-
-
-
-
-private function combineStatus($m, $p)
-{
-    $combined = [];
-
-    foreach ([$m, $p] as $statusData) {
-        foreach ($statusData as $genderId => $maritals) {
-    foreach ($maritals as $maritalId => $info) { // rename $count -> $info
-        if (!isset($combined[$genderId])) {
-            $combined[$genderId] = [];
-        }
-        if (!isset($combined[$genderId][$maritalId])) {
-            $combined[$genderId][$maritalId] = [
-                'total'    => 0,
-                'children' => 0,
-            ];
-        }
-        $combined[$genderId][$maritalId]['total']    += $info['total'] ?? 0;
-        $combined[$genderId][$maritalId]['children'] += $info['children'] ?? 0;
-    }
-}
-
-    }
-
-    return $combined;
-}
-
-public function getTotalKeseluruhan()
-{
-    $rekap = $this->getRekapRankMP();
-    $total = [
-        'male'   => 0,
-        'female' => 0,
-        'total'  => 0,
-    ];
-
-    foreach ($rekap as $row) {
-        $total['male']   += $row->male;
-        $total['female'] += $row->female;
-        $total['total']  += $row->total;
-    }
-
-    return (object) $total;
-}
-
-
-
-    public function render()
+// Method untuk membangun data rekap dalam format yang mudah digunakan
+ public function buildRekap($ranks, $rekap4, $rekap5)
     {
+        return $ranks->map(function ($rank) use ($rekap4, $rekap5) {
+            // Branch 4
+            $male4   = $rekap4->where('rank_id', $rank->id)->where('gender_id', 1)->first()->total ?? 0;
+            $female4 = $rekap4->where('rank_id', $rank->id)->where('gender_id', 2)->first()->total ?? 0;
+
+            // Branch 5
+            $male5   = $rekap5->where('rank_id', $rank->id)->where('gender_id', 1)->first()->total ?? 0;
+            $female5 = $rekap5->where('rank_id', $rank->id)->where('gender_id', 2)->first()->total ?? 0;
+
+            return (object)[
+                'name'     => $rank->name,
+                'male4'    => $male4,
+                'female4'  => $female4,
+                'total4'   => $male4 + $female4,
+                'male5'    => $male5,
+                'female5'  => $female5,
+                'total5'   => $male5 + $female5,
+                'totalmale' => $male4 + $male5,
+                'totalfemale' => $female4 + $female5,
+                'alltotal' => ($male4 + $female4) + ($male5 + $female5),
+            ];
+        });
+    }
+
+
+        // Hitung total keseluruhan (sum male4, female4, male5, female5)
+    public function getGrandTotals($rekapRanks)
+    {
+        return (object)[
+            'male4'   => $rekapRanks->sum('male4'),
+            'female4' => $rekapRanks->sum('female4'),
+            'total4'  => $rekapRanks->sum('total4'),
+            'male5'   => $rekapRanks->sum('male5'),
+            'female5' => $rekapRanks->sum('female5'),
+            'total5'  => $rekapRanks->sum('total5'),
+        ];
+    }
+
+// Method untuk merender komponen Livewire
+public function render()
+ {
+        $ranks  = $this->getRanks();
+        $rekap4 = $this->getRekapPersonel(4);
+        $rekap5 = $this->getRekapPersonel(5);
+
+        $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
+
+        $grandTotals = $this->getGrandTotals($rekapRanks);
         return view('livewire.monthly212', [
-            'rekapRanks' => $this->getRekapRankMP(),
-            'totalKeseluruhan' => $this->getTotalKeseluruhan(), // <-- tambahkan ini
-            'headSlot'   => 'Bentuk Pers-110.1',
+            'rekapRanks' => $rekapRanks,
+            'headSlot'   => 'Bentuk Pers-212',
+            'grandTotals' => $grandTotals, // ✅ total keseluruhan
         ]);
     }
+
+
+
+
 }

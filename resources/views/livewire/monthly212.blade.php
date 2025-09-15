@@ -131,10 +131,10 @@
                 <td style="text-align: center">{{ $no++ }}</td>
                 <td>{{ $rank->name }}</td>
                 
-                <td style="text-align: center">{{ $rank->male}}</td>
-                <td style="text-align: center">{{ $rank->female}}</td>
-                <td style="text-align: center">333</td>
-                <td style="text-align: center">444</td>                
+                <td style="text-align: center">{{ $rank->male4 }}</td>
+                <td style="text-align: center">{{ $rank->female4 }}</td>
+                <td style="text-align: center">{{ $rank->male5 }}</td>
+                <td style="text-align: center">{{ $rank->female5 }}</td>        
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
@@ -145,7 +145,18 @@
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
-                <td></td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">{{ $rank->totalmale }}</td>
+                <td style="text-align: center">{{ $rank->totalfemale }}</td>
+                <td style="text-align: center">{{ $rank->alltotal }}</td>
+                <td style="text-align: center"></td>
             </tr>
         @empty
             <tr>
@@ -154,10 +165,10 @@
         @endforelse
         <tr style="font-weight: bold; background-color: #f0f0f0;">
                 <td colspan="2" style="text-align: center"><b>Total</b></td>            
-                <td style="text-align: center">{{ $totalKeseluruhan->male}}</td>
-                <td style="text-align: center">{{ $totalKeseluruhan->female}}</td>
-                <td style="text-align: center">{{ $totalKeseluruhan->total}}</td>
-                <td style="text-align: center">-</td>
+                <td style="text-align: center">{{ $grandTotals->male4}}</td>
+                <td style="text-align: center">{{ $grandTotals->female4}}</td>
+                <td style="text-align: center">{{ $grandTotals->male5}}</td>
+                <td style="text-align: center">{{$grandTotals->female5}}</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
