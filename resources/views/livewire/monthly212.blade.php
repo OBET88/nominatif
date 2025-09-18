@@ -168,7 +168,7 @@
                 <td style="text-align: center">{{ $grandTotals->male4}}</td>
                 <td style="text-align: center">{{ $grandTotals->female4}}</td>
                 <td style="text-align: center">{{ $grandTotals->male5}}</td>
-                <td style="text-align: center">{{$grandTotals->female5}}</td>
+                <td style="text-align: center">{{ $grandTotals->female5}}</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
@@ -178,8 +178,19 @@
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
                 <td style="text-align: center">-</td>
-                <td></td>
-                <td></td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">-</td>
+                <td style="text-align: center">{{ $grandTotals->totalmale }}</td>
+                <td style="text-align: center">{{ $grandTotals->totalfemale }}</td>
+                <td style="text-align: center">{{ $grandTotals->alltotal }}</td>
+                <td style="text-align: center">-</td>
             </tr>
     </tbody>
 </table>

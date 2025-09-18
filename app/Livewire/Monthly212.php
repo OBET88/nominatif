@@ -77,6 +77,9 @@ public function getRekapPersonel($branchId)
             'male5'   => $rekapRanks->sum('male5'),
             'female5' => $rekapRanks->sum('female5'),
             'total5'  => $rekapRanks->sum('total5'),
+            'totalmale' => $rekapRanks->sum('totalmale'),
+            'totalfemale' => $rekapRanks->sum('totalfemale'),
+            'alltotal' => $rekapRanks->sum('alltotal'),
         ];
     }
 

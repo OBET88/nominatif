@@ -16,6 +16,7 @@ use App\Livewire\monthly112;
 use App\Livewire\monthly110matra;
 use App\Livewire\Monthly210;
 use App\Livewire\Monthly212;
+use App\Livewire\MonthlyRekap;
 use Illuminate\Support\Facades\Route;
 
 
@@ -37,6 +38,7 @@ Route::get('/monthly110matra', monthly110matra::class)->name('monthly110matra');
 Route::get('/monthly112', Monthly112::class)->name('monthly112');
 Route::get('/monthly210', Monthly210::class)->name('monthly210');
 Route::get('/monthly212', Monthly212::class)->name('monthly212');
+Route::get('/monthlyrekap', MonthlyRekap::class)->name('monthlyrekap');
 
 
 
