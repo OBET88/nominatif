@@ -52,6 +52,7 @@
                             
                             <li><a href="/nominatifnik">Nominatif NIK</a></li>
                             <li><a href="/nominatif">Nominatif Rutin</a></li>
+                            <li><a href="/nominatifkeluarga">Nominatif Keluarga</a></li>
                             {{-- <li><a href="/printnominatif">Nominatif Rutin</a></li> --}}
                             
                         </ul>
@@ -68,6 +69,7 @@
                             <li><a href="/monthly210">Report 210 PNS</a></li>
                             <li><a href="/monthly212">Report 212</a></li>
                             <li><a href="/monthlyrekap">Report Rekap</a></li>
+                            <li><a href="/rekappangkatmatra">Rekap Pangkat Matra</a></li>
                             
                         </ul>
                     </li>
