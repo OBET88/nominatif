@@ -74,11 +74,29 @@
             <th rowspan="2" style="text-align: center">NYATA</th>
             <th rowspan="2" style="text-align: center">(+/-)</th>
             <th rowspan="2" style="text-align: center">KET</th>
+
+            <th rowspan="2" style="text-align: center">DSP</th>
+            <th colspan="2" style="text-align: center; background-color:rgb(40, 52, 104)">TNI AL</th>
+            <th rowspan="2" style="text-align: center">NYATA</th>
+            <th rowspan="2" style="text-align: center">(+/-)</th>
+            <th rowspan="2" style="text-align: center">KET</th>
+
+            <th rowspan="2" style="text-align: center">DSP</th>
+            <th colspan="2" style="text-align: center ; background-color:rgb(62, 241, 241)">TNI AU</th>
+            <th rowspan="2" style="text-align: center">NYATA</th>
+            <th rowspan="2" style="text-align: center">(+/-)</th>
+            <th rowspan="2" style="text-align: center">KET</th>
+            <th rowspan="2" style="text-align: center">JUMLAH <br>NYATA</th>
         </tr>
         <tr>
             <th style="text-align: center">P</th>
             <th style="text-align: center">W</th>
             
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
+
+            <th style="text-align: center">P</th>
+            <th style="text-align: center">W</th>
         </tr>
     </thead>
 
@@ -94,39 +112,132 @@
             </td>
         </tr> --}}
 
-        {{-- Data rank per kategori --}}
-        @foreach($ranks as $rank)
-        <tr>
-            <td style="text-align: center">{{ $no++ }}</td>
-            <td>{{ $rank->name }}</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">{{ $rank->male1 ?? '-' }}</td>
-            <td style="text-align: center">{{ $rank->female1 ?? '-' }}</td>
-            <td style="text-align: center">{{ $rank->total1 ?? '-'}}</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">-</td>
+      {{-- Data rank per kategori --}}
+      @foreach($ranks as $rank) 
+    <tr> 
+        <td style="text-align: center">{{ $no++ }}</td> 
+        <td>{{ $rank->name }}</td> 
 
+        {{-- DSP kolom (rowspan gabung Lettu & Letda) --}}
+        @if($rank->name == 'Lettu')
+            @php $dspValue = 50; @endphp
+            <td style="text-align: center" rowspan="2">{{ $dspValue }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+        @else
             <td style="text-align: center">-</td>
-            <td style="text-align: center">{{ $rank->male2 ?? '-' }}</td>
-            <td style="text-align: center">{{ $rank->female2 ?? '-' }}</td>
-            <td style="text-align: center">{{ $rank->total2 ?: '' }}</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">-</td>
+        @endif
 
-            
-        </tr>
-        @endforeach
+        {{-- P & W --}}
+        <td style="text-align: center">{{ $rank->male1 ?: '-' }}</td> 
+        <td style="text-align: center">{{ $rank->female1 ?: '-' }}</td> 
+
+        {{-- Hitung total = DSP - (male1 + female1) khusus untuk Lettu & Letda --}}
+       
+
+{{-- NYATA kolom --}}
+@if($rank->name == 'Lettu')
+    <td style="text-align: center" rowspan="2">{{ $rank->nyata1 }}</td>
+@elseif($rank->name == 'Letda')
+    {{-- kosong karena sudah digabung --}}
+@else
+    <td style="text-align: center">{{ $rank->nyata1 }}</td>
+@endif
+
+{{-- (+/-) kolom --}}
+@if($rank->name == 'Lettu')
+    <td style="text-align: center" rowspan="2">{{ $rank->plusminus1 }}</td>
+@elseif($rank->name == 'Letda')
+    {{-- kosong --}}
+@else
+    <td style="text-align: center">-</td>
+@endif
+
+        {{-- Kolom lainnya --}}
+        
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">{{ $rank->male2 ?: '-' }}</td> 
+        <td style="text-align: center">{{ $rank->female2 ?: '-' }}</td> 
+        <td style="text-align: center">{{ $rank->total2 ?: '' }}</td> 
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">{{ $rank->male3 ?: '-' }}</td> 
+        <td style="text-align: center">{{ $rank->female3 ?: '-' }}</td> 
+        <td style="text-align: center">{{ $rank->total3 ?: '' }}</td> 
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">-</td> 
+        <td style="text-align: center">{{ $rank->totalall ?: '' }}</td>
+    </tr> 
+@endforeach
+
+
 
         {{-- Total per kategori --}}
         <tr style="font-weight: bold; background-color: #f0f0f0;">
             <td colspan="3">Jumlah {{ $ranks->first()->category_name }}</td>
-            <td style="text-align: center">{{ $ranks->sum('male1') }}</td>
-            <td style="text-align: center">{{ $ranks->sum('female1') }}</td>
-            <td style="text-align: center">{{ $ranks->sum('total1') }}</td>
+            <td style="text-align: center">{{ $ranks->sum('male1') ?: '-'}}</td>
+            <td style="text-align: center">{{ $ranks->sum('female1') ?: '-'}}</td>
+            <td style="text-align: center">{{ $ranks->sum('total1') ?: '-'}}</td>
             <td style="text-align: center">-</td>
             <td style="text-align: center">-</td>
+
+            <td style="text-align: center">-</td>
+            <td style="text-align: center">{{ $ranks->sum('male2')?: '-' }}</td>
+            <td style="text-align: center">{{ $ranks->sum('female2') ?: '-'}}</td>
+            <td style="text-align: center">{{ $ranks->sum('total2') ?: '-'}}</td>
+            <td style="text-align: center">-</td>
+            <td style="text-align: center">-</td>
+
+             <td style="text-align: center">-</td>
+            <td style="text-align: center">{{ $ranks->sum('male3') ?: '-' }}</td>
+            <td style="text-align: center">{{ $ranks->sum('female3') ?: '-' }}</td>
+            <td style="text-align: center">{{ $ranks->sum('total3') ?: '-' }}</td>
+            <td style="text-align: center">-</td>
+            <td style="text-align: center">-</td>
+            <td style="text-align: center">{{ $ranks->sum('totalall') ?: '-' }}</td>
+
         </tr>
     @endforeach
+
+
+    <tr style="font-weight: bold; background-color: #f0f0f0;">
+    <td colspan="2" style="text-align: center"><b>Total Keseluruhan</b></td>
+    <td style="text-align: center">-</td>
+    <td style="text-align: center">{{ $grandTotals->male1 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->female1 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->total1 ?: '-'}}</td>
+
+    <td style="text-align: center">-</td>
+    <td style="text-align: center">-</td>
+    <td style="text-align: center">-</td>
+
+    <td style="text-align: center">{{ $grandTotals->male2 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->female2 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->total2 ?: '-'}}</td>
+
+    <td style="text-align: center">-</td>
+    <td style="text-align: center">-</td>
+    <td style="text-align: center">-</td>
+
+    <td style="text-align: center">{{ $grandTotals->male3 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->female3 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->total3 ?: '-'}}</td>
+
+    <td style="text-align: center"><b></b></td>
+    <td style="text-align: center">-</td>
+    <td style="text-align: center"><b>{{ $grandTotals->tall ?: '-'}}</td>
+</tr>
+
+
+    {{-- Total per kategori --}}
+        {{-- <tr style="font-weight: bold; background-color: #f0f0f0;">
+    <td colspan="20" style="text-align: right">Total Semua</td>
+    <td style="text-align: center">{{ $grandTotals->totalmale }}</td> --}}
+   
+</tr>
+
 </tbody>
 
 </table>

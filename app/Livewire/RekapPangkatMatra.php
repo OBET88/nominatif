@@ -44,23 +44,37 @@ public function getRekapPersonel()
 
 
 // Method untuk membangun data rekap dalam format yang mudah digunakan
- public function buildRekap($ranks, $rekap, $rekap2)
+ 
+public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
 {
-    return $ranks->map(function ($rank) use ($rekap,$rekap2) {
-        // Kalau category_id = 1 → tanpa filter branch (ambil semua)
+    return $ranks->map(function ($rank) use ($rekap,$rekap2,$rekap3) {
+
         if ($rank->category_id == 1) {
             $male1   = $rekap->where('rank_id', $rank->id)->where('gender_id', 1)->sum('total');
             $female1 = $rekap->where('rank_id', $rank->id)->where('gender_id', 2)->sum('total');
 
-            $male2 = $female2 = null; // tidak dipakai
+            $male2 = $female2 = null;
+            $male3 = $female3 = null;
         } else {
-            // Kalau category_id != 1 → filter per branch_id
             $male1   = $rekap->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 1)->sum('total');
             $female1 = $rekap->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 1)->sum('total');
 
             $male2   = $rekap2->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 2)->sum('total');
             $female2 = $rekap2->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 2)->sum('total');
+
+            $male3   = $rekap3->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 3)->sum('total');
+            $female3 = $rekap3->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 3)->sum('total');
         }
+
+        // Hitung nyata
+        $nyata1 = $male1 + $female1;
+        $nyata2 = $male2 + $female2;
+        $nyata3 = $male3 + $female3;
+
+        // Hitung (+/-) hanya untuk Letda & Lettu
+        $plusminus1 = in_array($rank->name, ['Letda','Lettu'])
+            ? (50 - $nyata1)
+            : null;
 
         return (object)[
             'category_id'   => $rank->category_id,
@@ -68,13 +82,20 @@ public function getRekapPersonel()
             'name'     => $rank->name,
             'male1'    => $male1,
             'female1'  => $female1,
-            'total1'   => $male1 + $female1,
+            'nyata1'   => $nyata1,
+            'plusminus1' => $plusminus1,
             'male2'    => $male2,
             'female2'  => $female2,
-            'total2'   => $male2 + $female2,
+            'total2'   => $nyata2,
+            'male3'    => $male3,
+            'female3'  => $female3,
+            'total3'   => $nyata3,
+            'totalall' => $nyata1 + $nyata2 + $nyata3,
         ];
     });
 }
+
+
 
 
 
@@ -88,9 +109,15 @@ public function getRekapPersonel()
             'male2'   => $rekapRanks->sum('male2'),
             'female2' => $rekapRanks->sum('female2'),
             'total2'  => $rekapRanks->sum('total2'),
+            'male3'   => $rekapRanks->sum('male3'),
+            'female3' => $rekapRanks->sum('female3'),
+            'total3'  => $rekapRanks->sum('total3'),
             'totalmale' => $rekapRanks->sum('totalmale'),
             'totalfemale' => $rekapRanks->sum('totalfemale'),
-            'alltotal' => $rekapRanks->sum('alltotal'),
+            //'alltotal' => $rekapRanks->sum('alltotal'),
+            'tall'  => ( $rekapRanks->sum('male1') +  $rekapRanks->sum('female1')) + ( $rekapRanks->sum('male2') +  $rekapRanks->sum('female2')) + ( $rekapRanks->sum('male3') +  $rekapRanks->sum('female3')),
+
+            
         ];
     }
 
@@ -103,8 +130,9 @@ public function render()
     $ranks  = $this->getRanks();
     $rekap  = $this->getRekapPersonel();
     $rekap2  = $this->getRekapPersonel(2);
+    $rekap3  = $this->getRekapPersonel(3);
 
-    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2);
+    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2, $rekap3);
 
     $grandTotals = $this->getGrandTotals($rekapRanks);
         
