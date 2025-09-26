@@ -21,6 +21,10 @@ class RankSeeder extends Seeder
                 'name' => 'Bintang 2',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 1, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -29,6 +33,10 @@ class RankSeeder extends Seeder
                 'name' => 'Bintang 1',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 1, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -37,6 +45,10 @@ class RankSeeder extends Seeder
                 'name' => 'Kolonel',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 5, // DSP for ADM
+                'dsp_al'    => 3, // DSP for AL
+                'dsp_au'    => 2, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -45,6 +57,10 @@ class RankSeeder extends Seeder
                 'name' => 'Letkol',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 17, // DSP for ADM
+                'dsp_al'    => 10, // DSP for AL
+                'dsp_au'    => 7, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -53,6 +69,10 @@ class RankSeeder extends Seeder
                 'name' => 'Mayor',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 36, // DSP for ADM
+                'dsp_al'    => 22, // DSP for AL
+                'dsp_au'    => 14, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -61,6 +81,10 @@ class RankSeeder extends Seeder
                 'name' => 'Kapten',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 40, // DSP for ADM
+                'dsp_al'    => 23, // DSP for AL
+                'dsp_au'    => 16, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -69,6 +93,10 @@ class RankSeeder extends Seeder
                 'name' => 'Lettu',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 10, // DSP for ADM
+                'dsp_al'    => 6, // DSP for AL
+                'dsp_au'    => 4, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -77,6 +105,10 @@ class RankSeeder extends Seeder
                 'name' => 'Letda',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -85,6 +117,10 @@ class RankSeeder extends Seeder
                 'name' => 'Peltu',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 58, // DSP for ADM
+                'dsp_al'    => 34, // DSP for AL
+                'dsp_au'    => 23, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -93,6 +129,10 @@ class RankSeeder extends Seeder
                 'name' => 'Pelda',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -101,6 +141,10 @@ class RankSeeder extends Seeder
                 'name' => 'Serma',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -109,6 +153,10 @@ class RankSeeder extends Seeder
                 'name' => 'Serka',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 54, // DSP for ADM
+                'dsp_al'    => 32, // DSP for AL
+                'dsp_au'    => 21, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -117,6 +165,10 @@ class RankSeeder extends Seeder
                 'name' => 'Sertu',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -125,6 +177,10 @@ class RankSeeder extends Seeder
                 'name' => 'Serda',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -133,6 +189,10 @@ class RankSeeder extends Seeder
                 'name' => 'Kopka',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 144, // DSP for ADM
+                'dsp_al'    => 86, // DSP for AL
+                'dsp_au'    => 58, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -141,6 +201,10 @@ class RankSeeder extends Seeder
                 'name' => 'Koptu',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -149,6 +213,10 @@ class RankSeeder extends Seeder
                 'name' => 'Kopda',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -157,6 +225,10 @@ class RankSeeder extends Seeder
                 'name' => 'Praka',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 47, // DSP for ADM
+                'dsp_al'    => 28, // DSP for AL
+                'dsp_au'    => 19, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -165,6 +237,10 @@ class RankSeeder extends Seeder
                 'name' => 'Pratu',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -173,6 +249,10 @@ class RankSeeder extends Seeder
                 'name' => 'Prada',
                 'category_id' => 2, // Assuming 'TNI' has ID 2 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -181,6 +261,10 @@ class RankSeeder extends Seeder
                 'name' => 'IV/c',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -189,6 +273,10 @@ class RankSeeder extends Seeder
                 'name' => 'IV/b',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -197,6 +285,10 @@ class RankSeeder extends Seeder
                 'name' => 'IV/a',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 1, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -205,6 +297,10 @@ class RankSeeder extends Seeder
                 'name' => 'III/d',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 2, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -213,6 +309,10 @@ class RankSeeder extends Seeder
                 'name' => 'III/c',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -221,6 +321,10 @@ class RankSeeder extends Seeder
                 'name' => 'III/b',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -229,6 +333,10 @@ class RankSeeder extends Seeder
                 'name' => 'III/a',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -237,6 +345,10 @@ class RankSeeder extends Seeder
                 'name' => 'II/d',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 14, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -245,6 +357,10 @@ class RankSeeder extends Seeder
                 'name' => 'II/c',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -253,6 +369,10 @@ class RankSeeder extends Seeder
                 'name' => 'II/b',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -261,6 +381,10 @@ class RankSeeder extends Seeder
                 'name' => 'II/a',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -269,6 +393,10 @@ class RankSeeder extends Seeder
                 'name' => 'I/d',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -277,6 +405,10 @@ class RankSeeder extends Seeder
                 'name' => 'I/c',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -285,6 +417,10 @@ class RankSeeder extends Seeder
                 'name' => 'I/b',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
@@ -293,6 +429,10 @@ class RankSeeder extends Seeder
                 'name' => 'I/a',
                 'category_id' => 1, // Assuming 'PNS' has ID 1 in categories table
                 'active' => 'Y', // Active status
+                'dsp_ad' => 0, // DSP for ADM
+                'dsp_al'    => 0, // DSP for AL
+                'dsp_au'    => 0, // DSP for AU
+                'dsp_pns'   => 0, // DSP for PNS
                 'created_at' => now(),
                 'updated_at' => now(),
             ],

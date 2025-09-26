@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('name'); // Name of the rank, e.g., Sergeant, Lieutenant
             $table->foreignId('category_id')->constrained('categories')->onDelete('cascade'); // Foreign key to categories table
             $table->enum('active', ['Y', 'N'])->default('Y'); // Status of the rank
+
             $table->timestamps();
         });
     }

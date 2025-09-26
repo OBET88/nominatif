@@ -17,6 +17,10 @@ return new class extends Migration
             $table->string('name'); // Name of the rank, e.g., Sergeant, Lieutenant
             $table->foreignId('category_id')->constrained('categories')->onDelete('cascade'); // Foreign key to categories table
             $table->enum('active', ['Y', 'N'])->default('Y'); // Status of the rank
+            $table->integer('dsp_ad')->default(0); // DSP for ADM
+            $table->integer('dsp_al')->default(0); // DSP for AL
+            $table->integer('dsp_au')->default(0); // DSP for AU
+            $table->integer('dsp_pns')->default(0); // DSP for PNS
             $table->timestamps();
         });
     }
