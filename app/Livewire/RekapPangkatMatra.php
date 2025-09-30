@@ -55,6 +55,7 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
 
             $male2 = $female2 = null;
             $male3 = $female3 = null;
+           
         } else {
             $male1   = $rekap->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 1)->sum('total');
             $female1 = $rekap->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 1)->sum('total');
@@ -66,20 +67,73 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
             $female3 = $rekap3->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 3)->sum('total');
         }
 
+
+        //--------------------------------- BAG AD/PNS -----------------------------------
+        
        // Hitung nyata
         $nyata1 = $male1 + $female1;
         $nyata1letnan = $male1 + $female1;
 
 
-        $nyata2 = $male2 + $female2;
-        $nyata3 = $male3 + $female3;
+        // $nyata2 = $male2 + $female2;
+        // $nyata3 = $male3 + $female3;
 
         $plusminus1 = null;
         $plusminus1letnan = null;
 
         
-        $plusminus2 = null;
+        // $plusminus2 = null;
         // $plusminus3 = null;
+
+           // --------------------------------- khusus PNS III/d & III/c -----------------------------------
+$nyata1pns = null;
+$plusminus1pns = null;
+
+if ($rank->category_id == 1 && $rank->name === 'III/d') {
+    $iiid = $rank->firstWhere('name', 'III/d');
+    $iiic = $rank->firstWhere('name', 'III/c');
+
+    $nyataIIID = $iiid ? $rekap->where('rank_id', $iiid->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+    $nyataIIIC = $iiic ? $rekap->where('rank_id', $iiic->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+
+    // total gabungan
+    $nyata1pns = $nyataIIID + $nyataIIIC;
+
+    // DSP gabungan (kalau aturannya ditotal, berarti ditotal juga)
+    $dspGabungan = ($iiid ? $iiid->dsp_pns : 0) + ($iiic ? $iiic->dsp_pns : 0);
+    $plusminus1pns = $dspGabungan - $nyata1pns;
+}
+
+// kalau III/c → kosongkan biar tidak muncul dobel
+if ($rank->category_id == 1 && $rank->name === 'III/c') {
+    $nyata1pns = null;
+    $plusminus1pns = null;
+}
+
+           // --------------------------------- khusus PNS II/d & II/c -----------------------------------
+$nyata2pns = null;
+$plusminus2pns = null;
+
+if ($rank->category_id == 1 && $rank->name === 'II/d') {
+    $iid = $rank->firstWhere('name', 'II/d');
+    $iic = $rank->firstWhere('name', 'II/c');
+
+    $nyataIID = $iid ? $rekap->where('rank_id', $iid->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+    $nyataIIC = $iic ? $rekap->where('rank_id', $iic->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+
+    // total gabungan
+    $nyata2pns = $nyataIID + $nyataIIC;
+
+    // DSP gabungan (kalau aturannya ditotal, berarti ditotal juga)
+    $dspGabungan2 = ($iid ? $iid->dsp_pns : 0) + ($iic ? $iic->dsp_pns : 0);
+    $plusminus2pns = $dspGabungan2 - $nyata2pns;
+}
+
+// kalau II/c → kosongkan biar tidak muncul dobel
+if ($rank->category_id == 1 && $rank->name === 'II/c') {
+    $nyata2pns = null;
+    $plusminus2pns = null;
+}
 
         // Jika Lettu → gabungkan dengan Letda
         if ($rank->name === 'Lettu') {
@@ -213,6 +267,310 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
             $plusminus1pradapraka= null;
         }
 
+     
+        $dsp = $rank->category_id == 1 ? $rank->dsp_pns : $rank->dsp_ad;
+         $plusminus1 = $dsp - $nyata1;
+
+    
+
+ //--------------------------------- BAG AL -----------------------------------
+       // Hitung nyata
+        $nyata2 = $male2 + $female2;
+        $nyata2letnan = $male2 + $female2;
+
+
+        // $nyata2 = $male2 + $female2;
+        // $nyata3 = $male3 + $female3;
+
+        $plusminus2 = null;
+        $plusminus2letnan = null;
+
+        
+        // $plusminus2 = null;
+        // $plusminus3 = null;
+
+        // Jika Lettu → gabungkan dengan Letda
+        if ($rank->name === 'Lettu') {
+            $letda2 = $rank->firstWhere('name', 'Letda');
+
+            $nyataLetda2 = $letda2 ? (
+                $rekap2->where('rank_id', $letda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total')
+            ) : 0;
+
+            $nyata2letnan = $nyata2letnan + $nyataLetda2;
+
+            // DSP tetap 50 (gabungan Lettu + Letda)
+            $plusminus2letnan = $rank->dsp_al - $nyata2letnan;
+        }
+
+        // Jika Letda → kosongkan biar tidak tampil
+        if ($rank->name === 'Letda') {
+            $nyata2letnan = null;
+            $plusminus2letnan = null;
+        }
+
+
+        // Jika Peltu → gabungkan dengan Pelda & Serma
+        $nyata2peltuserma = null;
+        $plusminus2peltuserma = null;
+
+        if ($rank->name === 'Peltu') {
+            $peltu2 = $rank->firstWhere('name', 'Peltu');
+            $pelda2 = $rank->firstWhere('name', 'Pelda');
+            $serma2 = $rank->firstWhere('name', 'Serma');
+
+            $nyataPeltu2 = $peltu2 ? $rekap2->where('rank_id', $peltu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataPelda2 = $pelda2 ? $rekap2->where('rank_id', $pelda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataSerma2 = $serma2 ? $rekap2->where('rank_id', $serma2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata2peltuserma = $nyataPeltu2 + $nyataPelda2 + $nyataSerma2;
+
+            // DSP sesuai aturan
+            $plusminus2peltuserma = $rank->dsp_al - $nyata2peltuserma;
+        }
+
+        // Jika Pelda atau Serma → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Pelda', 'Serma'])) {
+            $nyata2peltuserma = null;
+            $plusminus2peltuserma = null;
+        }
+
+
+
+        // Jika serda-serka → gabungkan dengan Pelda & Serma
+        $nyata2serdaserka = null;
+        $plusminus2serdaserka = null;
+
+        if ($rank->name === 'Serka') {
+            $serka2 = $rank->firstWhere('name', 'Serka');
+            $sertu2 = $rank->firstWhere('name', 'Sertu');
+            $serda2 = $rank->firstWhere('name', 'Serda');
+
+            $nyataSerka2 = $serka2 ? $rekap2->where('rank_id', $serka2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataSertu2 = $sertu2 ? $rekap2->where('rank_id', $sertu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataSerda2 = $serda2 ? $rekap2->where('rank_id', $serda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata2serdaserka = $nyataSerka2 + $nyataSertu2 + $nyataSerda2;
+
+            // DSP sesuai aturan
+            $plusminus2serdaserka = $rank->dsp_al - $nyata2serdaserka;
+        }
+
+        // Jika serka atau serda-serka → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Sertu', 'Serda'])) {
+            $nyata2serdaserka = null;
+            $plusminus1serdaserka = null;
+        }
+
+
+
+         // Jika kopda-kopka → gabungkan dengan Kopka & Koptu
+        $nyata2kopdakopka = null;
+        $plusminus2kopdakopka = null;
+
+        if ($rank->name === 'Kopka') {
+            $kopka2 = $rank->firstWhere('name', 'Kopka');
+            $koptu2 = $rank->firstWhere('name', 'Koptu');
+            $kopda2 = $rank->firstWhere('name', 'Kopda');
+
+            $nyataKopka2 = $kopka2 ? $rekap2->where('rank_id', $kopka2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataKoptu2 = $koptu2 ? $rekap2->where('rank_id', $koptu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataKopda2 = $kopda2 ? $rekap2->where('rank_id', $kopda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata2kopdakopka = $nyataKopka2 + $nyataKoptu2 + $nyataKopda2;
+
+            // DSP sesuai aturan
+            $plusminus2kopdakopka = $rank->dsp_al - $nyata2kopdakopka;
+        }
+
+        // Jika serka atau serda-serka → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Koptu', 'Kopda'])) {
+            $nyata2kopdakopka = null;
+            $plusminus2kopdakopka = null;
+        }
+
+
+
+         // Jika prada-praka → gabungkan dengan Prada & Pratu
+        $nyata2pradapraka = null;
+        $plusminus2pradapraka = null;
+        
+
+        if ($rank->name === 'Praka') {
+            $praka2 = $rank->firstWhere('name', 'Praka');
+            $pratu2 = $rank->firstWhere('name', 'Pratu');
+            $prada2 = $rank->firstWhere('name', 'Prada');
+
+            $nyataPraka2 = $praka2 ? $rekap2->where('rank_id', $praka2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataPratu2 = $pratu2 ? $rekap2->where('rank_id', $pratu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataPrada2 = $prada2 ? $rekap2->where('rank_id', $prada2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata2pradapraka = $nyataPraka2 + $nyataPratu2 + $nyataPrada2;
+
+            // DSP sesuai aturan
+            $plusminus2pradapraka = $rank->dsp_al - $nyata2pradapraka;
+        }
+
+        // Jika serka atau serda-serka → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Pratu', 'Prada'])) {
+            $nyata2pradapraka = null;
+            $plusminus2pradapraka= null;
+        }
+
+             $plusminus2 = $rank->dsp_al - $nyata2;
+
+
+        //--------------------------------- BAG AU -----------------------------------
+       // Hitung nyata
+        $nyata3 = $male3 + $female3;
+        $nyata3letnan = $male3 + $female3;
+
+
+        
+
+        $plusminus3 = null;
+        $plusminus3letnan = null;
+
+        
+       
+
+        // Jika Lettu → gabungkan dengan Letda
+        if ($rank->name === 'Lettu') {
+            $letda3 = $rank->firstWhere('name', 'Letda');
+
+            $nyataLetda3 = $letda3 ? (
+                $rekap3->where('rank_id', $letda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total')
+            ) : 0;
+
+            $nyata3letnan = $nyata3letnan + $nyataLetda3;
+
+            // DSP tetap 50 (gabungan Lettu + Letda)
+            $plusminus3letnan = $rank->dsp_au - $nyata3letnan;
+        }
+
+        // Jika Letda → kosongkan biar tidak tampil
+        if ($rank->name === 'Letda') {
+            $nyata3letnan = null;
+            $plusminus3letnan = null;
+        }
+
+
+        // Jika Peltu → gabungkan dengan Pelda & Serma
+        $nyata3peltuserma = null;
+        $plusminus3peltuserma = null;
+
+        if ($rank->name === 'Peltu') {
+            $peltu3 = $rank->firstWhere('name', 'Peltu');
+            $pelda3 = $rank->firstWhere('name', 'Pelda');
+            $serma3 = $rank->firstWhere('name', 'Serma');
+
+            $nyataPeltu3 = $peltu3 ? $rekap3->where('rank_id', $peltu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataPelda3 = $pelda3 ? $rekap3->where('rank_id', $pelda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataSerma3 = $serma3 ? $rekap3->where('rank_id', $serma3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata3peltuserma = $nyataPeltu3 + $nyataPelda3 + $nyataSerma3;
+
+            // DSP sesuai aturan
+            $plusminus3peltuserma = $rank->dsp_au - $nyata3peltuserma;
+        }
+
+        // Jika Pelda atau Serma → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Pelda', 'Serma'])) {
+            $nyata3peltuserma = null;
+            $plusminus3peltuserma = null;
+        }
+
+
+
+        // Jika serda-serka → gabungkan dengan Pelda & Serma
+        $nyata3serdaserka = null;
+        $plusminus3serdaserka = null;
+
+        if ($rank->name === 'Serka') {
+            $serka3 = $rank->firstWhere('name', 'Serka');
+            $sertu3 = $rank->firstWhere('name', 'Sertu');
+            $serda3 = $rank->firstWhere('name', 'Serda');
+
+            $nyataSerka3 = $serka3 ? $rekap3->where('rank_id', $serka3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataSertu3 = $sertu3 ? $rekap3->where('rank_id', $sertu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataSerda3 = $serda3 ? $rekap3->where('rank_id', $serda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata3serdaserka = $nyataSerka3 + $nyataSertu3 + $nyataSerda3;
+
+            // DSP sesuai aturan
+            $plusminus3serdaserka = $rank->dsp_au - $nyata3serdaserka;
+        }
+
+        // Jika serka atau serda-serka → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Sertu', 'Serda'])) {
+            $nyata3serdaserka = null;
+            $plusminus1serdaserka = null;
+        }
+
+
+
+         // Jika kopda-kopka → gabungkan dengan Kopka & Koptu
+        $nyata3kopdakopka = null;
+        $plusminus3kopdakopka = null;
+
+        if ($rank->name === 'Kopka') {
+            $kopka3 = $rank->firstWhere('name', 'Kopka');
+            $koptu3 = $rank->firstWhere('name', 'Koptu');
+            $kopda3 = $rank->firstWhere('name', 'Kopda');
+
+            $nyataKopka3 = $kopka3 ? $rekap3->where('rank_id', $kopka3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataKoptu3 = $koptu3 ? $rekap3->where('rank_id', $koptu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataKopda3 = $kopda3 ? $rekap3->where('rank_id', $kopda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata3kopdakopka = $nyataKopka3 + $nyataKoptu3 + $nyataKopda3;
+
+            // DSP sesuai aturan
+            $plusminus3kopdakopka = $rank->dsp_au - $nyata3kopdakopka;
+        }
+
+        // Jika serka atau serda-serka → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Koptu', 'Kopda'])) {
+            $nyata3kopdakopka = null;
+            $plusminus3kopdakopka = null;
+        }
+
+
+
+         // Jika prada-praka → gabungkan dengan Prada & Pratu
+        $nyata3pradapraka = null;
+        $plusminus3pradapraka = null;
+        
+
+        if ($rank->name === 'Praka') {
+            $praka3 = $rank->firstWhere('name', 'Praka');
+            $pratu3 = $rank->firstWhere('name', 'Pratu');
+            $prada3 = $rank->firstWhere('name', 'Prada');
+
+            $nyataPraka3 = $praka3 ? $rekap3->where('rank_id', $praka3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataPratu3 = $pratu3 ? $rekap3->where('rank_id', $pratu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataPrada3 = $prada3 ? $rekap3->where('rank_id', $prada3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+
+            // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
+            $nyata3pradapraka = $nyataPraka3 + $nyataPratu3 + $nyataPrada3;
+
+            // DSP sesuai aturan
+            $plusminus3pradapraka = $rank->dsp_au - $nyata3pradapraka;
+        }
+
+        // Jika serka atau serda-serka → kosongkan biar tidak tampil
+        if (in_array($rank->name, ['Pratu', 'Prada'])) {
+            $nyata3pradapraka = null;
+            $plusminus3pradapraka= null;
+        }
+
+            $plusminus3 = $rank->dsp_au - $nyata3;
        
 
 
@@ -220,7 +578,7 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
             'category_id'   => $rank->category_id,
             'category_name' => $rank->category_name,
             
-            'dsp_ad'    => $rank->dsp_ad,
+            'dsp_ad'    => $dsp,
             'name'     => $rank->name,
             'male1'    => $male1,
             'female1'  => $female1,
@@ -236,15 +594,46 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
             'plusminus1kopdakopka' => $plusminus1kopdakopka, 
             'nyata1pradapraka'   => $nyata1pradapraka,
             'plusminus1pradapraka' => $plusminus1pradapraka, 
+            'nyata1pns'   => $nyata1pns,
+            'plusminus1pns' => $plusminus1pns,
+            'nyata2pns'   => $nyata2pns,
+            'plusminus2pns' => $plusminus2pns,
 
+            
+            'dsp_al'    => $rank->dsp_al,
+            'name'     => $rank->name,
             'male2'    => $male2,
             'female2'  => $female2,
             'nyata2'   => $nyata2,
+            'nyata2letnan'   => $nyata2letnan,
             'plusminus2' => $plusminus2,
+            'plusminus2letnan' => $plusminus2letnan,
+            'nyata2peltuserma'   => $nyata2peltuserma,
+            'plusminus2peltuserma' => $plusminus2peltuserma,
+            'nyata2serdaserka'   => $nyata2serdaserka,
+            'plusminus2serdaserka' => $plusminus2serdaserka,
+            'nyata2kopdakopka'   => $nyata2kopdakopka,
+            'plusminus2kopdakopka' => $plusminus2kopdakopka, 
+            'nyata2pradapraka'   => $nyata2pradapraka,
+            'plusminus2pradapraka' => $plusminus2pradapraka, 
+
+
+            'dsp_au'    => $rank->dsp_au,
+            'name'     => $rank->name,
             'male3'    => $male3,
             'female3'  => $female3,
-            'total3'   => $nyata3,
-           // 'totalall' => $nyata1 + $nyata2 + $nyata3,
+            'nyata3'   => $nyata3,
+            'nyata3letnan'   => $nyata3letnan,
+            'plusminus3' => $plusminus3,
+            'plusminus3letnan' => $plusminus3letnan,
+            'nyata3peltuserma'   => $nyata3peltuserma,
+            'plusminus3peltuserma' => $plusminus3peltuserma,
+            'nyata3serdaserka'   => $nyata3serdaserka,
+            'plusminus3serdaserka' => $plusminus3serdaserka,
+            'nyata3kopdakopka'   => $nyata3kopdakopka,
+            'plusminus3kopdakopka' => $plusminus3kopdakopka, 
+            'nyata3pradapraka'   => $nyata3pradapraka,
+            'plusminus3pradapraka' => $plusminus3pradapraka, 
         ];
     });
 }

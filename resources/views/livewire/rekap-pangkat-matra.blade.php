@@ -118,6 +118,7 @@
         <td style="text-align: center">{{ $no++ }}</td> 
         <td>{{ $rank->name }}</td> 
 
+        {{------------------------------------------------- Kolom AD -----------------------------------}}
         {{-- DSP kolom (rowspan gabung Lettu & Letda) --}}
         @if($rank->name == 'Lettu')
             @php $dspValue1 = $rank->dsp_ad; @endphp
@@ -154,6 +155,20 @@
             {{-- kosong karena sudah digabung --}}
 
 
+             {{-- DSP kolom (rowspan gabung iiid dan iiic) --}}
+        @elseif($rank->name == 'III/d')
+            @php $dspValuepns1 = $rank->dsp_ad; @endphp
+            <td style="text-align: center" rowspan="2">{{ $dspValuepns1 }}</td>
+        @elseif($rank->name == 'III/c')
+            {{-- kosong karena sudah digabung --}}
+
+             {{-- DSP kolom (rowspan gabung iid dan iic) --}}
+        @elseif($rank->name == 'II/d')
+            @php $dspValuepns2 = $rank->dsp_ad; @endphp
+            <td style="text-align: center" rowspan="2">{{ $dspValuepns2 }}</td>
+        @elseif($rank->name == 'II/c')
+            {{-- kosong karena sudah digabung --}}
+
         @else
             <td style="text-align: center">{{ $rank->dsp_ad }}</td>
         @endif
@@ -165,6 +180,7 @@
         {{-- Hitung total = DSP - (male1 + female1) khusus untuk Lettu & Letda --}}
        
 
+        
         {{-- NYATA kolom --}}
         @if($rank->name == 'Lettu')
             <td style="text-align: center" rowspan="2">{{ $rank->nyata1letnan ?? '-' }}</td>
@@ -191,6 +207,16 @@
         @elseif($rank->name == 'Praka')
             <td style="text-align: center" rowspan="3">{{ $rank->nyata1pradapraka ?? '-' }}</td>
         @elseif($rank->name == 'Pratu' || $rank->name == 'Prada')
+             {{-- kosong karena sudah digabung --}}
+
+         @elseif($rank->name == 'III/d')
+            <td style="text-align: center" rowspan="2">{{ $rank->nyata1pns ?? '-' }}</td>
+        @elseif($rank->name == 'III/c' )
+             {{-- kosong karena sudah digabung --}}
+
+         @elseif($rank->name == 'II/d')
+            <td style="text-align: center" rowspan="2">{{ $rank->nyata2pns ?? '-' }}</td>
+        @elseif($rank->name == 'II/c' )
              {{-- kosong karena sudah digabung --}}
 
         @else
@@ -225,6 +251,16 @@
         @elseif($rank->name == 'Prada' || $rank->name == 'Pratu')
             {{-- kosong karena sudah digabung --}}
 
+        @elseif($rank->name == 'III/d')
+            <td style="text-align: center" rowspan="2">{{ $rank->plusminus1pns ?? '-' }}</td>
+        @elseif($rank->name == 'III/c')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'II/d')
+            <td style="text-align: center" rowspan="2">{{ $rank->plusminus2pns ?? '-' }}</td>
+        @elseif($rank->name == 'II/c')
+            {{-- kosong karena sudah digabung --}}
+
 
         @else
             <td style="text-align: center">{{ $rank->plusminus1 ?? '-' }}</td>
@@ -234,19 +270,258 @@
 
         {{-- Kolom lainnya --}}
         
-        <td style="text-align: center">ket</td> 
-        <td style="text-align: center">-</td> 
+        <td style="text-align: center"></td> 
+
+
+
+
+
+        
+        {{------------------------------------------------- Kolom TNI AL -----------------------------------}}
+        {{-- DSP kolom --}}
+         {{-- DSP kolom (rowspan gabung Lettu & Letda) --}}
+        @if($rank->name == 'Lettu')
+            @php $dspValue1al = $rank->dsp_al; @endphp
+            <td style="text-align: center" rowspan="2">{{ $dspValue1al }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung Serma & Peltu) --}}
+        @elseif($rank->name == 'Peltu')
+            @php $dspValue2al = $rank->dsp_al; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue2al }}</td>
+        @elseif($rank->name == 'Pelda' || $rank->name == 'Serma')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung serda & serka) --}}
+        @elseif($rank->name == 'Serka')
+            @php $dspValue3al = $rank->dsp_al; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue3al }}</td>
+        @elseif($rank->name == 'Sertu' || $rank->name == 'Serda')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung kopda & kopka) --}}
+        @elseif($rank->name == 'Kopka')
+            @php $dspValue4al = $rank->dsp_al; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue4al }}</td>
+        @elseif($rank->name == 'Koptu' || $rank->name == 'Kopda')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung Prada & praka) --}}
+        @elseif($rank->name == 'Praka')
+            @php $dspValue5al = $rank->dsp_al; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue5al }}</td>
+        @elseif($rank->name == 'Pratu' || $rank->name == 'Prada')
+            {{-- kosong karena sudah digabung --}}
+
+
+        @else
+            <td style="text-align: center">{{ $rank->dsp_al }}</td>
+        @endif
+
+        {{-- P & W --}}
         <td style="text-align: center">{{ $rank->male2 ?: '-' }}</td> 
         <td style="text-align: center">{{ $rank->female2 ?: '-' }}</td> 
+
+        {{-- Hitung total = DSP - (male1 + female1) khusus untuk Lettu & Letda --}}
+       
+
+        
+        {{-- NYATA kolom --}}
+        @if($rank->name == 'Lettu')
+            <td style="text-align: center" rowspan="2">{{ $rank->nyata2letnan ?? '-' }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+
+
+        @elseif($rank->name == 'Peltu')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata2peltuserma ?? '-' }}</td>
+        @elseif($rank->name == 'Pelda' || $rank->name == 'Serma')
+             {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Serka')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata2serdaserka ?? '-' }}</td>
+        @elseif($rank->name == 'Sertu' || $rank->name == 'Serda')
+             {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Kopka')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata2kopdakopka ?? '-' }}</td>
+        @elseif($rank->name == 'Koptu' || $rank->name == 'Kopda')
+             {{-- kosong karena sudah digabung --}}
+             
+
+        @elseif($rank->name == 'Praka')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata2pradapraka ?? '-' }}</td>
+        @elseif($rank->name == 'Pratu' || $rank->name == 'Prada')
+             {{-- kosong karena sudah digabung --}}
+
+        @else
+            <td style="text-align: center">{{ $rank->nyata2 ?? '-' }}</td>
+        @endif
+
+
+
+        {{------------------------------- (+/-) kolom -------------------------------------------}}
+        @if($rank->name == 'Lettu')
+            <td style="text-align: center" rowspan="2">{{ $rank->plusminus2letnan ?? '-' }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+        
+        @elseif($rank->name == 'Peltu')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus2peltuserma ?? '-' }}</td>
+        @elseif($rank->name == 'Pelda' || $rank->name == 'Serma')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Serka')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus2serdaserka ?? '-' }}</td>
+        @elseif($rank->name == 'Sertu' || $rank->name == 'Serda')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Kopka')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus2kopdakopka ?? '-' }}</td>
+        @elseif($rank->name == 'Kopda' || $rank->name == 'Koptu')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Praka')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus2pradapraka ?? '-' }}</td>
+        @elseif($rank->name == 'Prada' || $rank->name == 'Pratu')
+            {{-- kosong karena sudah digabung --}}
+
+
+        @else
+            <td style="text-align: center">{{ $rank->plusminus2 ?? '-' }}</td>
+        @endif
+
+
+
+        {{-- Kolom lainnya --}}
+        
         <td style="text-align: center"></td> 
-        <td style="text-align: center">-</td> 
-        <td style="text-align: center">-</td> 
-        <td style="text-align: center">-</td> 
+
+ 
+
+        {{------------------------------------------------- Kolom TNI AU -----------------------------------}}
+        {{-- DSP kolom --}}
+         {{-- DSP kolom (rowspan gabung Lettu & Letda) --}}
+        @if($rank->name == 'Lettu')
+            @php $dspValue1au = $rank->dsp_au; @endphp
+            <td style="text-align: center" rowspan="2">{{ $dspValue1au }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung Serma & Peltu) --}}
+        @elseif($rank->name == 'Peltu')
+            @php $dspValue2au = $rank->dsp_au; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue2au }}</td>
+        @elseif($rank->name == 'Pelda' || $rank->name == 'Serma')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung serda & serka) --}}
+        @elseif($rank->name == 'Serka')
+            @php $dspValue3au = $rank->dsp_au; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue3au }}</td>
+        @elseif($rank->name == 'Sertu' || $rank->name == 'Serda')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung kopda & kopka) --}}
+        @elseif($rank->name == 'Kopka')
+            @php $dspValue4au = $rank->dsp_au; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue4au }}</td>
+        @elseif($rank->name == 'Koptu' || $rank->name == 'Kopda')
+            {{-- kosong karena sudah digabung --}}
+
+        {{-- DSP kolom (rowspan gabung Prada & praka) --}}
+        @elseif($rank->name == 'Praka')
+            @php $dspValue5au = $rank->dsp_au; @endphp
+            <td style="text-align: center" rowspan="3">{{ $dspValue5au }}</td>
+        @elseif($rank->name == 'Pratu' || $rank->name == 'Prada')
+            {{-- kosong karena sudah digabung --}}
+
+
+        @else
+            <td style="text-align: center">{{ $rank->dsp_au }}</td>
+        @endif
+
+        {{-- P & W --}}
         <td style="text-align: center">{{ $rank->male3 ?: '-' }}</td> 
         <td style="text-align: center">{{ $rank->female3 ?: '-' }}</td> 
-        <td style="text-align: center">{{ $rank->total3 ?: '' }}</td> 
-        <td style="text-align: center">-</td> 
-        <td style="text-align: center">-</td> 
+
+        {{-- Hitung total = DSP - (male1 + female1) khusus untuk Lettu & Letda --}}
+       
+
+        
+        {{-- NYATA kolom --}}
+        @if($rank->name == 'Lettu')
+            <td style="text-align: center" rowspan="2">{{ $rank->nyata3letnan ?? '-' }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+
+
+        @elseif($rank->name == 'Peltu')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata3peltuserma ?? '-' }}</td>
+        @elseif($rank->name == 'Pelda' || $rank->name == 'Serma')
+             {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Serka')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata3serdaserka ?? '-' }}</td>
+        @elseif($rank->name == 'Sertu' || $rank->name == 'Serda')
+             {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Kopka')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata3kopdakopka ?? '-' }}</td>
+        @elseif($rank->name == 'Koptu' || $rank->name == 'Kopda')
+             {{-- kosong karena sudah digabung --}}
+             
+
+        @elseif($rank->name == 'Praka')
+            <td style="text-align: center" rowspan="3">{{ $rank->nyata3pradapraka ?? '-' }}</td>
+        @elseif($rank->name == 'Pratu' || $rank->name == 'Prada')
+             {{-- kosong karena sudah digabung --}}
+
+        @else
+            <td style="text-align: center">{{ $rank->nyata3 ?? '-' }}</td>
+        @endif
+
+
+
+        {{------------------------------- (+/-) kolom -------------------------------------------}}
+        @if($rank->name == 'Lettu')
+            <td style="text-align: center" rowspan="2">{{ $rank->plusminus3letnan ?? '-' }}</td>
+        @elseif($rank->name == 'Letda')
+            {{-- kosong karena sudah digabung --}}
+        
+        @elseif($rank->name == 'Peltu')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus3peltuserma ?? '-' }}</td>
+        @elseif($rank->name == 'Pelda' || $rank->name == 'Serma')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Serka')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus3serdaserka ?? '-' }}</td>
+        @elseif($rank->name == 'Sertu' || $rank->name == 'Serda')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Kopka')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus3kopdakopka ?? '-' }}</td>
+        @elseif($rank->name == 'Kopda' || $rank->name == 'Koptu')
+            {{-- kosong karena sudah digabung --}}
+
+        @elseif($rank->name == 'Praka')
+            <td style="text-align: center" rowspan="3">{{ $rank->plusminus3pradapraka ?? '-' }}</td>
+        @elseif($rank->name == 'Prada' || $rank->name == 'Pratu')
+            {{-- kosong karena sudah digabung --}}
+
+
+        @else
+            <td style="text-align: center">{{ $rank->plusminus3 ?? '-' }}</td>
+        @endif
+
+
+
+        {{-- Kolom lainnya --}}
+        
+        <td style="text-align: center"></td> 
+
+        {{----------------- NYATA JUMLAH ---------------------}}
         <td style="text-align: center">{{'' }}</td>
     </tr> 
 @endforeach
