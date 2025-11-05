@@ -8,6 +8,7 @@ use App\Models\Branch;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 
 class Monthly110Matra extends Component
 {
@@ -243,6 +244,43 @@ class Monthly110Matra extends Component
         }
 
         return (object) $total;
+    }
+
+
+        public function download()
+    {
+        // getRekapRankMP() harus mengembalikan array dengan keys 'branches' dan 'grandTotal'
+    $rekap = $this->getRekapRankMP();
+
+    // safety: kalau tidak ada, beri default (agar view tidak error)
+    $branches = $rekap['branches'] ?? collect();
+    $grandTotal = $rekap['grandTotal'] ?? (object) [
+        'male' => 0,
+        'female' => 0,
+        'total_person' => 0,
+        'janda' => 0,
+        'duda' => 0,
+        'total_duda_janda' => 0,
+        'suami' => 0,
+        'istri' => 0,
+        'total_suami_istri' => 0,
+        'anak' => 0,
+    ];
+
+
+        $pdf = SnappyPdf::loadView('pdf.monthly110matra_pdf', [
+        'rekapBranches'     => $branches,       // <-- nama ini dipakai di Blade
+        'grandTotal'        => $grandTotal,     // <-- dipakai di Blade
+        'totalKeseluruhan'  => $grandTotal,     // <-- atau $this->getTotalKeseluruhan() kalau mau terpisah
+        'headSlot'          => 'Bentuk Pers-112.1',
+        ]);
+
+        // (opsional) set orientasi landscape / ukuran kertas
+        $pdf->setPaper('a4')->setOrientation('landscape');
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'rekap_pers_110.pdf');
     }
 
     public function render()

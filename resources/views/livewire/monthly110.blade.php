@@ -99,14 +99,14 @@
                 <td style="text-align: center">333</td>
                 <td style="text-align: center">{{ $rank->male}}</td>
                 <td style="text-align: center">{{ $rank->female}}</td>
-                <td style="text-align: center">{{ $rank->total}}</td>
+                <td style="text-align: center">{{ $rank->total_all}}</td>
                 <td style="text-align: center">{{ $rank->janda}}</td>
                 <td style="text-align: center">{{ $rank->duda}}</td>
                 <td style="text-align: center">{{ $rank->total_duda_janda}}</td>
                 <td style="text-align: center">{{ $rank->suami}}</td>
                 <td style="text-align: center">{{ $rank->istri}}</td>
                 <td style="text-align: center">{{ $rank->total_suami_istri}}</td>
-                <td style="text-align: center">{{ $rank->anak }}</td>
+                <td style="text-align: center">{{ $rank->anak }}</td> 
             </tr>
         @empty
             <tr>
@@ -119,7 +119,7 @@
                 
                 <td style="text-align: center">{{ $totalKeseluruhan->male}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->female}}</td>
-                <td style="text-align: center">{{ $totalKeseluruhan->total_person}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->total_all}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->janda}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->duda}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total_duda_janda}}</td>

@@ -70,6 +70,7 @@
                             <li><a href="/monthly212">Report 212</a></li>
                             <li><a href="/monthlyrekap">Report Rekap</a></li>
                             <li><a href="/rekappangkatmatra">Rekap Pangkat Matra</a></li>
+                            <li><a href="/nomnyata">Nominatif Nyata Personel</a></li>
                             
                         </ul>
                     </li>

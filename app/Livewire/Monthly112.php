@@ -8,6 +8,7 @@ use App\Models\Branch;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 
 class Monthly112 extends Component
 {
@@ -16,8 +17,8 @@ class Monthly112 extends Component
     ])]
 
     public function getRekapRankMP()
-    {
-        $agg = Personel::select(
+{
+    $agg = Personel::select(
             'personels.branch_id',
             'personels.rank_id',
             'positions.status',
@@ -33,78 +34,87 @@ class Monthly112 extends Component
         )
         ->get();
 
-        $ranks    = Rank::where('category_id', 2)->orderBy('id')->get();
-        $branches = Branch::where('id', '<', 4)->orderBy('id')->get();
 
-        $map = [];
-        foreach ($agg as $row) {
-            if (!isset($map[$row->branch_id][$row->rank_id][$row->status][$row->gender_id])) {
-                $map[$row->branch_id][$row->rank_id][$row->status][$row->gender_id] = 0;
-            }
-            $map[$row->branch_id][$row->rank_id][$row->status][$row->gender_id] += $row->total;
+    $ranks    = Rank::where('category_id', 2)->orderBy('id')->get();
+    $branches = Branch::where('id', '<', 4)->orderBy('id')->get();
+
+    $map = [];
+
+    foreach ($agg as $row) {
+        // misal: kalau kamu punya field 'is_military', bisa ubah jadi:
+        // $status = $row->is_military ? 'M' : 'P';
+        // untuk sekarang, kita asumsikan semua status 'M'
+        $status = 'M';
+
+        if (!isset($map[$row->branch_id][$row->rank_id][$status][$row->gender_id])) {
+            $map[$row->branch_id][$row->rank_id][$status][$row->gender_id] = 0;
         }
 
-        $out = collect();
+        $map[$row->branch_id][$row->rank_id][$status][$row->gender_id] += $row->total;
+    }
 
-        // grand total sederhana
-        $grandTotal = [
+    $out = collect();
+
+    // grand total sederhana
+    $grandTotal = [
+        'male' => 0,
+        'female' => 0,
+        'total_person' => 0,
+    ];
+
+    foreach ($branches as $branch) {
+        $branchRows = collect();
+
+        foreach ($ranks as $rank) {
+            if ($rank->id <= 4) {
+                $branchRows->push($this->buildRow(
+                    $rank->name . ' (M)',
+                    $map[$branch->id][$rank->id]['M'] ?? []
+                ));
+                $branchRows->push($this->buildRow(
+                    $rank->name . ' (P)',
+                    $map[$branch->id][$rank->id]['P'] ?? []
+                ));
+            } else {
+                $combined = $this->combineStatus(
+                    $map[$branch->id][$rank->id]['M'] ?? [],
+                    $map[$branch->id][$rank->id]['P'] ?? []
+                );
+                $branchRows->push($this->buildRow($rank->name, $combined));
+            }
+        }
+
+        // hitung total per branch
+        $branchTotal = [
             'male' => 0,
             'female' => 0,
-            'total_person' => 0,
+            'total' => 0,
         ];
 
-        foreach ($branches as $branch) {
-            $branchRows = collect();
-
-            foreach ($ranks as $rank) {
-                if ($rank->id <= 4) {
-                    $branchRows->push($this->buildRow(
-                        $rank->name . ' (M)',
-                        $map[$branch->id][$rank->id]['M'] ?? []
-                    ));
-                    $branchRows->push($this->buildRow(
-                        $rank->name . ' (P)',
-                        $map[$branch->id][$rank->id]['P'] ?? []
-                    ));
-                } else {
-                    $combined = $this->combineStatus(
-                        $map[$branch->id][$rank->id]['M'] ?? [],
-                        $map[$branch->id][$rank->id]['P'] ?? []
-                    );
-                    $branchRows->push($this->buildRow($rank->name, $combined));
-                }
-            }
-
-            // hitung total per branch (pria/wanita/total saja)
-            $branchTotal = [
-                'male' => 0,
-                'female' => 0,
-                'total' => 0,
-            ];
-
-            foreach ($branchRows as $row) {
-                $branchTotal['male']   += $row->male;
-                $branchTotal['female'] += $row->female;
-                $branchTotal['total']  += $row->total;
-            }
-
-            // tambahkan ke grand total
-            $grandTotal['male']         += $branchTotal['male'];
-            $grandTotal['female']       += $branchTotal['female'];
-            $grandTotal['total_person'] += $branchTotal['total'];
-
-            $out->push([
-                'branch' => $branch->name,
-                'rows'   => $branchRows,
-                'total'  => (object) $branchTotal,
-            ]);
+        foreach ($branchRows as $row) {
+            $branchTotal['male']   += $row->male;
+            $branchTotal['female'] += $row->female;
+            $branchTotal['total']  += $row->total;
         }
 
-        return [
-            'branches'   => $out,
-            'grandTotal' => (object) $grandTotal,
-        ];
+        // tambahkan ke grand total
+        $grandTotal['male']         += $branchTotal['male'];
+        $grandTotal['female']       += $branchTotal['female'];
+        $grandTotal['total_person'] += $branchTotal['total'];
+
+        $out->push([
+            'branch' => $branch->name,
+            'rows'   => $branchRows,
+            'total'  => (object) $branchTotal,
+        ]);
     }
+
+    return [
+        'branches'   => $out,
+        'grandTotal' => (object) $grandTotal,
+    ];
+}
+
 
     private function buildRow($name, $data)
     {
@@ -133,6 +143,26 @@ class Monthly112 extends Component
         }
         return $combined;
     }
+
+
+      public function download()
+    {
+        $rekap = $this->getRekapRankMP();
+
+        $pdf = SnappyPdf::loadView('pdf.monthly112_pdf', [
+            'rekapBranches' => $rekap['branches'],
+            'grandTotal'    => $rekap['grandTotal'],
+            'headSlot'      => 'Bentuk Pers-112.1',
+        ]);
+
+        // (opsional) set orientasi landscape / ukuran kertas
+        $pdf->setPaper('a4')->setOrientation('landscape');
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'rekap_pers_112.pdf');
+    }
+
 
     public function render()
     {

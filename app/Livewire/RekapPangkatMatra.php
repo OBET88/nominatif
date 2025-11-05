@@ -8,6 +8,7 @@ use App\Models\Personel;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 
 class RekapPangkatMatra extends Component
 {
@@ -634,6 +635,7 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
             'plusminus3kopdakopka' => $plusminus3kopdakopka, 
             'nyata3pradapraka'   => $nyata3pradapraka,
             'plusminus3pradapraka' => $plusminus3pradapraka, 
+            'totalper' => $nyata1 + $nyata2 + $nyata3,
         ];
     });
 }
@@ -649,11 +651,22 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
             'male1'   => $rekapRanks->sum('male1'),
             'female1' => $rekapRanks->sum('female1'),
             'total1'  => $rekapRanks->sum('total1'),
+            'nyata1'  => $rekapRanks->sum('nyata1'), 
+            'plusminus1'  => $rekapRanks->sum('plusminus1'),
+            'dsp_ad'  => $rekapRanks->sum('dsp_ad'),
             'male2'   => $rekapRanks->sum('male2'),
             'female2' => $rekapRanks->sum('female2'),
             'total2'  => $rekapRanks->sum('total2'),
+            'nyata2'  => $rekapRanks->sum('nyata2'),
+            'plusminus2'  => $rekapRanks->sum('plusminus2'),
+            'dsp_al'  => $rekapRanks->sum('dsp_al'),
+            'total2'  => $rekapRanks->sum('total2'),
             'male3'   => $rekapRanks->sum('male3'),
             'female3' => $rekapRanks->sum('female3'),
+            'total3'  => $rekapRanks->sum('total3'),
+            'nyata3'  => $rekapRanks->sum('nyata3'),
+            'plusminus3'  => $rekapRanks->sum('plusminus3'),
+            'dsp_au'  => $rekapRanks->sum('dsp_au'),
             'total3'  => $rekapRanks->sum('total3'),
             'totalmale' => $rekapRanks->sum('totalmale'),
             'totalfemale' => $rekapRanks->sum('totalfemale'),
@@ -664,12 +677,38 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         ];
     }
 
+
+
+     public function download()
+    {
+    $ranks  = $this->getRanks();
+    $rekap  = $this->getRekapPersonel();
+    $rekap2  = $this->getRekapPersonel(2);
+    $rekap3  = $this->getRekapPersonel(3);
+
+    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2, $rekap3);
+
+    $grandTotals = $this->getGrandTotals($rekapRanks);
+
+        $pdf = SnappyPdf::loadView('pdf.rekap_pangkat_matra_pdf', [
+             'rekapRanks' => $rekapRanks,
+            'headSlot'   => 'Bentuk Pers-212',
+            'grandTotals' => $grandTotals, // ✅ total keseluruhan
+        ]);
+
+        // (opsional) set orientasi landscape / ukuran kertas
+        $pdf->setPaper('a4')->setOrientation('landscape');
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'rekap_pangkat_matra.pdf');
+    }
+
 // Method untuk merender komponen Livewire
 public function render()
  {
 
-      
-
+     
     $ranks  = $this->getRanks();
     $rekap  = $this->getRekapPersonel();
     $rekap2  = $this->getRekapPersonel(2);
@@ -683,7 +722,7 @@ public function render()
         $grandTotals = $this->getGrandTotals($rekapRanks);
         return view('livewire.rekap-pangkat-matra', [
             'rekapRanks' => $rekapRanks,
-            'headSlot'   => 'Bentuk Pers-212',
+            'headSlot'   => 'Rekap Pangkat Matra',
             'grandTotals' => $grandTotals, // ✅ total keseluruhan
         ]);
     }

@@ -18,6 +18,7 @@ use App\Livewire\monthly110matra;
 use App\Livewire\Monthly210;
 use App\Livewire\Monthly212;
 use App\Livewire\MonthlyRekap;
+use App\Livewire\NomNyata;
 use App\Livewire\RekapPangkatMatra;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +44,7 @@ Route::get('/monthly210', Monthly210::class)->name('monthly210');
 Route::get('/monthly212', Monthly212::class)->name('monthly212');
 Route::get('/monthlyrekap', MonthlyRekap::class)->name('monthlyrekap');
 Route::get('/rekappangkatmatra', RekapPangkatMatra::class)->name('rekappangkatmatra');
+Route::get('/nomnyata', NomNyata::class)->name('nomnyata');
 
 
 

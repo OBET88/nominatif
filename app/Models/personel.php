@@ -48,11 +48,17 @@ class Personel extends Model
         // return $this->belongsTo(Position::class);
         // return $this->hasOne(Position::class, 'positions_code', 'code');
     }
+    
     public function actual_department()
     {
         return $this->belongsTo(Department::class, 'actual_department_id', 'id'); // Department nama model relasinya, actual_department_id nama field di tabel personels, id nama field di tabel departments
         // return $this->belongsTo(Department::class);
     }
+    public function actualDepartment()
+{
+    return $this->belongsTo(Department::class, 'actual_department_id');
+}
+
     public function rank()
     {
         return $this->belongsTo(Rank::class);

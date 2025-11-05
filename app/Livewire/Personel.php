@@ -417,7 +417,7 @@ class Personel extends Component
             'personels' => $query
                 ->where('is_status', 'active') // Hanya tampilkan personel dengan status 'active'
                 ->orderBy('id', 'desc')
-                ->paginate(5),
+                ->paginate(6),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
             'positions' => Position::all(),

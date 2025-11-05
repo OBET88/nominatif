@@ -23,9 +23,22 @@ class Department extends Model
         return $this->hasMany(Position::class, 'department_id', 'id');
         // return $this->hasMany(Position::class);
     }
+
+    public function positions()
+{
+    return $this->hasMany(\App\Models\Position::class, 'department_id', 'id');
+}
+
+
     public function personels()
     {
         return $this->hasMany(Personel::class, 'position_id', 'id');
         // return $this->hasMany(Personel::class);
     }
+
+    public function personels_actual()
+    {
+        return $this->hasMany(Personel::class, 'actual_department_id', 'id');
+    }
+
 }

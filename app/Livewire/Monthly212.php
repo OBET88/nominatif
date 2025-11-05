@@ -7,6 +7,7 @@ use App\Models\Personel;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use Barryvdh\Snappy\Facades\SnappyPdf;
 
 class Monthly212 extends Component
 {
@@ -81,6 +82,31 @@ public function getRekapPersonel($branchId)
             'totalfemale' => $rekapRanks->sum('totalfemale'),
             'alltotal' => $rekapRanks->sum('alltotal'),
         ];
+    }
+
+
+          public function download()
+    {
+        $ranks  = $this->getRanks();
+        $rekap4 = $this->getRekapPersonel(4);
+        $rekap5 = $this->getRekapPersonel(5);
+
+        $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
+
+        $grandTotals = $this->getGrandTotals($rekapRanks);
+
+        $pdf = SnappyPdf::loadView('pdf.monthly212_pdf', [
+            'rekapRanks' => $rekapRanks,
+            'headSlot'   => 'Bentuk Pers-212',
+            'grandTotals' => $grandTotals, // ✅ total keseluruhan
+        ]);
+
+        // (opsional) set orientasi landscape / ukuran kertas
+        $pdf->setPaper('a4')->setOrientation('landscape');
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->output();
+        }, 'rekap_pers_212.pdf');
     }
 
 // Method untuk merender komponen Livewire

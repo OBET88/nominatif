@@ -522,7 +522,7 @@
         <td style="text-align: center"></td> 
 
         {{----------------- NYATA JUMLAH ---------------------}}
-        <td style="text-align: center">{{'' }}</td>
+        <td style="text-align: center">{{ $rank->totalper ?? '-' }}</td>
     </tr> 
 @endforeach
 
@@ -530,57 +530,56 @@
 
         {{-- Total per kategori --}}
         <tr style="font-weight: bold; background-color: #f0f0f0;">
-            <td colspan="3">Jumlah {{ $ranks->first()->category_name }}</td>
+            <td colspan="2">Jumlah {{ $ranks->first()->category_name }}</td>
+            <td style="text-align: center">{{ $ranks->sum('dsp_ad') ?: '-'}}</td>
             <td style="text-align: center">{{ $ranks->sum('male1') ?: '-'}}</td>
-            <td style="text-align: center">{{ $ranks->sum('female1') ?: '-'}}</td>
-            <td style="text-align: center">{{ $ranks->sum('total1') ?: '-'}}</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">-</td>
+            <td style="text-align: center">{{ $ranks->sum('female1') ?? 0}}</td>
+            <td style="text-align: center">{{ $ranks->sum('nyata1') ?? 0}}</td>
+            <td style="text-align: center">{{ $ranks->sum('plusminus1') ?? 0}}</td>
+            <td style="text-align: center"></td>
 
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">{{ $ranks->sum('male2')?: '-' }}</td>
-            <td style="text-align: center">{{ $ranks->sum('female2') ?: '-'}}</td>
-            <td style="text-align: center">{{ $ranks->sum('total2') ?: '-'}}</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">-</td>
+            <td style="text-align: center">{{ $ranks->sum('dsp_al') ?? 0}}</td>
+            <td style="text-align: center">{{ $ranks->sum('male2')?? 0 }}</td>
+            <td style="text-align: center">{{ $ranks->sum('female2') ?? 0}}</td>
+            <td style="text-align: center">{{ $ranks->sum('nyata2') ?? 0}}</td>
+            <td style="text-align: center">{{ $ranks->sum('plusminus2') ?? 0}}</td>
+            <td style="text-align: center"></td>
 
-             <td style="text-align: center">-</td>
-            <td style="text-align: center">{{ $ranks->sum('male3') ?: '-' }}</td>
-            <td style="text-align: center">{{ $ranks->sum('female3') ?: '-' }}</td>
-            <td style="text-align: center">{{ $ranks->sum('total3') ?: '-' }}</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">-</td>
-            <td style="text-align: center">{{ $ranks->sum('totalall') ?: '-' }}</td>
+             <td style="text-align: center">{{ $ranks->sum('dsp_au') ?? 0}}</td>
+            <td style="text-align: center">{{ $ranks->sum('male3') ?? 0 }}</td>
+            <td style="text-align: center">{{ $ranks->sum('female3') ?? 0 }}</td>
+            <td style="text-align: center">{{ $ranks->sum('nyata3') ?? 0 }}</td>
+            <td style="text-align: center">{{ $ranks->sum('plusminus3') ?? 0}}</td>
+            <td style="text-align: center"></td>
+            <td style="text-align: center">{{ ($ranks->sum('nyata1') ?? 0) + ($ranks->sum('nyata2') ?? 0) + ($ranks->sum('nyata3') ?? 0) }}</td>
 
         </tr>
     @endforeach
 
 
-    <tr style="font-weight: bold; background-color: #f0f0f0;">
+    <tr style="font-weight: bold; background-color: #b6a0f1;">
     <td colspan="2" style="text-align: center"><b>Total Keseluruhan</b></td>
-    <td style="text-align: center">-</td>
+    <td style="text-align: center">{{ $grandTotals->dsp_ad ?: '-'}}</td>
     <td style="text-align: center">{{ $grandTotals->male1 ?: '-'}}</td>
     <td style="text-align: center">{{ $grandTotals->female1 ?: '-'}}</td>
-    <td style="text-align: center">{{ $grandTotals->total1 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->nyata1 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->plusminus1 ?: '-'}}</td>
+    <td style="text-align: center"></td>
 
-    <td style="text-align: center">-</td>
-    <td style="text-align: center">-</td>
-    <td style="text-align: center">-</td>
-
+    <td style="text-align: center">{{ $grandTotals->dsp_al ?: '-'}}</td>
     <td style="text-align: center">{{ $grandTotals->male2 ?: '-'}}</td>
     <td style="text-align: center">{{ $grandTotals->female2 ?: '-'}}</td>
-    <td style="text-align: center">{{ $grandTotals->total2 ?: '-'}}</td>
-
-    <td style="text-align: center">-</td>
-    <td style="text-align: center">-</td>
+    <td style="text-align: center">{{ $grandTotals->nyata2 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->plusminus2 ?: '-'}}</td>
     <td style="text-align: center">-</td>
 
+    <td style="text-align: center">{{ $grandTotals->dsp_au ?: '-'}}</td>
     <td style="text-align: center">{{ $grandTotals->male3 ?: '-'}}</td>
     <td style="text-align: center">{{ $grandTotals->female3 ?: '-'}}</td>
-    <td style="text-align: center">{{ $grandTotals->total3 ?: '-'}}</td>
-
-    <td style="text-align: center"><b></b></td>
+    <td style="text-align: center">{{ $grandTotals->nyata3 ?: '-'}}</td>
+    <td style="text-align: center">{{ $grandTotals->plusminus3 ?: '-'}}</td>
     <td style="text-align: center">-</td>
+
     <td style="text-align: center"><b>{{ $grandTotals->tall ?: '-'}}</td>
 </tr>
 

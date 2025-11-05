@@ -120,9 +120,9 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td>{{ $row->male }}</td>
+                    <td>{{ $row->female }}</td>
+                    <td>{{ $row->total }}</td>
                     <td></td>
                 </tr>
             @endforeach
@@ -141,9 +141,9 @@
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td>{{ $branchData['total']->male }}</td>
+                <td>{{ $branchData['total']->female }}</td>
+                <td>{{ $branchData['total']->total }}</td>
                     <td></td>
             </tr>
         </tbody>
