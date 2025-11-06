@@ -10,6 +10,9 @@ use App\Models\rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Livewire\Component;
+use App\Exports\NominatifExport;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class PrintNominatif extends Component
 {
@@ -105,6 +108,12 @@ class PrintNominatif extends Component
             "nominatif.pdf"
         );
     }
+
+        public function exportExcel()
+        {
+            $query = $this->baseQuery(); // pakai query yang sama
+            return Excel::download(new NominatifExport($query), 'nominatif.xlsx');
+        }
 
 
     /**

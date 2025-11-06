@@ -10,6 +10,8 @@ use App\Models\rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Livewire\Component;
+use App\Exports\NominatifNikExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class NominatifNik extends Component
 {
@@ -106,7 +108,11 @@ class NominatifNik extends Component
         );
     }
 
-
+        public function exportExcel()
+        {
+            $query = $this->baseQuery(); // pakai query yang sama
+            return Excel::download(new NominatifNikExport($query), 'nominatif_nik.xlsx');
+        }
     /**
      * Membersihkan string agar valid UTF-8
      */
