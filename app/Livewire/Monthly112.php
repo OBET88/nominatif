@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Barryvdh\Snappy\Facades\SnappyPdf;
+use App\Exports\Monthly112Export;
+use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly112 extends Component
 {
@@ -162,6 +164,31 @@ class Monthly112 extends Component
             echo $pdf->output();
         }, 'rekap_pers_112.pdf');
     }
+
+        
+    
+    
+    
+
+public function exportExcel()
+{
+    $rekap = $this->getRekapRankMP();
+
+    // $rekap['branches'] => collection per branch (array of ['branch','rows','total'])
+    // $rekap['grandTotal'] => object grand totals
+
+    return Excel::download(
+        new Monthly112Export($rekap['branches'], $rekap['grandTotal'], 'Bentuk Pers-112.1'),
+        'Monthly_112.xlsx'
+    );
+}
+
+
+
+
+
+
+
 
 
     public function render()

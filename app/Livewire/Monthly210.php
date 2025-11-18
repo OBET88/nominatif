@@ -8,6 +8,8 @@ use Barryvdh\Snappy\Facades\SnappyPdf;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
+use App\Exports\Monthly210Export;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 class Monthly210 extends Component
@@ -188,6 +190,21 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
 
 
    
+public function exportExcel()
+{
+    $ranks         = $this->getRanks();
+    $rekapGender   = $this->getRekapPersonelGender();
+    $rekapMarital  = $this->getRekapPersonelMarital();
+    $rekapChildren = $this->getRekapPersonelChildren();
+
+    $rekapRanks = $this->buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren);
+    $grandTotals = $this->getGrandTotals($rekapRanks);
+
+    return Excel::download(
+        new Monthly210Export($rekapRanks, $grandTotals, 'Bentuk Pers-210'),
+        'Monthly_210.xlsx'
+    );
+}
 
 
 

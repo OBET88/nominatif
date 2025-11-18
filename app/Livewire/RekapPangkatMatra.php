@@ -9,9 +9,15 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Barryvdh\Snappy\Facades\SnappyPdf;
+use App\Exports\RekapPangkatMatraExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class RekapPangkatMatra extends Component
 {
+
+    //  public $rekapRanks;
+    // public $grandTotals;
+
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-212',
     ])]
@@ -703,6 +709,29 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
             echo $pdf->output();
         }, 'rekap_pangkat_matra.pdf');
     }
+
+
+// Tambahkan di dalam class RekapPangkatMatra
+
+public function exportExcel()
+{
+    $ranks   = $this->getRanks();
+    $rekap   = $this->getRekapPersonel();
+    $rekap2  = $this->getRekapPersonel(2);
+    $rekap3  = $this->getRekapPersonel(3);
+
+    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2, $rekap3);
+
+    $grandTotals = $this->getGrandTotals($rekapRanks);
+
+    // Panggil Excel export
+    return Excel::download(
+        new RekapPangkatMatraExport($rekapRanks, $grandTotals),
+        'rekap_pangkat_matra.xlsx'
+    );
+}
+
+
 
 // Method untuk merender komponen Livewire
 public function render()

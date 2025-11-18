@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Barryvdh\Snappy\Facades\SnappyPdf;
+use App\Exports\MonthlyRekapExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 
 class MonthlyRekap extends Component
@@ -78,6 +80,49 @@ $ranksPNS = Rank::where('category_id', 1)
             echo $pdf->output();
         }, 'monthlyRekap.pdf');
     }
+
+ 
+
+
+public function exportExcel()
+{
+    // Rank kategori TNI
+    $ranksTNI = Rank::where('category_id', 2)
+        ->orderBy('id')
+        ->get();
+
+    // Rank kategori PNS
+    $ranksPNS = Rank::where('category_id', 1)
+        ->orderBy('id')
+        ->get();
+
+    // Rekap semua branch
+    $rekap = Personel::select(
+            'branch_id',
+            'rank_id',
+            'gender_id',
+            DB::raw('COUNT(*) as total')
+        )
+        ->where('is_status', 'active')
+        ->groupBy('branch_id', 'rank_id', 'gender_id')
+        ->get();
+
+    // Branch
+    $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();
+    $branchPNS = Branch::where('id', '>', 3)->orderBy('id')->get();
+
+    return Excel::download(
+        new MonthlyRekapExport(
+            $ranksTNI,
+            $ranksPNS,
+            $rekap,
+            $branchTNI,
+            $branchPNS
+        ),
+        'rekap.xlsx'
+    );
+}
+
 
 
 public function render()

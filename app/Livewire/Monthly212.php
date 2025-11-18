@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Barryvdh\Snappy\Facades\SnappyPdf;
+use App\Exports\Monthly212Export;
+use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly212 extends Component
 {
@@ -108,6 +110,26 @@ public function getRekapPersonel($branchId)
             echo $pdf->output();
         }, 'rekap_pers_212.pdf');
     }
+
+
+public function exportExcel()
+{
+    // Hitung ulang data seperti di render()
+    $ranks  = $this->getRanks();
+    $rekap4 = $this->getRekapPersonel(4);
+    $rekap5 = $this->getRekapPersonel(5);
+
+    $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
+    $grandTotals = $this->getGrandTotals($rekapRanks);
+
+    return Excel::download(
+        new Monthly212Export($rekapRanks, $grandTotals),
+        'rekap-pns-212.xlsx'
+    );
+}
+
+
+
 
 // Method untuk merender komponen Livewire
 public function render()

@@ -105,11 +105,11 @@ class NominatifNikExport implements FromCollection, WithHeadings, WithStyles, Sh
         $sheet->mergeCells('I1:I2');
 
 
-        $sheet->getStyle('C1:I1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle('C1:I1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('E:I')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('E:I')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
         // $sheet->mergeCells('D1:D2');
-        // $sheet->getStyle('D1:CE1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        // $sheet->getStyle('D1:CE1')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
+        $sheet->getStyle('A:B')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->getStyle('A:B')->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
 
 
 

@@ -11,6 +11,8 @@ use App\Models\rank;
 use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Barryvdh\Snappy\Facades\SnappyPdf;
 use Livewire\Component;
+use App\Exports\NominatifNyataExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class NomNyata extends Component
 {
@@ -100,7 +102,11 @@ private function baseQuery()
     }
 
 
-
+    public function exportExcel()
+        {
+            $query = $this->baseQuery(); // pakai query yang sama
+            return Excel::download(new NominatifNyataExport($query), 'nominatif_nyata.xlsx');
+        }
 
     public function render()
     {

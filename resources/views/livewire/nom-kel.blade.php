@@ -13,7 +13,7 @@
 
 
 
-                    <div class="container-fluid">
+            <div class="container-fluid">
             {{-- form Search --}}
             <div class="col-lg-12">
             <div class="card">
@@ -76,18 +76,29 @@
                                     </form>
                                 </div>
                                 <button 
-    wire:click="download" 
-    class="btn btn-danger" 
-    wire:loading.attr="disabled"
->
-    <span wire:loading.remove wire:target="download">
-        <i class="fa fa-file-pdf"></i> Download PDF Nominatif
-    </span>
+                                    wire:click="download" 
+                                    class="btn btn-danger" 
+                                    wire:loading.attr="disabled"
+                                >
+                                    <span wire:loading.remove wire:target="download">
+                                        <i class="fa fa-file-pdf"></i> Download PDF Nominatif
+                                    </span>
 
-    <span wire:loading wire:target="download">
-        <i class="fa fa-spinner fa-spin"></i> Sedang memproses...
-    </span>
-</button>
+                                    <span wire:loading wire:target="download">
+                                        <i class="fa fa-spinner fa-spin"></i> Sedang memproses...
+                                    </span>
+                                </button>
+                                <button wire:click="exportExcel" class="btn btn-success" wire:loading.attr="disabled">
+                                        <span wire:loading.remove wire:target="exportExcel">
+                                        <i class="bi bi-file-earmark-excel"></i> Export Excel
+                                    </span>
+
+                                    <span wire:loading wire:target="exportExcel">
+                                        <i class="fa fa-spinner fa-spin"></i> Sedang memproses...
+                                    </span>
+
+                                        
+                                </button>
 
                             </div> 
                         </div>
@@ -102,6 +113,13 @@
                             <div class="card-body">
                                 <h4 class="card-title">Nominatif View</h4>
                                 <div class="basic-form">
+
+                                    <div class="text-center mb-4">
+                                        <h3 style="font-weight: bold; margin-bottom: 4px;">DAFTAR NOMINATIF JUMLAH KELUARGA PERSONEL</h3>
+                                        <h5 style="margin-bottom: 2px;">PUSAT MISI PEMELIHARAAN PERDAMAIAN TNI</h5>
+                                        <p style="font-size: 12px;">Dicetak pada: {{ now()->format('d F Y') }}</p>
+                                    </div>
+
                                             <table>
                                                 <!-- Header Kolom -->
                                                 <tr>

@@ -10,6 +10,8 @@ use App\Models\rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Livewire\Component;
+use App\Exports\NominatifKel;
+use Maatwebsite\Excel\Facades\Excel;
 
 class NomKel extends Component
 {
@@ -97,16 +99,20 @@ class NomKel extends Component
             });
         });
 
-        $pdf = Pdf::loadView('pdf.print-nominatif', compact('departments'))
+        $pdf = Pdf::loadView('pdf.nomkel_pdf', compact('departments'))
             ->setPaper('a4', 'landscape');
 
         return response()->streamDownload(
             fn() => print($pdf->output()),
-            "nominatif.pdf"
+            "nominatif-Keluarga.pdf"
         );
     }
 
-
+        public function exportExcel()
+        {
+            $query = $this->baseQuery(); // pakai query yang sama
+            return Excel::download(new NominatifKel($query), 'nominatif_keluarga.xlsx');
+        }
     /**
      * Membersihkan string agar valid UTF-8
      */

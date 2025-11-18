@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Barryvdh\Snappy\Facades\SnappyPdf;
+use App\Exports\Monthly110Export;
+use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly110 extends Component
 {
@@ -178,6 +180,24 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             echo $pdf->output();
         }, 'rekap_pers_110.pdf');
     }
+
+
+       public function exportExcel()
+        {
+            $ranks         = $this->getRanks();
+            $rekapGender   = $this->getRekapPersonelGender();
+            $rekapMarital  = $this->getRekapPersonelMarital();
+            $rekapChildren = $this->getRekapPersonelChildren();
+
+            $rekapRanks = $this->buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren);
+            $grandTotals = $this->getGrandTotals($rekapRanks);
+
+            return Excel::download(
+                new Monthly110Export($rekapRanks, $grandTotals),
+                'Monthly_110.xlsx'
+            );
+        }
+
 
     public function render()
     {
