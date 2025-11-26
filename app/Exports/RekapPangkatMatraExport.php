@@ -26,9 +26,9 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
 
         // HEADER BARIS 1 & 2
         $rows[] = [
-            'NO','PANGKAT','DSP','TNI AD','TNI AD','','','',
-            'DSP','TNI AL','TNI AL','','','',
-            'DSP','TNI AU','TNI AU','','','',
+            'NO','PANGKAT','DSP','TNI AD','TNI AD','NYATA','(+/-)','KET',
+            'DSP','TNI AL','TNI AL','NYATA','(+/-)','KET',
+            'DSP','TNI AU','TNI AU','NYATA','(+/-)','KET',
             'JUMLAH NYATA'
         ];
 
@@ -45,7 +45,6 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
             foreach ($this->rekapRanks->groupBy('category_id') as $categoryId => $ranks) {
                 foreach ($ranks as $rank) {
 
-                    // DSP/NYATA gabungan sesuai Blade
                     $dsp_ad = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_ad ?? '-') : '-') : ($rank->dsp_ad ?? '-');
                     $nyata_ad = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata1letnan ?? '-') : '-') : ($rank->nyata1 ?? '-');
                     $plusminus_ad = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus1letnan ?? '-') : '-') : ($rank->plusminus1 ?? '-');
@@ -57,7 +56,22 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
                     $dsp_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_au ?? '-') : '-') : ($rank->dsp_au ?? '-');
                     $nyata_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata3letnan ?? '-') : '-') : ($rank->nyata3 ?? '-');
                     $plusminus_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus3letnan ?? '-') : '-') : ($rank->plusminus3 ?? '-');
+// -------- kopda koptu kopka merger pangkat ad --------
+                    // $dsp_ad = in_array($rank->name,['Kopka','Koptu','Kopda']) ? ($rank->name=='Kopka' ? ($rank->dsp_ad ?? '-') : '-') : ($rank->dsp_ad ?? '-');
+                    // $nyata_ad = in_array($rank->name,['Kopka','Koptu','Kopda']) ? ($rank->name=='Kopka' ? ($rank->nyata1kopdakopka ?? '-') : '-') : ($rank->nyata1kopdakopka ?? '-');
+                    // $plusminus_ad = in_array($rank->name,['Kopka','Koptu','Kopda']) ? ($rank->name=='Kopka' ? ($rank->plusminus1kopdakopka ?? '-') : '-') : ($rank->plusminus1kopdakopka ?? '-');
 
+                    // $dsp_al = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_al ?? '-') : '-') : ($rank->dsp_al ?? '-');
+                    // $nyata_al = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata2letnan ?? '-') : '-') : ($rank->nyata2 ?? '-');
+                    // $plusminus_al = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus2letnan ?? '-') : '-') : ($rank->plusminus2 ?? '-');
+
+                    // $dsp_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_au ?? '-') : '-') : ($rank->dsp_au ?? '-');
+                    // $nyata_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata3letnan ?? '-') : '-') : ($rank->nyata3 ?? '-');
+                    // $plusminus_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus3letnan ?? '-') : '-') : ($rank->plusminus3 ?? '-');
+
+// =======================================================
+// TAMBAHKAN/LANJUTKAN PANGKAT MERGER BERIKUTNYA DISISNI
+// =======================================================
                     $rows[] = [
                         $no++,
                         $rank->name ?? '-',
@@ -112,7 +126,7 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
             }
         }
 
-        // Total keseluruhan
+        // Total Keseluruhan
         $rows[] = [
             'Total Keseluruhan','',
             $this->grandTotals->dsp_ad ?? $this->rekapRanks->sum(fn($r) => $r->dsp_ad ?? 0),
@@ -136,101 +150,96 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
             $this->grandTotals->tall ?? $this->rekapRanks->sum(fn($r) => ($r->nyata1 ?? 0)+($r->nyata2 ?? 0)+($r->nyata3 ?? 0))
         ];
 
+        // Total Seluruh DSP (AD+AL+AU)
+        $totalDSP = ($this->rekapRanks->sum(fn($r) => $r->dsp_ad ?? 0))
+                  + ($this->rekapRanks->sum(fn($r) => $r->dsp_al ?? 0))
+                  + ($this->rekapRanks->sum(fn($r) => $r->dsp_au ?? 0));
+
+        $rows[] = [
+            'Total Seluruh DSP', '',$totalDSP
+        ];
+
         return $rows;
     }
 
     public function styles(Worksheet $sheet)
-{
-    // Merge header cells seperti Blade
-    $sheet->mergeCells('A1:A2');
-    $sheet->mergeCells('B1:B2');
-    $sheet->mergeCells('C1:C2');
-    $sheet->mergeCells('D1:E1');
-    $sheet->mergeCells('F1:F2');
-    $sheet->mergeCells('G1:G2');
-    $sheet->mergeCells('H1:H2');
+    {
+        // Merge header cells
+        $sheet->mergeCells('A1:A2');
+        $sheet->mergeCells('B1:B2');
+        $sheet->mergeCells('C1:C2');
+        $sheet->mergeCells('C9:C10');
+        $sheet->mergeCells('C11:C13');
+        $sheet->mergeCells('C14:C16');
+        $sheet->mergeCells('C17:C19');
+        $sheet->mergeCells('C20:C22');
+        $sheet->mergeCells('D1:E1');
+        $sheet->mergeCells('F1:F2');
+        $sheet->mergeCells('F9:F10');
+        // $sheet->mergeCells('F11:F13');
+        // $sheet->mergeCells('F14:F16');
+        $sheet->mergeCells('F17:F19');
+        // $sheet->mergeCells('F20:F22');
+        $sheet->mergeCells('G1:G2');
+        $sheet->mergeCells('G9:G10');
+        $sheet->mergeCells('H1:H2');
+        $sheet->mergeCells('I1:I2');
+        $sheet->mergeCells('J1:K1');
+        $sheet->mergeCells('L1:L2');
+        $sheet->mergeCells('M1:M2');
+        $sheet->mergeCells('N1:N2');
+        $sheet->mergeCells('O1:O2');
+        $sheet->mergeCells('P1:Q1');
+        $sheet->mergeCells('R1:R2');
+        $sheet->mergeCells('S1:S2');
+        $sheet->mergeCells('T1:T2');
+        $sheet->mergeCells('U1:U2');
 
-    $sheet->mergeCells('I1:I2');
-    $sheet->mergeCells('J1:K1');
-    $sheet->mergeCells('L1:L2');
-    $sheet->mergeCells('M1:M2');
-    $sheet->mergeCells('N1:N2');
+        // Header colors
+        $sheet->getStyle('A1:U2')->getFill()
+            ->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setRGB('f0f0f0');
 
-    $sheet->mergeCells('O1:O2');
-    $sheet->mergeCells('P1:Q1');
-    $sheet->mergeCells('R1:R2');
-    $sheet->mergeCells('S1:S2');
-    $sheet->mergeCells('T1:T2');
+        $totalRows = 2 + $this->rekapRanks->count() + $this->rekapRanks->groupBy('category_id')->count() + 2; // data + jumlah kategori + totalKeseluruhan + totalDSP
 
-    $sheet->mergeCells('U1:U2');
+        // Center align
+        $sheet->getStyle('A1:U'.$totalRows)
+            ->getAlignment()->setHorizontal('center')
+            ->setVertical('center');
 
-    // Header colors
-    $sheet->getStyle('A1:U2')->getFill()
-        ->setFillType(Fill::FILL_SOLID)
-        ->getStartColor()->setRGB('f0f0f0');
+        // Borders
+        $sheet->getStyle('A1:U'.$totalRows)
+            ->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
 
-    $sheet->getStyle('J1:K2')->getFill()->setFillType(Fill::FILL_SOLID)
-        ->getStartColor()->setRGB('85C4CC');
-
-    $sheet->getStyle('P1:Q2')->getFill()->setFillType(Fill::FILL_SOLID)
-        ->getStartColor()->setRGB('00F7F7');
-
-    $totalRows = $this->rekapRanks->count() + ($this->rekapRanks->groupBy('category_id')->count() * 1) + 3; // total baris header + jumlah kategori + total
-
-    // Center align
-    $sheet->getStyle('A1:U'.$totalRows)
-        ->getAlignment()->setHorizontal('center')
-        ->setVertical('center');
-
-    // Borders
-    $sheet->getStyle('A1:U'.$totalRows)
-        ->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-
-    // Warna baris "Jumlah …" dan "Total Keseluruhan"
-    for ($row = 3; $row <= $totalRows; $row++) {
-        $cellValue = $sheet->getCell('A'.$row)->getValue();
-        if (str_contains($cellValue, 'Jumlah')) {
-            $sheet->getStyle('A'.$row.':U'.$row)->getFill()
-                ->setFillType(Fill::FILL_SOLID)
-                ->getStartColor()->setRGB('D9D9D9'); // abu-abu muda
-        } elseif (str_contains($cellValue, 'Total Keseluruhan')) {
-            $sheet->getStyle('A'.$row.':U'.$row)->getFill()
-                ->setFillType(Fill::FILL_SOLID)
-                ->getStartColor()->setRGB('A9D0F5'); // biru muda
+        // Warna baris khusus
+        for ($row = 3; $row <= $totalRows; $row++) {
+            $cellValue = $sheet->getCell('A'.$row)->getValue();
+            if (str_contains($cellValue, 'Jumlah')) {
+                $sheet->getStyle('A'.$row.':U'.$row)->getFill()
+                    ->setFillType(Fill::FILL_SOLID)
+                    ->getStartColor()->setRGB('D9D9D9'); // abu-abu muda
+            } elseif ($cellValue === 'Total Keseluruhan') {
+                $sheet->getStyle('A'.$row.':U'.$row)->getFill()
+                    ->setFillType(Fill::FILL_SOLID)
+                    ->getStartColor()->setRGB('FFFF00'); // kuning cerah
+            } elseif ($cellValue === 'Total Seluruh DSP') {
+                $sheet->getStyle('A'.$row.':U'.$row)->getFill()
+                    ->setFillType(Fill::FILL_SOLID)
+                    ->getStartColor()->setRGB('FFC000'); // oranye cerah
+            }
         }
-    }
 
-    // Hitung total baris data (header + data + total kategori)
-$totalRows = 2 + $this->rekapRanks->count() + $this->rekapRanks->groupBy('category_id')->count() + 1;
-
-// Beri warna pada baris "Jumlah …" dan "Total Keseluruhan"
-for ($row = 3; $row <= $totalRows; $row++) {
-    $cellValue = $sheet->getCell('A'.$row)->getValue();
-    if (str_contains($cellValue, 'Jumlah')) {
-        $sheet->getStyle('A'.$row.':U'.$row)->getFill()
+        // Warna kolom TNI AD/AL/AU
+        $sheet->getStyle('D3:F'.$totalRows)->getFill()
             ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setRGB('D9D9D9'); // abu-abu muda untuk jumlah kategori
-    } elseif ($cellValue === 'Total Keseluruhan') {
-        $sheet->getStyle('A'.$row.':U'.$row)->getFill()
+            ->getStartColor()->setRGB('E2EFDA'); // hijau muda
+        $sheet->getStyle('J3:L'.$totalRows)->getFill()
             ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setRGB('FFFF00'); // kuning cerah untuk total keseluruhan
+            ->getStartColor()->setRGB('E2EFDA'); // hijau muda
+        $sheet->getStyle('P3:R'.$totalRows)->getFill()
+            ->setFillType(Fill::FILL_SOLID)
+            ->getStartColor()->setRGB('E2EFDA'); // hijau muda
+
+        return [];
     }
-}
-
-// Warna kolom Jumlah TNI/PNS per matra
-$sheet->getStyle('D3:F'.$totalRows)->getFill()
-    ->setFillType(Fill::FILL_SOLID)
-    ->getStartColor()->setRGB('E2EFDA'); // hijau muda
-
-$sheet->getStyle('J3:L'.$totalRows)->getFill()
-    ->setFillType(Fill::FILL_SOLID)
-    ->getStartColor()->setRGB('E2EFDA'); // hijau muda
-
-$sheet->getStyle('P3:R'.$totalRows)->getFill()
-    ->setFillType(Fill::FILL_SOLID)
-    ->getStartColor()->setRGB('E2EFDA'); // hijau muda
-
-    return [];
-}
-
 }
