@@ -45,17 +45,86 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
             foreach ($this->rekapRanks->groupBy('category_id') as $categoryId => $ranks) {
                 foreach ($ranks as $rank) {
 
-                    $dsp_ad = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_ad ?? '-') : '-') : ($rank->dsp_ad ?? '-');
-                    $nyata_ad = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata1letnan ?? '-') : '-') : ($rank->nyata1 ?? '-');
-                    $plusminus_ad = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus1letnan ?? '-') : '-') : ($rank->plusminus1 ?? '-');
+                   // ==============================================
+// MERGER LETTU–LETDA
+// ==============================================
+if (in_array($rank->name, ['Lettu', 'Letda'])) {
 
-                    $dsp_al = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_al ?? '-') : '-') : ($rank->dsp_al ?? '-');
-                    $nyata_al = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata2letnan ?? '-') : '-') : ($rank->nyata2 ?? '-');
-                    $plusminus_al = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus2letnan ?? '-') : '-') : ($rank->plusminus2 ?? '-');
+    $dsp_ad       = $rank->name == 'Lettu' ? ($rank->dsp_ad ?? '-') : '-';
+    $nyata_ad     = $rank->name == 'Lettu' ? ($rank->nyata1letnan ?? '-') : '-';
+    $plusminus_ad = $rank->name == 'Lettu' ? ($rank->plusminus1letnan ?? '-') : '-';
 
-                    $dsp_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->dsp_au ?? '-') : '-') : ($rank->dsp_au ?? '-');
-                    $nyata_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->nyata3letnan ?? '-') : '-') : ($rank->nyata3 ?? '-');
-                    $plusminus_au = in_array($rank->name,['Lettu','Letda']) ? ($rank->name=='Lettu' ? ($rank->plusminus3letnan ?? '-') : '-') : ($rank->plusminus3 ?? '-');
+    $dsp_al       = $rank->name == 'Lettu' ? ($rank->dsp_al ?? '-') : '-';
+    $nyata_al     = $rank->name == 'Lettu' ? ($rank->nyata2letnan ?? '-') : '-';
+    $plusminus_al = $rank->name == 'Lettu' ? ($rank->plusminus2letnan ?? '-') : '-';
+
+    $dsp_au       = $rank->name == 'Lettu' ? ($rank->dsp_au ?? '-') : '-';
+    $nyata_au     = $rank->name == 'Lettu' ? ($rank->nyata3letnan ?? '-') : '-';
+    $plusminus_au = $rank->name == 'Lettu' ? ($rank->plusminus3letnan ?? '-') : '-';
+
+}
+// ==============================================
+// MERGER SERMA-PELDA-PELTU  (Peltu sebagai master nilai)
+// ==============================================
+elseif (in_array($rank->name, ['Serma', 'Pelda', 'Peltu'])) {
+
+    // --- AD ---
+    // DSP hanya untuk Kopka
+    $dsp_ad       = $rank->name == 'Peltu' ? ($rank->dsp_ad ?? '-') : '-';
+    // NYATA & Plus-minus dari kolom merger 1
+    $nyata_ad     = $rank->nyata1peltuserma ?? '-';
+    $plusminus_ad = $rank->plusminus1peltuserma ?? '-';
+
+    // --- AL ---
+    $dsp_al       = $rank->name == 'Peltu' ? ($rank->dsp_al ?? '-') : '-';
+    $nyata_al     = $rank->nyata2peltuserma ?? '-';
+    $plusminus_al = $rank->plusminus2peltuserma ?? '-';
+
+    // --- AU ---
+    $dsp_au       = $rank->name == 'Peltu' ? ($rank->dsp_au ?? '-') : '-';
+    $nyata_au     = $rank->nyata3peltuserma ?? '-';
+    $plusminus_au = $rank->plusminus3peltuserma ?? '-';
+}
+// ==============================================
+// MERGER KOPKA–KOPTU–KOPDA  (Kopka sebagai master nilai)
+// ==============================================
+elseif (in_array($rank->name, ['Kopka', 'Koptu', 'Kopda'])) {
+
+    // --- AD ---
+    // DSP hanya untuk Kopka
+    $dsp_ad       = $rank->name == 'Kopka' ? ($rank->dsp_ad ?? '-') : '-';
+    // NYATA & Plus-minus dari kolom merger 1
+    $nyata_ad     = $rank->nyata1kopdakopka ?? '-';
+    $plusminus_ad = $rank->plusminus1kopdakopka ?? '-';
+
+    // --- AL ---
+    $dsp_al       = $rank->name == 'Kopka' ? ($rank->dsp_al ?? '-') : '-';
+    $nyata_al     = $rank->nyata2kopdakopka ?? '-';
+    $plusminus_al = $rank->plusminus2kopdakopka ?? '-';
+
+    // --- AU ---
+    $dsp_au       = $rank->name == 'Kopka' ? ($rank->dsp_au ?? '-') : '-';
+    $nyata_au     = $rank->nyata3kopdakopka ?? '-';
+    $plusminus_au = $rank->plusminus3kopdakopka ?? '-';
+}
+
+// ==============================================
+// PANGKAT BIASA (default)
+// ==============================================
+else {
+    $dsp_ad       = $rank->dsp_ad ?? '-';
+    $nyata_ad     = $rank->nyata1 ?? '-';
+    $plusminus_ad = $rank->plusminus1 ?? '-';
+
+    $dsp_al       = $rank->dsp_al ?? '-';
+    $nyata_al     = $rank->nyata2 ?? '-';
+    $plusminus_al = $rank->plusminus2 ?? '-';
+
+    $dsp_au       = $rank->dsp_au ?? '-';
+    $nyata_au     = $rank->nyata3 ?? '-';
+    $plusminus_au = $rank->plusminus3 ?? '-';
+}
+
 // -------- kopda koptu kopka merger pangkat ad --------
                     // $dsp_ad = in_array($rank->name,['Kopka','Koptu','Kopda']) ? ($rank->name=='Kopka' ? ($rank->dsp_ad ?? '-') : '-') : ($rank->dsp_ad ?? '-');
                     // $nyata_ad = in_array($rank->name,['Kopka','Koptu','Kopda']) ? ($rank->name=='Kopka' ? ($rank->nyata1kopdakopka ?? '-') : '-') : ($rank->nyata1kopdakopka ?? '-');
@@ -176,12 +245,16 @@ class RekapPangkatMatraExport implements FromArray, WithStyles, ShouldAutoSize
         $sheet->mergeCells('D1:E1');
         $sheet->mergeCells('F1:F2');
         $sheet->mergeCells('F9:F10');
-        // $sheet->mergeCells('F11:F13');
-        // $sheet->mergeCells('F14:F16');
+        $sheet->mergeCells('F11:F13');
+        $sheet->mergeCells('F14:F16');
         $sheet->mergeCells('F17:F19');
-        // $sheet->mergeCells('F20:F22');
+        $sheet->mergeCells('F20:F22');
         $sheet->mergeCells('G1:G2');
         $sheet->mergeCells('G9:G10');
+        $sheet->mergeCells('G11:G13');
+        $sheet->mergeCells('G14:G16');
+        $sheet->mergeCells('G17:G19');
+        $sheet->mergeCells('G20:G22');
         $sheet->mergeCells('H1:H2');
         $sheet->mergeCells('I1:I2');
         $sheet->mergeCells('J1:K1');
