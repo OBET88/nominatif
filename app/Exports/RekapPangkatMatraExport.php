@@ -86,6 +86,28 @@ elseif (in_array($rank->name, ['Serma', 'Pelda', 'Peltu'])) {
     $plusminus_au = $rank->plusminus3peltuserma ?? '-';
 }
 // ==============================================
+// MERGER SERDA-SERKA  (Serka sebagai master nilai)
+// ==============================================
+elseif (in_array($rank->name, ['Serda', 'Sertu', 'Serka'])) {
+
+    // --- AD ---
+    // DSP hanya untuk Kopka
+    $dsp_ad       = $rank->name == 'Serka' ? ($rank->dsp_ad ?? '-') : '-';
+    // NYATA & Plus-minus dari kolom merger 1
+    $nyata_ad     = $rank->nyata1serdaserka ?? '-';
+    $plusminus_ad = $rank->plusminus1serdaserka ?? '-';
+
+    // --- AL ---
+    $dsp_al       = $rank->name == 'Serka' ? ($rank->dsp_al ?? '-') : '-';
+    $nyata_al     = $rank->nyata2serdaserka ?? '-';
+    $plusminus_al = $rank->plusminus2serdaserka ?? '-';
+
+    // --- AU ---
+    $dsp_au       = $rank->name == 'Serka' ? ($rank->dsp_au ?? '-') : '-';
+    $nyata_au     = $rank->nyata3serdaserka ?? '-';
+    $plusminus_au = $rank->plusminus3serdaserka ?? '-';
+}
+// ==============================================
 // MERGER KOPKA–KOPTU–KOPDA  (Kopka sebagai master nilai)
 // ==============================================
 elseif (in_array($rank->name, ['Kopka', 'Koptu', 'Kopda'])) {
@@ -108,6 +130,28 @@ elseif (in_array($rank->name, ['Kopka', 'Koptu', 'Kopda'])) {
     $plusminus_au = $rank->plusminus3kopdakopka ?? '-';
 }
 
+// ==============================================
+// MERGER PRADA-PRATU-PRAKA (Praka sebagai master nilai)
+// ==============================================
+elseif (in_array($rank->name, ['Prada', 'Pratu', 'Praka'])) {
+
+    // --- AD ---
+    // DSP hanya untuk Kopka
+    $dsp_ad       = $rank->name == 'Praka' ? ($rank->dsp_ad ?? '-') : '-';
+    // NYATA & Plus-minus dari kolom merger 1
+    $nyata_ad     = $rank->nyata1pradapraka ?? '-';
+    $plusminus_ad = $rank->plusminus1pradapraka ?? '-';
+
+    // --- AL ---
+    $dsp_al       = $rank->name == 'Praka' ? ($rank->dsp_al ?? '-') : '-';
+    $nyata_al     = $rank->nyata2pradapraka ?? '-';
+    $plusminus_al = $rank->plusminus2pradapraka ?? '-';
+
+    // --- AU ---
+    $dsp_au       = $rank->name == 'Praka' ? ($rank->dsp_au ?? '-') : '-';
+    $nyata_au     = $rank->nyata3pradapraka ?? '-';
+    $plusminus_au = $rank->plusminus3pradapraka ?? '-';
+}
 // ==============================================
 // PANGKAT BIASA (default)
 // ==============================================
@@ -257,14 +301,44 @@ else {
         $sheet->mergeCells('G20:G22');
         $sheet->mergeCells('H1:H2');
         $sheet->mergeCells('I1:I2');
+        $sheet->mergeCells('I9:I10');
+        $sheet->mergeCells('I11:I13');
+        $sheet->mergeCells('I14:I16');
+        $sheet->mergeCells('I17:I19');
+        $sheet->mergeCells('I20:I22');
         $sheet->mergeCells('J1:K1');
         $sheet->mergeCells('L1:L2');
+        $sheet->mergeCells('L9:L10');
+        $sheet->mergeCells('L11:L13');
+        $sheet->mergeCells('L14:L16');
+        $sheet->mergeCells('L17:L19');
+        $sheet->mergeCells('L20:L22');
         $sheet->mergeCells('M1:M2');
+        $sheet->mergeCells('M9:M10');
+        $sheet->mergeCells('M11:M13');
+        $sheet->mergeCells('M14:M16');
+        $sheet->mergeCells('M17:M19');
+        $sheet->mergeCells('M20:M22');
         $sheet->mergeCells('N1:N2');
         $sheet->mergeCells('O1:O2');
+        $sheet->mergeCells('O9:O10');
+        $sheet->mergeCells('O11:O13');
+        $sheet->mergeCells('O14:O16');
+        $sheet->mergeCells('O17:O19');
+        $sheet->mergeCells('O20:O22');
         $sheet->mergeCells('P1:Q1');
         $sheet->mergeCells('R1:R2');
+        $sheet->mergeCells('R9:R10');
+        $sheet->mergeCells('R11:R13');
+        $sheet->mergeCells('R14:R16');
+        $sheet->mergeCells('R17:R19');
+        $sheet->mergeCells('R20:R22');
         $sheet->mergeCells('S1:S2');
+        $sheet->mergeCells('S9:S10');
+        $sheet->mergeCells('S11:S13');
+        $sheet->mergeCells('S14:S16');
+        $sheet->mergeCells('S17:S19');
+        $sheet->mergeCells('S20:S22');
         $sheet->mergeCells('T1:T2');
         $sheet->mergeCells('U1:U2');
 
@@ -305,13 +379,13 @@ else {
         // Warna kolom TNI AD/AL/AU
         $sheet->getStyle('D3:F'.$totalRows)->getFill()
             ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setRGB('E2EFDA'); // hijau muda
+            ->getStartColor()->setRGB('025c21'); // hijau muda
         $sheet->getStyle('J3:L'.$totalRows)->getFill()
             ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setRGB('E2EFDA'); // hijau muda
+            ->getStartColor()->setRGB('13c8ffff'); // hijau muda
         $sheet->getStyle('P3:R'.$totalRows)->getFill()
             ->setFillType(Fill::FILL_SOLID)
-            ->getStartColor()->setRGB('E2EFDA'); // hijau muda
+            ->getStartColor()->setRGB('95bde2ff'); // hijau muda
 
         return [];
     }

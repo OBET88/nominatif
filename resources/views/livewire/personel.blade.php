@@ -204,7 +204,7 @@
 
 {{-- modal add --}}
         <div wire:ignore.self class="modal fade" id="modal-form" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-dialog modal-lg modal-kustom" role="document">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="modalLabel">Tambah Personel</h5>
@@ -213,113 +213,11 @@
                     <div class="modal-body">
                         <form wire:submit.prevent="save()">
                             <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-3">
                            
                             <div class="form-group">
-                                <label>NRP</label>
-                                <input type="text" class="form-control" wire:model="nrp" placeholder="Type NRP">
-                                @error('nrp')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                             <div class="form-group">
-                                <label>NAME</label>
-                                <input type="text" class="form-control" wire:model="name" placeholder="Type Name">
-                                @error('name')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            <div class="form-group">
-                                <label>NIK</label>
-                                <input type="text" class="form-control" wire:model="nik" placeholder="Type NIK">
-                                @error('nik')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            <div class="form-group">
-                                <label>GENDER</label>
-                                <select class="form-control" wire:model="gender_id">
-                                    <option value="">Select Gender</option>
-                                    @foreach ($genders as $gender)
-                                        <option value="{{ $gender->id }}">{{ $gender->name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('gender_id')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            
-                            <div class="form-group">
-                                <label>EMAIL</label>
-                                <input type="text" class="form-control" wire:model="email" placeholder="Type eMail">
-                                @error('email')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            <div class="form-group">
-                                <label>PHONE</label>
-                                <input type="text" class="form-control" wire:model="phone" placeholder="Type Phone">
-                                @error('phone')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            <div class="form-group">
-                                <label>ADDRESS</label>
-                                <input type="text" class="form-control" wire:model="address" placeholder="Type Address">
-                                @error('address')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            <div class="form-group">
-                                <label>PLACE OF BIRTH</label>
-                                <input type="text" class="form-control" wire:model="place_of_birth" placeholder="Type Place of Birth">
-                                @error('place_of_birth')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                            <div class="form-group">
-                                <label>DATE OF BIRTH</label>
-                                 <input type="date" class="form-control" wire:model="date_of_birth">
-                                 @error('date_of_birth')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-                           
-                             <div class="form-group">
-                                <label>DATE OF JOINING</label>
-                                 <input type="date" class="form-control" wire:model="date_of_joining">
-                                 @error('date_of_joining')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-
-                             </div>
-                             <div class="col-md-6">
-                                {{-- start kanan --}}
-
-                                <div class="form-group">
-                                <label>BRANCH</label>
-                                <select class="form-control" wire:model="branch_id">
-                                    <option value="">Select Branch</option>
-                                    @foreach ($branches as $branch)
-                                        <option value="{{ $branch->id }}">{{ $branch->name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('branch_id')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-
-                            <div class="form-group">
-                                <label>KORPS</label>
-                               <input type="text" class="form-control" wire:model="korps" placeholder="Type Korps">
-                                @error('korps')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
-
-
-                                                                                {{-- Preview gambar --}}
+                                <label>PHOTO</label>
+                                  {{-- Preview gambar --}}
                                                 @if($photo)
                                                     <div class="mt-2">
                                                         <b>Preview:</b><br>
@@ -330,10 +228,6 @@
                                                         @endif
                                                     </div>
                                                 @endif
-
-                            <div class="form-group">
-                                <label>PHOTO</label>
-
                                  <div>
                                             {{-- <div class="input-group-prepend">
                                                 <button class="btn btn-outline-dark" type="button">Button</button>
@@ -369,14 +263,83 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
+
                             <div class="form-group">
-                                <label>CHILDREN</label>
-                                <input type="text" class="form-control" wire:model="children" placeholder="Type children">
-                                @error('children')
+                                <label>NRP</label>
+                                <input type="text" class="form-control" wire:model="nrp" placeholder="Type NRP">
+                                @error('nrp')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                             <div class="form-group">
+                                <label>NAME</label>
+                                <input type="text" class="form-control" wire:model="name" placeholder="Type Name">
+                                @error('name')
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
                             <div class="form-group">
+                                <label>NIK</label>
+                                <input type="text" class="form-control" wire:model="nik" placeholder="Type NIK">
+                                @error('nik')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                           
+                            
+                           
+                           
+                          </div>
+
+
+                          <div class="col-md-3">
+                                    {{-- start kanan --}}
+                                     <div class="form-group">
+                                <label>EMAIL</label>
+                                <input type="text" class="form-control" wire:model="email" placeholder="Type eMail">
+                                @error('email')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>PHONE</label>
+                                <input type="text" class="form-control" wire:model="phone" placeholder="Type Phone">
+                                @error('phone')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>ADDRESS</label>
+                                <input type="text" class="form-control" wire:model="address" placeholder="Type Address">
+                                @error('address')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>PLACE OF BIRTH</label>
+                                <input type="text" class="form-control" wire:model="place_of_birth" placeholder="Type Place of Birth">
+                                @error('place_of_birth')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            <div class="form-group">
+                                <label>DATE OF BIRTH</label>
+                                 <input type="date" class="form-control" wire:model="date_of_birth">
+                                 @error('date_of_birth')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+
+                             
+                                    {{-- akhir kanan --}}
+                              </div>
+
+
+                              <div class="col-md-3">
+                                    {{-- start kanan --}}
+                                     
+
+                                    <div class="form-group">
                                 <label>RELIGION</label>
                                 <select class="form-control" wire:model="religion_id">
                                     <option value="">Select Religion</option>
@@ -388,6 +351,20 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
+
+                             <div class="form-group">
+                                <label>GENDER</label>
+                                <select class="form-control" wire:model="gender_id">
+                                    <option value="">Select Gender</option>
+                                    @foreach ($genders as $gender)
+                                        <option value="{{ $gender->id }}">{{ $gender->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('gender_id')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                            
                             <div class="form-group">
                                 <label>MARITAL STATUS</label>
                                 <select class="form-control" wire:model="marital_status">
@@ -400,6 +377,47 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
+                            <div class="form-group">
+                                <label>CHILDREN</label>
+                                <input type="text" class="form-control" wire:model="children" placeholder="Type children">
+                                @error('children')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+                                    {{-- akhir kanan --}}
+                              </div>
+
+
+                             <div class="col-md-3">
+                                {{-- start kanan --}}
+
+                                <div class="form-group">
+                                <label>BRANCH</label>
+                                <select class="form-control" wire:model="branch_id">
+                                    <option value="">Select Branch</option>
+                                    @foreach ($branches as $branch)
+                                        <option value="{{ $branch->id }}">{{ $branch->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('branch_id')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+
+                            <div class="form-group">
+                                <label>KORPS</label>
+                               <input type="text" class="form-control" wire:model="korps" placeholder="Type Korps">
+                                @error('korps')
+                                    <span class="text-danger small">{{ $message }}</span>
+                                @enderror 
+                            </div>
+
+
+                                              
+
+                            
+                           
+                            
                             {{-- <div class="form-group">
                                 <label>Photo</label>
                                 <input type="text" class="form-control" wire:model="photo" placeholder="Type Photo URL">
@@ -431,21 +449,36 @@
                                     <span class="text-danger small">{{ $message }}</span>
                                 @enderror 
                             </div>
+                           
                             <div class="form-group">
-                                <label>ACTUAL DEPARTMENT</label>
-                                <select class="form-control" wire:model="actual_department">
-                                    <option value="">Select Actual Department</option>
-                                    @foreach ($actualDepartments as $actualDepartment)
-                                        <option value="{{ $actualDepartment->id }}">{{ $actualDepartment->name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('actual_department')
-                                    <span class="text-danger small">{{ $message }}</span>
-                                @enderror 
-                            </div>
+                                        <label>DATE OF JOINING</label>
+                                        <input type="date" class="form-control" wire:model="date_of_joining">
+                                        @error('date_of_joining')
+                                            <span class="text-danger small">{{ $message }}</span>
+                                        @enderror 
+                                    </div>
+
+                                     <div class="form-group">
+                                        <label>ACTUAL DEPARTMENT</label>
+                                        <select class="form-control" wire:model="actual_department">
+                                            <option value="">Select Actual Department</option>
+                                            @foreach ($actualDepartments as $actualDepartment)
+                                                <option value="{{ $actualDepartment->id }}">{{ $actualDepartment->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('actual_department')
+                                            <span class="text-danger small">{{ $message }}</span>
+                                        @enderror 
+                                    </div>
 
                                 {{-- end kanan --}}
                              </div>
+
+
+                              
+
+                              
+
                              </div>
                             <div class="modal-footer form-inline justify-content-between">
 
