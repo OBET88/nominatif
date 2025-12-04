@@ -66,7 +66,8 @@ class NominatifKel implements FromCollection, WithHeadings, WithStyles, ShouldAu
                     ($p->rank->name ?? '') . ' ' . ($p->korps ?? ''),
                     $position->status ?? '',
                     $p->branch->name ?? '-',
-                    $p->nrp ?? '-',
+                    // $p->nrp ?? '-',
+                    " " . ($p->nrp ?? '-'),
                     $p->maritalStatus->status ?? '-',
                     $p->children ?? '-',
                 ]);

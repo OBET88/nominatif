@@ -95,7 +95,7 @@ class NominatifExport implements FromCollection, WithHeadings, ShouldAutoSize, W
                         'Pangkat' => ($p->rank->name ?? '') . ' ' . ($p->korps ?? ''),
                         'M/P' => $position->status ?? '-',
                         'Matra' => ($p->branch->name ?? '-') . ' / ' . ($p->rank->category->name ?? '-'),
-                        'NRP/NIP' => $p->nrp ?? '-',
+                        'NRP/NIP' => " " . ($p->nrp ?? '-'),
                         'Masuk' => $p->date_of_joining ?? '-',
                         '__type' => 'data',
                     ]);

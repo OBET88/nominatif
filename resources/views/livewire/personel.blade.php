@@ -463,7 +463,11 @@
                                         <select class="form-control" wire:model="actual_department">
                                             <option value="">Select Actual Department</option>
                                             @foreach ($actualDepartments as $actualDepartment)
-                                                <option value="{{ $actualDepartment->id }}">{{ $actualDepartment->name }}</option>
+                                                <option value="{{ $actualDepartment->id }}">{{ $actualDepartment->alias3 
+                                                                ? $actualDepartment->name . '-' . $actualDepartment->alias3 
+                                                                : $actualDepartment->name }}
+
+                                            </option>
                                             @endforeach
                                         </select>
                                         @error('actual_department')

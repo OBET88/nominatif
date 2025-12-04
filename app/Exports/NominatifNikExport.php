@@ -66,7 +66,8 @@ class NominatifNikExport implements FromCollection, WithHeadings, WithStyles, Sh
                     ($p->rank->name ?? '') . ' ' . ($p->korps ?? ''),
                     $position->status ?? '',
                     $p->branch->name ?? '-',
-                    $p->nrp ?? '-',
+                    // $p->nrp ?? '-',
+                    " " . ($p->nrp ?? '-'),
                     $p->nik ?? '-',
                 ]);
                 $rowNumber++;

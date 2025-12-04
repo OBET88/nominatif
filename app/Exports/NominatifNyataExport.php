@@ -10,6 +10,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+
 use Carbon\Carbon;
 
 class NominatifNyataExport implements FromCollection, WithHeadings, WithStyles, ShouldAutoSize
@@ -59,7 +60,9 @@ class NominatifNyataExport implements FromCollection, WithHeadings, WithStyles, 
                     ($p->rank->name ?? '') . ' ' . ($p->korps ?? ''),
                     $p->position->status ?? '',
                     ($p->branch->name ?? '-') . ' / ' . ($p->rank->category->name ?? '-'),
-                    $p->nrp ?? '-',
+                    // $p->nrp ?? '-',
+                    " " . ($p->nrp ?? '-'),
+
                     $p->date_of_joining ?? '-',
                 ]);
                 $rowNumber++;
@@ -137,6 +140,12 @@ class NominatifNyataExport implements FromCollection, WithHeadings, WithStyles, 
         foreach (range('A', 'I') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
+
+        // Paksa kolom NRP (kolom H) menjadi text
+$sheet->getStyle('H6:H' . $sheet->getHighestRow())
+      ->getNumberFormat()
+      ->setFormatCode(\PhpOffice\PhpSpreadsheet\Style\NumberFormat::FORMAT_TEXT);
+
 
         return [];
     }
