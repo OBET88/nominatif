@@ -1,7 +1,7 @@
 <?php
 use App\Http\Controllers\DepartmentImportController;
 
-
+use App\Livewire\Auth\Login;
 use App\Livewire\Dashboard;
 use App\Livewire\Department;
 use App\Livewire\MaritalStatus;
@@ -27,7 +27,12 @@ use Illuminate\Support\Facades\Route;
 // Route::get('/', function () {
 //     return view('welcome');
 // });
-Route::get('/', Dashboard::class)->name('dashboard');
+
+Route::get('/login', Login::class)->name('login');
+Route::get('/', Login::class)->name('login');
+
+
+Route::get('/dashboard', Dashboard::class)->name('dashboard');
 Route::get('/religions', Religion::class)->name('religions');
 Route::get('/maritalstatus', MaritalStatus::class)->name('maritalstatus');
 Route::get('/department', Department::class)->name('department');
@@ -45,6 +50,11 @@ Route::get('/monthly212', Monthly212::class)->name('monthly212');
 Route::get('/monthlyrekap', MonthlyRekap::class)->name('monthlyrekap');
 Route::get('/rekappangkatmatra', RekapPangkatMatra::class)->name('rekappangkatmatra');
 Route::get('/nomnyata', NomNyata::class)->name('nomnyata');
+
+Route::get('/server-time', function () {
+    return now()->format('Y-m-d H:i:s');
+})->name('server.time');
+
 
 
 
