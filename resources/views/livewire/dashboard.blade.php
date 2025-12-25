@@ -18,6 +18,28 @@
             {{-- Waktu Client {{ $waktuClient }} --}}
             <br>
             title {{ $title }}
+            <br>
+           usersession {{ Auth::user()->name }}<br>
+           emailsesion {{ Auth::user()->email }}
+            <br>
+
+            @auth
+                <p>Nama: {{ auth()->user()->name }}</p>
+                <p>Email: {{ auth()->user()->email }}</p>
+            @endauth
+
+            @guest
+                <p>Silakan login</p>
+            @endguest
+
+            <br>
+
+            @auth
+                <span>Hi, {{ auth()->user()->name }}</span>
+                {{-- <a href="{{ route('logout') }}">Logout</a> --}}
+            @endauth
+
+            <br>
             <div class="row">
     <div class="col-md-6">
         <div class="card shadow-sm">

@@ -3,36 +3,46 @@
                 <ul class="metismenu" id="menu">
                       <li class="nav-label">Menu</li>
                      <li>
-                        <a href="/religions" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Religions</span>
-                        </a>
-                    </li>
-                     <li>
-                        <a href="/maritalstatus" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Marital Statuses</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/department" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Departments</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/position" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Positions</span>
-                        </a>
-                    </li>
+                            <a href="{{ route('religions') }}">
+                                <i class="icon-badge menu-icon"></i>
+                                <span class="nav-text">Religions</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('maritalstatus') }}">
+                                <i class="icon-badge menu-icon"></i>
+                                <span class="nav-text">Marital Statuses</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('department') }}">
+                                <i class="icon-badge menu-icon"></i>
+                                <span class="nav-text">Departments</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('position') }}">
+                                <i class="icon-badge menu-icon"></i>
+                                <span class="nav-text">Positions</span>
+                            </a>
+                        </li>
+
                     <li class="nav-label">Personel</li>
                     <li>
-                        <a href="/personel" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Nominatif</span>
+                        <a href="{{ route('personel') }}">
+                            <i class="icon-badge menu-icon"></i>
+                            <span class="nav-text">Nominatif</span>
                         </a>
                     </li>
 
                     <li class="nav-label">Activation</li>
                     <li>
-                        <a href="/personelactivation" aria-expanded="false">
-                            <i class="icon-badge menu-icon"></i><span class="nav-text">Activation</span>
+                        <a href="{{ route('personelactivation') }}">
+                            <i class="icon-badge menu-icon"></i>
+                            <span class="nav-text">Activation</span>
                         </a>
                     </li>
 
@@ -50,10 +60,19 @@
                         </a>
                         <ul aria-expanded="false">
                             
-                            <li><a href="/nominatifnik">Nominatif NIK</a></li>
-                            <li><a href="/nominatif">Nominatif Rutin</a></li>
-                            <li><a href="/nominatifkeluarga">Nominatif Keluarga</a></li>
-                            <li><a href="/nomnyata">Nominatif Nyata Personel</a></li>
+                            <li>
+                                <a href="{{ route('nominatifnik') }}">Nominatif NIK</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('nominatif') }}">Nominatif Rutin</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('nomkel') }}">Nominatif Keluarga</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('nomnyata') }}">Nominatif Nyata Personel</a>
+                            </li>
+
                             {{-- <li><a href="/printnominatif">Nominatif Rutin</a></li> --}}
                             
                         </ul>
@@ -65,15 +84,28 @@
                         </a>
                         <ul aria-expanded="false">
                             
-                            <li><a href="/monthly110">Report 110.1</a></li>
-                            <li><a href="/monthly112">Report 112.1</a></li>
-                            <li><a href="/monthly210">Report 210 PNS</a></li>
-                            <li><a href="/monthly212">Report 212</a></li>
-                            <li><a href="/monthlyrekap">Report Rekap</a></li>
-                            <li><a href="/rekappangkatmatra">Rekap Pangkat Matra</a></li>
+                            <li><a href="{{ route('monthly110') }}">Report 110.1</a></li>
+                            <li><a href="{{ route('monthly112') }}">Report 112.1</a></li>
+                            <li><a href="{{ route('monthly210') }}">Report 210 PNS</a></li>
+                            <li><a href="{{ route('monthly212') }}">Report 212</a></li>
+                            <li><a href="{{ route('monthlyrekap') }}">Report Rekap</a></li>
+                            <li><a href="{{ route('rekappangkatmatra') }}">Rekap Pangkat Matra</a></li>
+
                             
                             
                         </ul>
+                    </li>
+
+                    <li>
+                        <a href="#" class="dropdown-item"
+                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                        <i class="icon-key"></i> Logout
+                        </a>
+
+                        <form id="logout-form" method="POST" action="{{ route('logout') }}" class="d-none">
+                            @csrf
+                        </form>
+
                     </li>
 
                     <li class="nav-label">Dashboard</li>
