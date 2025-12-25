@@ -162,13 +162,13 @@
                                             <a href="page-lock.html"><i class="icon-lock"></i> <span>Lock Screen</span></a>
                                         </li>
                                        <li>
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit" class="dropdown-item bg-transparent border-0 p-0">
-            <i class="icon-key"></i> <span>Logout</span>
-        </button>
-    </form>
-</li>
+                                            <form method="POST" action="{{ route('logout') }}">
+                                                @csrf
+                                                <button type="submit" class="dropdown-item bg-transparent border-0 p-0">
+                                                    <i class="icon-key"></i> <span>Logout</span>
+                                                </button>
+                                            </form>
+                                        </li>
 
 
                                     </ul>
