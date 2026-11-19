@@ -146,7 +146,12 @@
                             <label>Import Departments (Excel)</label>
                             <input type="file" wire:model="importFile" class="form-control-file" required>
                         </div>
-                        <button type="submit" class="btn btn-success btn-sm" wire:loading.attr="disabled">Import Excel</button>
+                        <button type="submit" class="btn btn-success btn-sm" wire:loading.attr="disabled" wire:target="importExcel">
+    <span wire:loading.remove wire:target="importExcel">Import Excel</span>
+    <span wire:loading wire:target="importExcel" class="d-none align-items-center justify-content-center gap-2" style="display: none;">
+        <i class="fa fa-spinner fa-spin fa-lg"></i>
+    </span>
+</button>
                         <div wire:loading wire:target="importFile" class="text-info small mt-1">
                             <i class="fa fa-spinner fa-spin"></i> Uploading file...
                         </div>
@@ -220,9 +225,19 @@
                   
 
                                @if ($isEdit)
-                               <button type="submit" class="btn btn-danger" >Edit</button>
+                               <button type="submit" class="btn btn-danger" wire:loading.attr="disabled" wire:target="save">
+                                   <span wire:loading.remove wire:target="save">Edit</span>
+                                   <span wire:loading wire:target="save" class="d-none align-items-center justify-content-center" style="display: none;">
+                                       <i class="fa fa-spinner fa-spin fa-lg"></i>
+                                   </span>
+                               </button>
                                @else
-                               <button type="submit" class="btn btn-secondary" >Save</button>
+                               <button type="submit" class="btn btn-secondary" wire:loading.attr="disabled" wire:target="save">
+                                   <span wire:loading.remove wire:target="save">Save</span>
+                                   <span wire:loading wire:target="save" class="d-none align-items-center justify-content-center" style="display: none;">
+                                       <i class="fa fa-spinner fa-spin fa-lg"></i>
+                                   </span>
+                               </button>
                                @endif
                                   </div>
                           </form>
@@ -248,7 +263,12 @@
             </div>
             <div class="modal-footer ">
               <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-              <button wire:click="delete()" type="button" class="btn btn-danger" data-dismiss="modal">Delete</button>
+              <button wire:click="delete()" type="button" class="btn btn-danger" data-dismiss="modal" wire:loading.attr="disabled" wire:target="delete">
+    <span wire:loading.remove wire:target="delete">Delete</span>
+    <span wire:loading wire:target="delete" class="d-none align-items-center justify-content-center" style="display: none;">
+        <i class="fa fa-spinner fa-spin fa-lg"></i>
+    </span>
+</button>
             </div>
           </div>
           <!-- /.modal-content -->

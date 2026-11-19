@@ -143,6 +143,48 @@
     </tbody>
 </table>
 
+                                <!-- CHARTS SECTION -->
+                                <div class="row mt-4">
+                                    <!-- Gender Distribution per Rank -->
+                                    <div class="col-xl-6 col-lg-6 mb-4">
+                                        <div class="card shadow mb-4">
+                                            <div class="card-header py-3">
+                                                <h6 class="m-0 font-weight-bold text-primary">Distribusi Gender per Pangkat</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="genderChart" style="height: 300px;"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Marital Status Distribution -->
+                                    <div class="col-xl-6 col-lg-6 mb-4">
+                                        <div class="card shadow mb-4">
+                                            <div class="card-header py-3">
+                                                <h6 class="m-0 font-weight-bold text-primary">Distribusi Status Pernikahan</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="maritalChart" style="height: 300px;"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <!-- Total Personnel per Rank -->
+                                    <div class="col-xl-12 mb-4">
+                                        <div class="card shadow mb-4">
+                                            <div class="card-header py-3">
+                                                <h6 class="m-0 font-weight-bold text-primary">Total Personel per Pangkat</h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <canvas id="totalRankChart" style="height: 350px;"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- END CHARTS -->
+
                                 </div>
                             </div> 
                         </div>
@@ -157,4 +199,119 @@
         th { background: #f0f0f0; }
         .department-row { background: #ddd; font-weight: bold; }
     </style>  
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gender Distribution per Rank (Bar Chart)
+        const genderCtx = document.getElementById('genderChart');
+        if (genderCtx) {
+            const ranks = @json($rekapRanks->pluck('name')->toArray());
+            const maleData = @json($rekapRanks->pluck('male')->toArray());
+            const femaleData = @json($rekapRanks->pluck('female')->toArray());
+
+            new Chart(genderCtx, {
+                type: 'bar',
+                data: {
+                    labels: ranks,
+                    datasets: [
+                        {
+                            label: 'Pria',
+                            data: maleData,
+                            backgroundColor: 'rgba(78, 115, 223, 0.8)',
+                            borderColor: 'rgba(78, 115, 223, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Wanita',
+                            data: femaleData,
+                            backgroundColor: 'rgba(231, 74, 59, 0.8)',
+                            borderColor: 'rgba(231, 74, 59, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw + ' orang' } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+
+        // Marital Status Distribution (Doughnut Chart)
+        const maritalCtx = document.getElementById('maritalChart');
+        if (maritalCtx) {
+            // Aggregate across all ranks
+            const ranks = @json($rekapRanks);
+            const maritalData = {
+                suami: ranks.sum('suami'),
+                istri: ranks.sum('istri'),
+                janda: ranks.sum('janda'),
+                duda: ranks.sum('duda'),
+            };
+
+            new Chart(maritalCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Suami', 'Istri', 'Janda', 'Duda'],
+                    datasets: [{
+                        data: [maritalData.suami, maritalData.istri, maritalData.janda, maritalData.duda],
+                        backgroundColor: ['rgba(78, 115, 223, 0.8)', 'rgba(231, 74, 59, 0.8)', 'rgba(246, 194, 62, 0.8)', 'rgba(54, 185, 204, 0.8)'],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 11 } } },
+                        tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.raw + ' orang' } }
+                    }
+                }
+            });
+        }
+
+        // Total Personnel per Rank (Horizontal Bar Chart)
+        const totalRankCtx = document.getElementById('totalRankChart');
+        if (totalRankCtx) {
+            const ranks = @json($rekapRanks->pluck('name')->toArray());
+            const totalData = @json($rekapRanks->pluck('total_all')->toArray());
+
+            new Chart(totalRankCtx, {
+                type: 'bar',
+                data: {
+                    labels: ranks,
+                    datasets: [{
+                        label: 'Total Personel',
+                        data: totalData,
+                        backgroundColor: 'rgba(78, 115, 223, 0.8)',
+                        borderColor: 'rgba(78, 115, 223, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw + ' orang' } }
+                    },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+@endpush
 </div>

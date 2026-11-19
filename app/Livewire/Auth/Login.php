@@ -19,6 +19,7 @@ class Login extends Component
 
     public $email;
     public $password;
+    public $remember = false;
     public $error;
     public $showPassword = false;
 
@@ -65,7 +66,7 @@ class Login extends Component
         if (!Auth::attempt([
             'email' => $this->email,
             'password' => $this->password,
-        ])) {
+        ], $this->remember)) {
             RateLimiter::hit($key, $decaySeconds);
             $this->error = 'Email atau password salah';
             return;
@@ -74,6 +75,8 @@ class Login extends Component
         // ✅ Login sukses
         RateLimiter::clear($key);
         session()->regenerate();
+
+        Auth::user()->update(['last_login_at' => now()]); // optional: track last login
 
         return redirect()->intended('/dashboard');
     }

@@ -30,6 +30,13 @@
                             </a>
                         </li>
 
+                        <li>
+                            <a href="{{ route('qr-campaign') }}">
+                                <i class="fa fa-qrcode menu-icon"></i>
+                                <span class="nav-text">QR Registrasi</span>
+                            </a>
+                        </li>
+
                     <li class="nav-label">Personel</li>
                     <li>
                         <a href="{{ route('personel') }}">

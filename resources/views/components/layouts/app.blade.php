@@ -100,6 +100,7 @@
     <!--**********************************
         Scripts
     ***********************************-->
+    <script src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/assets/plugins/common/common.min.js"></script>
     <script src="/assets/js/custom.min.js"></script>
     <script src="/assets/js/settings.js"></script>

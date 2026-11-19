@@ -281,6 +281,15 @@ class Personel extends Component
         }
     }
 
+    public function resetSearch()
+    {
+        $this->keywordNrp = '';
+        $this->keywordName = '';
+        $this->keywordReligion = '';
+        $this->keywordLevelId = '';
+        $this->keywordDepartment = '';
+    }
+
     public function confirmDelete($personelId)
     {
         $this->personelId = $personelId;

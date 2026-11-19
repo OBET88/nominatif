@@ -3,6 +3,11 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use App\Livewire\Auth\Login;
+use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ForgotPassword;
+use App\Livewire\Auth\ResetPassword;
+use App\Livewire\Auth\VerifyEmail;
+use App\Livewire\PublicRegister;
 use App\Livewire\Dashboard;
 use App\Livewire\Religion;
 use App\Livewire\MaritalStatus;
@@ -25,11 +30,33 @@ use App\Livewire\RekapPangkatMatra;
 // GUEST (BELUM LOGIN)
 Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
+    Route::get('/register', Register::class)->name('register');
+    
+    // Password Reset
+    Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::post('/forgot-password', ForgotPassword::class)->name('password.email');
+    Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
+    Route::post('/reset-password/{token}', ResetPassword::class)->name('password.update');
+    
+    // QR Public Registration (no auth required)
+    Route::get('/register/qr/{token}', PublicRegister::class)->name('qr.register');
+    
     Route::get('/', fn() => redirect()->route('login'));
 });
 
-// PROTECTED AREA
+// EMAIL VERIFICATION
+// Notice page: requires auth (logged in users who need to resend)
 Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', VerifyEmail::class)->name('verification.notice');
+});
+
+// Verify link: NO auth required, only signed URL (from email)
+Route::get('/email/verify/{id}/{hash}', VerifyEmail::class)
+    ->name('verification.verify')
+    ->middleware('signed');
+
+// PROTECTED AREA (require authenticated + verified email)
+Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
 
@@ -38,6 +65,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/marital-status', MaritalStatus::class)->name('maritalstatus');
         Route::get('/department', Department::class)->name('department');
         Route::get('/position', Position::class)->name('position');
+        
+        // QR Campaign Management
+        Route::get('/qr-campaign', \App\Livewire\QrCampaignManager::class)->name('qr-campaign');
+        Route::get('/qr-campaign/{qrCampaign}/print', [\App\Http\Controllers\QrCampaignController::class, 'print'])->name('qr-campaign.print');
+Route::get('/qr-campaign/{id}/registrations', [\App\Http\Controllers\QrCampaignController::class, 'registrations'])->name('qr-campaign.registrations');
+Route::get('/qr-campaign/{id}/registrations-detail', [\App\Http\Controllers\QrCampaignController::class, 'registrationsDetail'])->name('qr-campaign.registrations-detail');
     });
 
     Route::prefix('personel')->group(function () {
