@@ -37,6 +37,7 @@ class VerifyEmail extends Component
                     $this->verified = true;
                     $this->success = 'Email berhasil diverifikasi! Mengarahkan ke login...';
                 } else {
+                    $this->verified = true;
                     $this->success = 'Email sudah terverifikasi. Silakan login.';
                 }
             } else {
@@ -50,11 +51,28 @@ class VerifyEmail extends Component
 
     public function resendVerification()
     {
-        $user = Auth::user();
-
-        if (!$user) {
-            $this->error = 'Silakan login terlebih dahulu.';
-            return;
+        // User sudah login → pakai user yang sedang login
+        if (Auth::check()) {
+            $user = Auth::user();
+        } else {
+            // User baru register (belum login) → ambil email dari session
+            $registerEmail = session('register_email');
+            if (!$registerEmail) {
+                $this->error = 'Silakan login terlebih dahulu atau register ulang.';
+                return;
+            }
+            $user = User::where('email', $registerEmail)->first();
+            if (!$user) {
+                $this->error = 'Akun tidak ditemukan.';
+                return;
+            }
+            if ($user->hasVerifiedEmail()) {
+                // User sudah verified → tidak perlu resend
+                session()->forget('register_email');
+                session()->forget('register_success');
+                $this->success = 'Email Anda sudah terverifikasi.';
+                return;
+            }
         }
 
         if ($user->hasVerifiedEmail()) {
@@ -75,12 +93,17 @@ class VerifyEmail extends Component
         $user->sendEmailVerificationNotification();
         RateLimiter::hit($key, $decaySeconds);
 
-        $this->success = 'Link verifikasi baru telah dikirim ke email Anda. Cek inbox (dan spam).';
+        $this->success = 'Link verifikasi baru telah dikirim ke ' . $user->email . '. Cek inbox (dan spam).';
         $this->error = null;
     }
 
     public function render()
     {
+        // User sudah login dan verified → redirect ke dashboard
+        if (Auth::check() && Auth::user()->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
+        }
+
         return view('livewire.auth.verify-email', [
             'title' => 'Verifikasi Email',
             'jam' => now()->format('Y-m-d H:i:s'),

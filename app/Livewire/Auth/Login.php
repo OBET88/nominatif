@@ -72,8 +72,23 @@ class Login extends Component
             return;
         }
 
+        // ❌ Email belum diverifikasi
+        if (!Auth::user()->hasVerifiedEmail()) {
+            Auth::logout();
+            $this->error = 'Email Anda belum diverifikasi. Silakan cek inbox dan klik link verifikasi.';
+            return;
+        }
+
+        // ❌ User belum diaktifkan admin
+        if (!Auth::user()->is_active) {
+            Auth::logout();
+            $this->error = 'Akun Anda belum diaktifkan admin. Silakan hubungi admin untuk aktivasi.';
+            return;
+        }
+
         // ✅ Login sukses
         RateLimiter::clear($key);
+        session()->forget('register_success');
         session()->regenerate();
 
         Auth::user()->update(['last_login_at' => now()]); // optional: track last login

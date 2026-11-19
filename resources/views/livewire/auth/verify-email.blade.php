@@ -22,6 +22,18 @@
                     </div>
 
                     <div class="card-body px-4 py-4">
+                        <!-- Success from Register -->
+                        @if (session('register_success'))
+                            <div class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+                                <svg class="me-2 flex-shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                                </svg>
+                                <span>{{ session('register_success') }}</span>
+                                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                            </div>
+                        @endif
+
                         <!-- Error Alert -->
                         @if ($error)
                             <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert" wire:ignore>
@@ -47,55 +59,69 @@
                             </div>
                         @endif
 
-                        <div class="text-center mb-4">
-                            <div class="mb-3">
-                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-primary mx-auto d-block">
-                                    <path d="M22 6C22 4.89543 21.1046 4 20 4H4C2.89543 4 2 4.89543 2 6V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V6Z"></path>
-                                    <polyline points="22,6 12,13 2,6"></polyline>
-                                </svg>
+                        @if ($verified)
+                            <div class="text-center mb-4">
+                                <div class="mb-3">
+                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-success mx-auto d-block">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M8 12l3 3 5-5"></path>
+                                    </svg>
+                                </div>
+                                <h5 class="fw-medium text-dark mb-2">Email Terverifikasi!</h5>
+                                <p class="text-muted small mb-1">
+                                    Email <strong>{{ $email }}</strong> berhasil diverifikasi.
+                                </p>
                             </div>
-                            <h5 class="fw-medium text-dark mb-2">Cek Email Anda</h5>
-                            <p class="text-muted small mb-0">
-                                @if ($email)
-                                    Kami telah mengirim link verifikasi ke <strong>{{ $email }}</strong>.<br>
-                                @else
-                                    Kami telah mengirim link verifikasi ke email Anda.<br>
-                                @endif
-                                Silakan buka email dan klik link verifikasi untuk mengaktifkan akun.
-                            </p>
-                        </div>
-
-                        <div class="d-grid gap-2">
-                            <button
-                                type="button"
-                                class="btn btn-primary btn-lg fw-medium py-3 rounded-pill"
-                                wire:click="resendVerification"
-                                wire:loading.attr="disabled"
-                            >
-                                <span wire:loading.remove wire:target="resendVerification" class="d-flex align-items-center justify-content-center gap-2">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            <div class="text-center mb-4">
+                                <p class="text-muted small mb-2">
+                                    Mengarahkan ke halaman login dalam <strong id="countdown">5</strong> detik...
+                                </p>
+                                <a href="{{ route('login') }}" class="btn btn-primary btn-lg fw-medium py-3 rounded-pill w-100">
+                                    Lanjut ke Login Sekarang
+                                </a>
+                            </div>
+                        @else
+                            <div class="text-center mb-4">
+                                <div class="mb-3">
+                                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-primary mx-auto d-block">
+                                        <path d="M22 6C22 4.89543 21.1046 4 20 4H4C2.89543 4 2 4.89543 2 6V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V6Z"></path>
                                         <polyline points="22,6 12,13 2,6"></polyline>
                                     </svg>
-                                    Kirim Ulang Link
-                                </span>
-                                <span wire:loading wire:target="resendVerification" class="d-none align-items-center justify-content-center gap-2" style="display: none;">
-                                    <i class="fa fa-spinner fa-spin fa-lg" role="status" aria-hidden="true"></i>
-                                    <span class="sr-only">Mengirim...</span>
-                                </span>
-                            </button>
-
-                            <a href="{{ route('logout') }}" class="btn btn-outline-secondary btn-lg fw-medium py-3 rounded-pill">
-                                Logout
-                            </a>
-                        </div>
-
-                        <!-- Back to Login Link -->
-                        <div class="row mt-4">
-                            <div class="col-12 text-center">
-                                <p class="text-muted small mb-0">Sudah verifikasi? <a href="{{ route('login') }}" class="fw-medium text-primary text-decoration-none">Login di sini</a></p>
+                                </div>
+                                <h5 class="fw-medium text-dark mb-2">Cek Email Anda</h5>
+                                <p class="text-muted small mb-1">
+                                    Kami telah mengirim link verifikasi ke <strong>{{ $email }}</strong>.<br>
+                                    Silakan buka email dan klik link verifikasi untuk mengaktifkan akun.
+                                </p>
+                                <div class="alert alert-warning small mb-0 py-2">
+                                    <strong>Tidak menerima email?</strong> Cek folder <strong>Spam/Junk</strong>.
+                                </div>
                             </div>
-                        </div>
+                            <div class="d-grid gap-2 text-center">
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-lg fw-medium py-3 rounded-pill"
+                                    wire:click="resendVerification"
+                                    wire:loading.attr="disabled"
+                                >
+                                    <span wire:loading.remove wire:target="resendVerification" class="d-flex align-items-center justify-content-center gap-2">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                            <polyline points="22,6 12,13 2,6"></polyline>
+                                        </svg>
+                                        Kirim Ulang Link
+                                    </span>
+                                    <span wire:loading wire:target="resendVerification" class="d-none align-items-center justify-content-center gap-2" style="display: none;">
+                                        <i class="fa fa-spinner fa-spin fa-lg" role="status" aria-hidden="true"></i>
+                                        <span class="sr-only">Mengirim...</span>
+                                    </span>
+                                </button>
+
+                                <a href="{{ route('login') }}" class="btn btn-outline-secondary btn-lg fw-medium py-3 rounded-pill">
+                                    <i class="fa fa-sign-in-alt me-1"></i> Login
+                                </a>
+                            </div>
+                        @endif
 
                         <!-- Server/Client Time -->
                         <div class="row mt-4">
@@ -116,34 +142,39 @@
     </div>
 </div>
 
-@push('scripts')
 <script>
-    // Client time
-    function updateClientTime() {
-        const el = document.getElementById('clientTime');
-        if (el) el.innerText = new Date().toLocaleString('id-ID');
-    }
+    (function() {
+        function updateClientTime() {
+            const el = document.getElementById('clientTime');
+            if (el) el.innerText = new Date().toLocaleString('id-ID');
+        }
 
-    // Server time
-    function updateServerTime() {
-        const el = document.getElementById('serverTime');
-        if (!el) return;
-        fetch("{{ route('server.time') }}")
-            .then(res => res.ok ? res.text() : '{{ $jam }}')
-            .then(time => { el.innerText = time; })
-            .catch(() => { el.innerText = '{{ $jam }}'; });
-    }
+        function updateServerTime() {
+            const el = document.getElementById('serverTime');
+            if (!el) return;
+            fetch("{{ route('server.time') }}")
+                .then(res => res.ok ? res.text() : '{{ $jam }}')
+                .then(time => { el.innerText = time; })
+                .catch(() => { el.innerText = '{{ $jam }}'; });
+        }
 
-    // Redirect after email verified
-    @if ($verified)
-        setTimeout(function() {
-            window.location.href = "{{ route('login') }}";
-        }, 2000);
-    @endif
+        updateClientTime();
+        updateServerTime();
+        setInterval(updateClientTime, 1000);
+        setInterval(updateServerTime, 1000);
 
-    updateClientTime();
-    updateServerTime();
-    setInterval(updateClientTime, 1000);
-    setInterval(updateServerTime, 1000);
+        (function() {
+            let countdown = 5;
+            const countdownEl = document.getElementById('countdown');
+            if (!countdownEl) return;
+            const timer = setInterval(function() {
+                countdown--;
+                countdownEl.innerText = countdown;
+                if (countdown <= 0) {
+                    clearInterval(timer);
+                    window.location.href = "{{ route('login') }}";
+                }
+            }, 1000);
+        })();
+    })();
 </script>
-@endpush
