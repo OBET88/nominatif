@@ -37,6 +37,15 @@ class PersonelActivation extends Component
     public $positionId;
 
 
+    public function mount()
+    {
+        $nrp = request()->query('nrp');
+        if ($nrp) {
+            $this->keywordNrp = $nrp;
+        }
+    }
+
+
     public function activate($personelId)
     {
         $this->personelId = $personelId;

@@ -14,6 +14,9 @@ class RankSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('ranks')->count() > 0) {
+            return;
+        }
         //
         DB::table('ranks')->insert([
             [

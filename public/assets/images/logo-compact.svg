@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="N">
+  <defs>
+    <linearGradient id="nomGradC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b7dff"/>
+      <stop offset="100%" stop-color="#5a4dd4"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="40" height="40" rx="9" fill="url(#nomGradC)"/>
+  <text x="20" y="28"
+        font-family="Inter, 'Plus Jakarta Sans', Helvetica, Arial, sans-serif"
+        font-size="23" font-weight="800" fill="#ffffff"
+        text-anchor="middle" letter-spacing="-0.6">N</text>
+</svg>

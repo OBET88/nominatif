@@ -6,7 +6,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     {{-- <title> {{ 'Ditbinpers |' $title ??  }}</title> --}}
-    <title>{{ 'Ditbinpers | ' . ($title ?? 'My App') }} </title>
+    <title>{{ 'Nominatif | ' . ($title ?? 'My App') }} </title>
 
     <!-- Favicon icon -->
     <link rel="icon" type="/assets/image/png" sizes="16x16" href="images/favicon.png">
@@ -19,13 +19,14 @@
     
 
     <!-- Custom Stylesheet -->
-    <link href="/assets/css/style.css" rel="stylesheet">
+    <link href="/assets/css/style.css?v={{ now()->timestamp }}" rel="stylesheet">
     <!-- Custom Stylesheet -->
     
     
     @livewireStyles
 </head>
 <body>
+
 
     <!--*******************
         Preloader start
@@ -40,8 +41,6 @@
     <!--*******************
         Preloader end
     ********************-->
-
-    
     <!--**********************************
         Main wrapper start
     ***********************************-->
@@ -100,12 +99,40 @@
     <!--**********************************
         Scripts
     ***********************************-->
-    <script src="/assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <script src="/assets/plugins/common/common.min.js"></script>
-    <script src="/assets/js/custom.min.js"></script>
-    <script src="/assets/js/settings.js"></script>
-    <script src="/assets/js/gleek.js"></script>
-    <script src="/assets/js/styleSwitcher.js"></script>
+    <script src="/assets/plugins/common/common.min.js?v={{ now()->timestamp }}"></script>
+    <script src="/assets/js/custom.min.js?v={{ now()->timestamp }}"></script>
+    <script src="/assets/js/settings.js?v={{ now()->timestamp }}"></script>
+    <script src="/assets/js/gleek.js?v={{ now()->timestamp }}"></script>
+    <script src="/assets/js/styleSwitcher.js?v={{ now()->timestamp }}"></script>
+    <script>
+        // Dropdown header (notifikasi/bell/profil) — saling eksklusif: klik satu, yang lain ditutup
+        jQuery(document).on('click', '[data-toggle="dropdown"]', function (e) {
+            e.stopPropagation();
+            var $clicked = jQuery(this).closest('.icons');
+            jQuery('.icons').removeClass('active');
+            if (!$clicked.hasClass('active')) {
+                $clicked.addClass('active');
+            }
+        });
+        // Klik di luar dropdown menutup semua dropdown
+        jQuery(document).on('click', function (e) {
+            if (!jQuery(e.target).closest('.icons').length) {
+                jQuery('.icons').removeClass('active');
+            }
+        });
+
+        // Sembunyikan preloader setelah halaman selesai dimuat
+        jQuery(window).on('load', function () {
+            $('#preloader').fadeOut(500, function () {
+                $('#main-wrapper').addClass('show');
+            });
+        });
+        // Fallback agar preloader tak terus-menerus menutupi layar
+        setTimeout(function () {
+            $('#preloader').fadeOut(500);
+            $('#main-wrapper').addClass('show');
+        }, 3000);
+    </script>
 
     <script src="/assets/plugins/moment/moment.js"></script>
     <script src="/assets/plugins/bootstrap-material-datetimepicker/js/bootstrap-material-datetimepicker.js"></script>

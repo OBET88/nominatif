@@ -1,176 +1,138 @@
-        <div class="header">    
+        <div class="header">
             <div class="header-content clearfix">
-                
+
                 <div class="nav-control">
                     <div class="hamburger">
                         <span class="toggle-icon"><i class="icon-menu"></i></span>
                     </div>
                 </div>
+
                 <div class="header-left">
                     <div class="input-group icons">
                         <div class="input-group-prepend">
                             <span class="input-group-text bg-transparent border-0 pr-2 pr-sm-3" id="basic-addon1"><i class="mdi mdi-magnify"></i></span>
                         </div>
-                        <input type="search" class="form-control" placeholder="Search Dashboard" aria-label="Search Dashboard">
-                        <div class="drop-down   d-md-none">
-							<form action="#">
-								<input type="text" class="form-control" placeholder="Search">
-							</form>
-                        </div>
+                        <input type="search" class="form-control" placeholder="Cari personel..." aria-label="Search">
                     </div>
                 </div>
+
                 <div class="header-right">
                     <ul class="clearfix">
+                        {{-- Pesan: registrasi baru yang belum diverifikasi --}}
                         <li class="icons dropdown"><a href="javascript:void(0)" data-toggle="dropdown">
                                 <i class="mdi mdi-email-outline"></i>
-                                <span class="badge gradient-1 badge-pill badge-primary">3</span>
+                                @php
+                                    $unreadCount = \App\Models\RegistrationLog::whereNull('verified_at')->count();
+                                @endphp
+                                @if($unreadCount > 0)
+                                    <span class="badge gradient-1 badge-pill badge-primary">{{ $unreadCount }}</span>
+                                @endif
                             </a>
                             <div class="drop-down animated fadeIn dropdown-menu">
                                 <div class="dropdown-content-heading d-flex justify-content-between">
-                                    <span class="">3 New Messages</span>  
-                                    
+                                    <span>{{ $unreadCount }} Registrasi Belum Diverifikasi</span>
                                 </div>
                                 <div class="dropdown-content-body">
                                     <ul>
-                                        <li class="notification-unread">
-                                            <a href="javascript:void()">
-                                                <img class="float-left mr-3 avatar-img" src="/assets/images/avatar/1.jpg" alt="">
-                                                <div class="notification-content">
-                                                    <div class="notification-heading">Saiful Islam</div>
-                                                    <div class="notification-timestamp">08 Hours ago</div>
-                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
+                                        @forelse(\App\Models\RegistrationLog::whereNull('verified_at')->latest()->limit(5)->get() as $log)
+                                            <li class="notification-unread">
+                                                <a href="{{ route('registration-log.verify', $log->id) }}">
+                                                    <img src="/assets/images/user/1.png" class="avatar-icon bg-info-lighten-2" height="32" width="32" alt="{{ $log->nrp ?: 'User' }}">
+                                                    <div class="notification-content">
+                                                        <div class="notification-heading">{{ $log->nrp ?: 'Registrasi Baru' }}</div>
+                                                        <div class="notification-timestamp">{{ $log->submitted_at?->diffForHumans() }}</div>
+                                                        <div class="notification-text">
+                                                            @if($log->action === 'create') Registrasi baru
+                                                            @elseif($log->action === 'update') Update data
+                                                            @else Pendaftaran
+                                                            @endif
+                                                            — {{ $log->campaign?->name ?? 'Campaign' }}
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                        @empty
+                                            <li>
+                                                <div class="p-3 text-center text-muted small">
+                                                    <i class="fa fa-check-circle text-success mb-1 d-block" style="font-size:1.2rem"></i>
+                                                    Semua registrasi sudah diverifikasi
                                                 </div>
-                                            </a>
-                                        </li>
-                                        <li class="notification-unread">
-                                            <a href="javascript:void()">
-                                                <img class="float-left mr-3 avatar-img" src="/assets/images/avatar/2.jpg" alt="">
-                                                <div class="notification-content">
-                                                    <div class="notification-heading">Adam Smith</div>
-                                                    <div class="notification-timestamp">08 Hours ago</div>
-                                                    <div class="notification-text">Can you do me a favour?</div>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void()">
-                                                <img class="float-left mr-3 avatar-img" src="/assets/images/avatar/3.jpg" alt="">
-                                                <div class="notification-content">
-                                                    <div class="notification-heading">Barak Obama</div>
-                                                    <div class="notification-timestamp">08 Hours ago</div>
-                                                    <div class="notification-text">Hi Teddy, Just wanted to let you ...</div>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void()">
-                                                <img class="float-left mr-3 avatar-img" src="/assets/images/avatar/4.jpg" alt="">
-                                                <div class="notification-content">
-                                                    <div class="notification-heading">Hilari Clinton</div>
-                                                    <div class="notification-timestamp">08 Hours ago</div>
-                                                    <div class="notification-text">Hello</div>
-                                                </div>
-                                            </a>
-                                        </li>
+                                            </li>
+                                        @endforelse
                                     </ul>
-                                    
                                 </div>
                             </div>
                         </li>
+
+                        {{-- Notifikasi: campaign expired atau hampir berakhir --}}
                         <li class="icons dropdown"><a href="javascript:void(0)" data-toggle="dropdown">
                                 <i class="mdi mdi-bell-outline"></i>
-                                <span class="badge badge-pill gradient-2 badge-primary">3</span>
+                                @php
+                                    $expiringCount = \App\Models\QrCampaign::where('status', 'active')
+                                        ->where('ends_at', '>', now())
+                                        ->where('ends_at', '<=', now()->addDays(7))
+                                        ->count();
+                                @endphp
+                                @if($expiringCount > 0)
+                                    <span class="badge badge-pill gradient-2 badge-primary">{{ $expiringCount }}</span>
+                                @endif
                             </a>
                             <div class="drop-down animated fadeIn dropdown-menu dropdown-notfication">
                                 <div class="dropdown-content-heading d-flex justify-content-between">
-                                    <span class="">2 New Notifications</span>  
-                                    
+                                    <span>{{ $expiringCount ? $expiringCount . ' Kampanye Segera Berakhir' : 'Tidak ada notifikasi' }}</span>
                                 </div>
                                 <div class="dropdown-content-body">
                                     <ul>
-                                        <li>
-                                            <a href="javascript:void()">
-                                                <span class="mr-3 avatar-icon bg-success-lighten-2"><i class="icon-present"></i></span>
-                                                <div class="notification-content">
-                                                    <h6 class="notification-heading">Events near you</h6>
-                                                    <span class="notification-text">Within next 5 days</span> 
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void()">
-                                                <span class="mr-3 avatar-icon bg-danger-lighten-2"><i class="icon-present"></i></span>
-                                                <div class="notification-content">
-                                                    <h6 class="notification-heading">Event Started</h6>
-                                                    <span class="notification-text">One hour ago</span> 
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void()">
-                                                <span class="mr-3 avatar-icon bg-success-lighten-2"><i class="icon-present"></i></span>
-                                                <div class="notification-content">
-                                                    <h6 class="notification-heading">Event Ended Successfully</h6>
-                                                    <span class="notification-text">One hour ago</span>
-                                                </div>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a href="javascript:void()">
-                                                <span class="mr-3 avatar-icon bg-danger-lighten-2"><i class="icon-present"></i></span>
-                                                <div class="notification-content">
-                                                    <h6 class="notification-heading">Events to Join</h6>
-                                                    <span class="notification-text">After two days</span> 
-                                                </div>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                    
-                                </div>
-                            </div>
-                        </li>
-                        <li class="icons dropdown d-none d-md-flex">
-                            <a href="javascript:void(0)" class="log-user"  data-toggle="dropdown">
-                                <span>English</span>  <i class="fa fa-angle-down f-s-14" aria-hidden="true"></i>
-                            </a>
-                            <div class="drop-down dropdown-language animated fadeIn  dropdown-menu">
-                                <div class="dropdown-content-body">
-                                    <ul>
-                                        <li><a href="javascript:void()">English</a></li>
-                                        <li><a href="javascript:void()">Dutch</a></li>
+                                        @forelse(\App\Models\QrCampaign::where('status', 'active')->where('ends_at', '>', now())->where('ends_at', '<=', now()->addDays(7))->get() as $c)
+                                            <li>
+                                                <a href="{{ url('/dashboard') }}#qr-campaign">
+                                                    <span class="mr-3 avatar-icon bg-warning-lighten-2"><i class="icon-notification"></i></span>
+                                                    <div class="notification-content">
+                                                        <h6 class="notification-heading">{{ $c->name }}</h6>
+                                                        <span class="notification-text">Berakhir: {{ $c->ends_at?->diffForHumans() }}</span>
+                                                    </div>
+                                                </a>
+                                            </li>
+                                        @empty
+                                            <li>
+                                                <div class="p-3 text-center text-muted small">Tidak ada notifikasi</div>
+                                            </li>
+                                        @endforelse
                                     </ul>
                                 </div>
                             </div>
                         </li>
+
+                        {{-- Profil user --}}
                         <li class="icons dropdown">
-                            <div class="user-img c-pointer position-relative"   data-toggle="dropdown">
+                            <div class="user-img c-pointer position-relative" data-toggle="dropdown">
                                 <span class="activity active"></span>
-                                <img src="/assets/images/user/1.png" height="40" width="40" alt="">
+                                <img src="/assets/images/user/1.png" height="40" width="40" alt="{{ auth()->user()->name }}">
                             </div>
-                            <div class="drop-down dropdown-profile   dropdown-menu">
+                            <div class="drop-down dropdown-profile dropdown-menu">
+                                <div class="dropdown-content-heading d-flex align-items-center px-3 py-2">
+                                    <div>
+                                        <div class="fw-semibold">{{ auth()->user()->name }}</div>
+                                        <div class="text-muted small">{{ auth()->user()->email }}</div>
+                                    </div>
+                                </div>
                                 <div class="dropdown-content-body">
                                     <ul>
-                                        <li>
-                                            <a href="app-profile.html"><i class="icon-user"></i> <span>Profile</span></a>
+                                        <li class="px-3 py-1">
+                                            <span class="text-muted small"><i class="fa fa-user-o mr-1"></i>{{ auth()->user()->name }}</span>
                                         </li>
-                                        <li>
-                                            <a href="email-inbox.html"><i class="icon-envelope-open"></i> <span>Inbox</span> <div class="badge gradient-3 badge-pill badge-primary">3</div></a>
+                                        <li class="px-3 py-1">
+                                            <span class="text-muted small"><i class="fa fa-envelope-o mr-1"></i>{{ auth()->user()->email }}</span>
                                         </li>
-                                        
                                         <hr class="my-2">
                                         <li>
-                                            <a href="page-lock.html"><i class="icon-lock"></i> <span>Lock Screen</span></a>
-                                        </li>
-                                       <li>
                                             <form method="POST" action="{{ route('logout') }}">
                                                 @csrf
-                                                <button type="submit" class="dropdown-item bg-transparent border-0 p-0">
-                                                    <i class="icon-key"></i> <span>Logout</span>
+                                                <button type="submit" class="dropdown-item bg-transparent border-0 p-0 text-danger w-100 text-left">
+                                                    <i class="fa fa-sign-out mr-1"></i> Keluar
                                                 </button>
                                             </form>
                                         </li>
-
-
                                     </ul>
                                 </div>
                             </div>

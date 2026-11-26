@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(grep -n 'public $status\\\\|function status\\\\|status' /Users/nuha/Sites/Nominatif/app/Livewire/QrCampaign.php)",
+      "Bash(grep -n 'public $status\\\\|status' /Users/nuha/Sites/Nominatif/app/Livewire/QrCampaignManager.php)",
+      "Bash(php -l /Users/nuha/Sites/Nominatif/resources/views/components/layouts/header.blade.php)",
+      "Bash(php -l /Users/nuha/Sites/Nominatif/resources/views/components/layouts/nav-header.blade.php)",
+      "Bash(curl -s \"http://127.0.0.1:8000/email/verify/21/d8b0ff0f8b6c1cdbde1ca12c1e6a877b8651737d?expires=1795082667&signature=e2044b3b1367db2fe9397a61f1e3e31fce3657e343678f096b680d4d122531bf\")"
+    ]
+  }
+}

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Personel;
 use App\Models\Position;
 use App\Models\Department;
@@ -101,9 +102,13 @@ class Dashboard extends Component
             ->limit(5)
             ->get();
 
+        $user = Auth::user();
+        $isAdmin = $user ? ($user->role === 'admin' || $user->hasRole('admin')) : false;
+
         return view('livewire.dashboard', [
             'title' => 'Dashboard',
             'jam' => now()->format('Y-m-d H:i:s'),
+            'isAdmin' => $isAdmin,
             // Stats
             'totalPersonel' => $totalPersonel,
             'aktifPersonel' => $aktifPersonel,

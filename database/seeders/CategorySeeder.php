@@ -13,6 +13,9 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('categories')->count() > 0) {
+            return;
+        }
         //
 
         DB::table('categories')->insert([

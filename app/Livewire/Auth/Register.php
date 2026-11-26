@@ -4,9 +4,9 @@ namespace App\Livewire\Auth;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Layout;
 use App\Models\User;
+use Illuminate\Support\Str;
 
 class Register extends Component
 {
@@ -52,16 +52,28 @@ class Register extends Component
         ]);
 
         try {
+            $base = Str::slug($this->name, '_');
+            $username = $base;
+            $suffix = '';
+            while (User::where('username', $username)->exists()) {
+                $suffix = $suffix ? (int)$suffix + 1 : (string)mt_rand(100, 999);
+                $username = $base . '_' . $suffix;
+            }
+
             $user = User::create([
                 'name' => $this->name,
                 'email' => $this->email,
-                'password' => Hash::make($this->password),
+                'username' => $username,
+                'password' => $this->password,  // cast 'hashed' otomatis
+                'is_active' => false,            // Perlu persetujuan admin
             ]);
 
             // Send email verification notification
             $user->sendEmailVerificationNotification();
 
-            session()->flash('success', 'Registrasi berhasil! Link verifikasi telah dikirim ke email Anda.');
+            session('register_email', $user->email);
+            session('register_email_at', now()->timestamp);
+            session('register_success', 'Registrasi berhasil! Cek email Anda untuk link verifikasi. Anda dapat login setelah email terverifikasi dan admin mengaktifkan akun Anda.');
 
             return redirect()->route('verification.notice');
 

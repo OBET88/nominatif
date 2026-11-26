@@ -1,4 +1,4 @@
-<div class="qr-register-container min-vh-100 d-flex align-items-center justify-content-center py-4" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+<div wire:updated="initSelect2()" class="qr-register-container min-vh-100 d-flex align-items-center justify-content-center py-4" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12">
@@ -53,12 +53,12 @@
                                  aria-valuenow="{{ $progressPercent }}" aria-valuemin="0" aria-valuemax="100">
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between text-muted small mb-4">
-                            <span>Langkah 1: NRP</span>
-                            <span>Langkah 2: Pribadi</span>
-                            <span>Langkah 3: Organisasi</span>
-                            <span>Langkah 4: Upload</span>
-                            <span>Langkah 5: Review</span>
+                        <div class="qr-register-steps text-muted small mb-4" aria-label="Tahapan registrasi">
+                            <span>1. NRP</span>
+                            <span>2. Pribadi</span>
+                            <span>3. Organisasi</span>
+                            <span>4. Upload</span>
+                            <span>5. Review</span>
                         </div>
 
                         <!-- Step Content -->
@@ -81,15 +81,7 @@
                             @endif
                         </div>
 
-                        <!-- Navigation -->
-                        @if ($step > 1 && $step <= 5)
-                            <div class="d-flex justify-content-between mt-4 pt-3 border-top">
-                                <button type="button" class="btn btn-outline-secondary" wire:click="previousStep">
-                                    <i class="fa fa-arrow-left me-1"></i> Kembali
-                                </button>
-                                <div></div>
-                            </div>
-                        @endif
+                        <!-- Semua step punya tombol navigasi sendiri di dalam partial-nya -->
                     </div>
                 </div>
 
@@ -102,9 +94,8 @@
     </div>
 </div>
 
-@push('scripts')
 <script>
-    // Alpine.js for NIK validation (reused from personel)
+    // Alpine.js for NIK validation
     document.addEventListener('alpine:init', () => {
         Alpine.data('nikValidator', () => ({
             valid: true,
@@ -120,39 +111,24 @@
                 }
             }
         }));
-
-        // Dropdown searchable component
-        Alpine.data('dropdownSearch', () => ({
-            open: false,
-            filtered: [],
-            search: '',
-            items: [],
-            
-            init() {
-                // Items will be set by x-init in the component
-                // Don't overwrite if already set
-                if (!this.items) {
-                    this.items = [];
-                }
-                this.filtered = this.items;
-            },
-            
-            filterResults() {
-                const search = this.search.toLowerCase();
-                if (!search) {
-                    this.filtered = this.items;
-                } else {
-                    this.filtered = this.items.filter(item => 
-                        item.name.toLowerCase().includes(search.toLowerCase())
-                    );
-                }
-            },
-            
-            focusFirst() {
-                const firstItem = this.$refs.dropdown?.querySelector('.dropdown-item');
-                if (firstItem) firstItem.focus();
-            }
-        }));
     });
+
+    // Select2 init — runs on initial load + after every Livewire update.
+    // :not(.select2) ensures only uninitialized selects get Select2.
+    // After Livewire updates <select> values, Select2 widget needs to be
+    // told to sync its display — re-init handles this.
+    function initSelect2() {
+        if (typeof jQuery === 'undefined' || !jQuery.fn.select2) return;
+        // Uninit existing widgets first (Livewire replaces DOM, old jQuery handles die)
+        jQuery('.select2-searchable.select2').each(function() {
+            jQuery(this).select2('destroy');
+        });
+        jQuery('.select2-searchable').each(function() {
+            jQuery(this).select2({ placeholder: 'Pilih...', allowClear: true, width: '100%' });
+        });
+    }
+    initSelect2();
+    // wire:updated on the component root div calls initSelect2() after every
+    // Livewire AJAX update (wire:model, wire:submit, etc.) — keeps Select2
+    // in sync with pre-filled values from DB.
 </script>
-@endpush

@@ -21,13 +21,14 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
+            RolePermissionSeeder::class,
             ReligionsSeeder::class, // Assuming you have a ReligionSeeder
-            MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder         
+            MaritalStatusSeeder::class, // Assuming you have a MaritalStatusSeeder
             DepartmentSeeder::class,
             LevelSeeder::class,
             BranchSeeder::class, // Seeder for branches
             CategorySeeder::class, // Seeder for categories
-            RankSeeder::class, // Seeder for ranks  
+            RankSeeder::class, // Seeder for ranks
             GenderSeeder::class, //
             // PositionSeeder::class,                     
             // PersonelSeeder::class,

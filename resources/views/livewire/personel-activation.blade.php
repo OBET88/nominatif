@@ -118,7 +118,7 @@
                                         </thead>
                                         <tbody>
                                             @foreach ( $personels as $key => $personel )
-                                            <tr>
+                                            <tr {{ $keywordNrp && $personel->nrp === $keywordNrp ? 'class="table-active"' : '' }}>
                                                 <td>{{ $key + $personels->firstitem() }}</td>
 
                                                 <td>{{ $personel->nrp }}</td>

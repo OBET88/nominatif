@@ -74,6 +74,8 @@ class Login extends Component
 
         // ❌ Email belum diverifikasi
         if (!Auth::user()->hasVerifiedEmail()) {
+            session()->invalidate();
+            session()->regenerateToken();
             Auth::logout();
             $this->error = 'Email Anda belum diverifikasi. Silakan cek inbox dan klik link verifikasi.';
             return;
@@ -81,6 +83,8 @@ class Login extends Component
 
         // ❌ User belum diaktifkan admin
         if (!Auth::user()->is_active) {
+            session()->invalidate();
+            session()->regenerateToken();
             Auth::logout();
             $this->error = 'Akun Anda belum diaktifkan admin. Silakan hubungi admin untuk aktivasi.';
             return;
@@ -93,7 +97,7 @@ class Login extends Component
 
         Auth::user()->update(['last_login_at' => now()]); // optional: track last login
 
-        return redirect()->intended('/dashboard');
+        return redirect()->route('dashboard');
     }
 
 

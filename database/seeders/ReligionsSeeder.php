@@ -14,6 +14,10 @@ class ReligionsSeeder extends Seeder
     public function run(): void
     {
         //
+        if (DB::table('religions')->count() > 0) {
+            return;
+        }
+
         DB::table('religions')->insert([
             [
                 'name' => 'Islam',

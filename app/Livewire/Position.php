@@ -233,7 +233,7 @@ class Position extends Component
 
         return view('livewire.position', [
             'headSlot' => 'Position',
-            'positions' => $query->orderBy('id', 'desc')->paginate(5),
+            'positions' => $query->orderBy('id', 'asc')->paginate(5),
             'departments' => Department::all(),
             'levels' => Level::all(),
         ]);

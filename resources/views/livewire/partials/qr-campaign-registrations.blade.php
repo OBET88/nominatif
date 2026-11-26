@@ -38,6 +38,7 @@
                                             <th class="fw-semibold">Status</th>
                                             <th class="fw-semibold">IP Address</th>
                                             <th class="fw-semibold">Waktu</th>
+                                            <th class="fw-semibold text-end" style="width:60px">PDF</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -57,6 +58,12 @@
                                                 <td class="text-muted small">{{ $reg->ip_address }}</td>
                                                 <td class="text-muted small">
                                                     {{ $reg->submitted_at ? \Illuminate\Support\Carbon::parse($reg->submitted_at)->format('d M Y H:i') : '-' }}
+                                                </td>
+                                                <td class="text-end">
+                                                    <a href="{{ route('formulir-inti.print', $reg->nrp) }}"
+                                                       target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2">
+                                                        <i class="fa fa-download"></i>
+                                                    </a>
                                                 </td>
                                             </tr>
                                         @endforeach

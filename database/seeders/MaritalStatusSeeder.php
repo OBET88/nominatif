@@ -13,6 +13,9 @@ class MaritalStatusSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('marital_statuses')->count() > 0) {
+            return;
+        }
         //
         DB::table('marital_statuses')->insert([
             [

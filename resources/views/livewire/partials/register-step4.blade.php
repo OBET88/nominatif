@@ -1,116 +1,250 @@
+@php
+    $docFields = [
+        ['key' => 'riwayat_hidup', 'label' => 'Riwayat Hidup', 'required' => true],
+        ['key' => 'kep',           'label' => 'KEP',           'required' => false],
+        ['key' => 'skp',           'label' => 'SKP',           'required' => false],
+        ['key' => 'kk',            'label' => 'KK',            'required' => false],
+        ['key' => 'bpjs',          'label' => 'BPJS',          'required' => false],
+    ];
+
+    $docPreview = function (string $path): array {
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $url = asset('storage/' . $path);
+        return [
+            'type' => in_array($ext, ['jpg','jpeg','png']) ? 'image' : ($ext === 'pdf' ? 'pdf' : 'file'),
+            'url'  => $url,
+        ];
+    };
+@endphp
+
 <form wire:submit.prevent="saveUpload" enctype="multipart/form-data">
     <h6 class="fw-bold text-dark mb-3">Upload Dokumen</h6>
-    
-    <div class="row g-3">
-        <!-- Foto -->
-        <div class="col-md-4">
-            <fieldset class="border p-3 rounded h-100">
-                <legend class="w-auto px-2 fw-bold">📸 Foto Profil <span class="text-danger">*</span></legend>
-                
-                <div class="text-center mb-3">
-                    @if ($photo)
-                        <img src="{{ $photo->temporaryUrl() }}" alt="Preview" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+
+    <div class="row">
+
+        {{-- ====== FOTO PROFIL ====== --}}
+        <div class="col-md-4 mb-4">
+            <div class="form-group row">
+                <label class="col-form-label col-md-4">Foto <span class="text-danger">*</span></label>
+                <div class="col-md-8">
+
+                    @if ($photoFromSession)
+                        <div class="d-flex align-items-start gap-3 mb-2">
+                            <img src="{{ asset('storage/' . $photoFromSession) }}" alt="Foto"
+                                 class="rounded shadow-sm flex-shrink-0"
+                                 style="width:72px; height:72px; object-fit:cover;">
+                            <div class="small flex-grow-1" style="min-width:0;">
+                                <div class="text-success fw-bold"><i class="fa fa-check-circle me-1"></i>Tersimpan</div>
+                                <div class="text-muted text-truncate mt-1" title="{{ basename($photoFromSession) }}">
+                                    {{ basename($photoFromSession) }}
+                                </div>
+                                <div class="mt-1 d-flex gap-1">
+                                    <a href="{{ asset('storage/' . $photoFromSession) }}" target="_blank"
+                                       class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.7rem;">
+                                        Buka
+                                    </a>
+                                    <label class="btn btn-sm btn-outline-secondary py-0 px-2 m-0"
+                                           style="cursor:pointer; font-size:.7rem;">
+                                        Ganti
+                                        <input type="file" wire:model="photo" class="d-none" accept="image/*">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     @else
-                        <div class="bg-light rounded d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
-                            <i class="fa fa-user fa-3x text-muted"></i>
-                        </div>
+                        <input type="file" class="form-control form-control-sm @error('photo') is-invalid @enderror"
+                               wire:model="photo" accept="image/*">
+                        @if ($photo)
+                            <div class="d-flex align-items-center gap-2 mt-2">
+                                <img src="{{ $photo->temporaryUrl() }}" alt="Preview"
+                                     class="rounded shadow-sm" style="width:48px; height:48px; object-fit:cover;">
+                                <span class="text-success small"><i class="fa fa-check me-1"></i>{{ $photo->getClientOriginalName() }}</span>
+                            </div>
+                        @endif
                     @endif
+
+                    @error('photo') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                    @unless($photoFromSession)<div class="form-text text-muted small">JPG/PNG, max 2 MB</div>@endunless
                 </div>
-                
-                <div class="mb-2">
-                    <input type="file" class="form-control @error('photo') is-invalid @enderror" wire:model="photo" accept="image/*">
-                    @error('photo') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                
-                <div class="form-text text-muted small">JPG/PNG, max 2MB</div>
-            </fieldset>
+            </div>
         </div>
 
-        <!-- Dokumen Pendukung -->
-        <div class="col-md-8">
-            <fieldset class="border p-3 rounded h-100">
-                <legend class="w-auto px-2 fw-bold">📄 Dokumen Pendukung</legend>
-                
-                <!-- 1. Riwayat Hidup (Wajib) -->
-                <div class="mb-3">
-                    <label class="form-label fw-medium">
-                        1. Riwayat Hidup <span class="text-danger">*</span>
-                    </label>
-                    <input type="file" class="form-control @error('riwayat_hidup') is-invalid @enderror" 
-                           wire:model="riwayat_hidup" accept=".pdf,.jpg,.jpeg,.png">
-                    @error('riwayat_hidup') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    @if ($riwayat_hidup)
-                        <div class="form-text text-success small">
-                            <i class="fa fa-check me-1"></i> {{ $riwayat_hidup->getClientOriginalName() }} ({{ number_format($riwayat_hidup->getSize()/1024, 1) }} KB)
-                        </div>
-                    @endif
-                </div>
+        {{-- ====== DOKUMEN ====== --}}
+        <div class="col-md-8 mb-4">
+            <div class="form-group row">
+                <label class="col-form-label col-md-2">Dokumen</label>
+                <div class="col-md-10">
 
-                <!-- 2. KEP -->
-                <div class="mb-3">
-                    <label class="form-label fw-medium">2. KEP</label>
-                    <input type="file" class="form-control @error('kep') is-invalid @enderror" 
-                           wire:model="kep" accept=".pdf,.jpg,.jpeg,.png">
-                    @error('kep') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    @if ($kep)
-                        <div class="form-text text-success small">
-                            <i class="fa fa-check me-1"></i> {{ $kep->getClientOriginalName() }} ({{ number_format($kep->getSize()/1024, 1) }} KB)
-                        </div>
-                    @endif
-                </div>
+                    <div class="row">
+                    @foreach ($docFields as $df)
+                        @php
+                            $sessionPath = $documentsFromSession[$df['key']] ?? false;
+                            $curUpload   = match($df['key']) {
+                                'riwayat_hidup' => $riwayat_hidup,
+                                'kep'           => $kep,
+                                'skp'           => $skp,
+                                'kk'            => $kk,
+                                'bpjs'          => $bpjs,
+                                default         => null,
+                            };
+                        @endphp
 
-                <!-- 3. SKP -->
-                <div class="mb-3">
-                    <label class="form-label fw-medium">3. SKP</label>
-                    <input type="file" class="form-control @error('skp') is-invalid @enderror" 
-                           wire:model="skp" accept=".pdf,.jpg,.jpeg,.png">
-                    @error('skp') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    @if ($skp)
-                        <div class="form-text text-success small">
-                            <i class="fa fa-check me-1"></i> {{ $skp->getClientOriginalName() }} ({{ number_format($skp->getSize()/1024, 1) }} KB)
-                        </div>
-                    @endif
-                </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="border rounded p-2 {{ $sessionPath ? 'bg-success bg-opacity-5' : '' }}"
+                                 style="min-width:0;">
 
-                <!-- 4. KK -->
-                <div class="mb-3">
-                    <label class="form-label fw-medium">4. KK</label>
-                    <input type="file" class="form-control @error('kk') is-invalid @enderror" 
-                           wire:model="kk" accept=".pdf,.jpg,.jpeg,.png">
-                    @error('kk') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    @if ($kk)
-                        <div class="form-text text-success small">
-                            <i class="fa fa-check me-1"></i> {{ $kk->getClientOriginalName() }} ({{ number_format($kk->getSize()/1024, 1) }} KB)
-                        </div>
-                    @endif
-                </div>
+                                {{-- Label di atas --}}
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="fw-bold small text-dark">{{ $df['label'] }}</span>
+                                    @if($df['required'])
+                                        <span class="badge bg-danger" style="font-size:.65rem; padding:.2rem .4rem;">wajib</span>
+                                    @else
+                                        <span class="badge bg-secondary" style="font-size:.65rem; padding:.2rem .4rem;">opsional</span>
+                                    @endif
+                                </div>
 
-                <!-- 5. BPJS -->
-                <div class="mb-3">
-                    <label class="form-label fw-medium">5. BPJS</label>
-                    <input type="file" class="form-control @error('bpjs') is-invalid @enderror" 
-                           wire:model="bpjs" accept=".pdf,.jpg,.jpeg,.png">
-                    @error('bpjs') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    @if ($bpjs)
-                        <div class="form-text text-success small">
-                            <i class="fa fa-check me-1"></i> {{ $bpjs->getClientOriginalName() }} ({{ number_format($bpjs->getSize()/1024, 1) }} KB)
-                        </div>
-                    @endif
-                </div>
+                                {{-- Baris: thumbnail + status + tombol --}}
+                                <div class="d-flex align-items-center gap-2" style="min-width:0;">
 
-                <div class="form-text text-muted small">Format: PDF/JPG/PNG, max 5MB per file</div>
-            </fieldset>
+                                    @if ($sessionPath)
+                                        @php $prev = $docPreview($sessionPath); @endphp
+
+                                        @if($prev['type'] === 'image')
+                                            <img src="{{ $prev['url'] }}" alt="{{ $df['label'] }}"
+                                                 class="rounded shadow-sm flex-shrink-0"
+                                                 style="width:44px; height:44px; object-fit:cover;"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                                 >
+                                            <div class="d-none align-items-center justify-content-center
+                                                      bg-secondary bg-opacity-10 rounded flex-shrink-0"
+                                                 style="width:44px; height:44px; display:none;">
+                                                <i class="fa fa-file text-secondary"></i>
+                                            </div>
+                                        @else
+                                            <div class="d-flex flex-column align-items-center justify-content-center
+                                                      bg-danger bg-opacity-10 rounded flex-shrink-0"
+                                                 style="width:44px; height:44px;">
+                                                <i class="fa fa-file-pdf text-danger" style="font-size:1rem;"></i>
+                                                <span class="text-danger" style="font-size:.55rem; font-weight:700; line-height:1;">PDF</span>
+                                            </div>
+                                        @endif
+
+                                        <div class="flex-grow-1" style="min-width:0;">
+                                            <div class="text-success small"><i class="fa fa-check me-1"></i>Tersimpan</div>
+                                            <div class="text-muted small text-truncate" title="{{ basename($sessionPath) }}">
+                                                {{ basename($sessionPath) }}
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <a href="{{ $prev['url'] }}" target="_blank"
+                                               class="btn btn-sm btn-outline-primary py-0 px-2" title="Buka file">
+                                                Buka
+                                            </a>
+                                            <label class="btn btn-sm btn-outline-secondary py-0 px-2 m-0"
+                                                   style="cursor:pointer;" title="Ganti file">
+                                                Ganti
+                                                <input type="file" wire:model="{{ $df['key'] }}" class="d-none"
+                                                       accept=".pdf,.jpg,.jpeg,.png">
+                                            </label>
+                                        </div>
+
+                                    @elseif ($curUpload)
+                                        @php
+                                            $tmpExt = strtolower(pathinfo($curUpload->getClientOriginalName(), PATHINFO_EXTENSION));
+                                            $tmpIsImg = in_array($tmpExt, ['jpg','jpeg','png']);
+                                            $tmpIsPdf = $tmpExt === 'pdf';
+                                        @endphp
+
+                                        @if($tmpIsImg)
+                                            <img src="{{ $curUpload->temporaryUrl() }}" alt="Preview"
+                                                 class="rounded shadow-sm flex-shrink-0" style="width:44px; height:44px; object-fit:cover;">
+                                        @elseif($tmpIsPdf)
+                                            <div class="d-flex flex-column align-items-center justify-content-center
+                                                      bg-danger bg-opacity-10 rounded flex-shrink-0"
+                                                 style="width:44px; height:44px;">
+                                                <i class="fa fa-file-pdf text-danger" style="font-size:1rem;"></i>
+                                                <span class="text-danger" style="font-size:.55rem; font-weight:700; line-height:1;">PDF</span>
+                                            </div>
+                                        @else
+                                            <div class="d-flex align-items-center justify-content-center
+                                                      bg-secondary bg-opacity-10 rounded flex-shrink-0"
+                                                 style="width:44px; height:44px;">
+                                                <i class="fa fa-file text-secondary" style="font-size:1rem;"></i>
+                                            </div>
+                                        @endif
+
+                                        <div class="flex-grow-1" style="min-width:0;">
+                                            <div class="text-success small text-truncate" title="{{ $curUpload->getClientOriginalName() }}">
+                                                <i class="fa fa-check me-1"></i>{{ $curUpload->getClientOriginalName() }}
+                                            </div>
+                                            <div class="text-muted small">{{ number_format($curUpload->getSize() / 1024, 1) }} KB</div>
+                                        </div>
+
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            @if($tmpIsImg)
+                                                <a href="{{ $curUpload->temporaryUrl() }}" target="_blank"
+                                                   class="btn btn-sm btn-outline-primary py-0 px-2" title="Lihat file">
+                                                    Lihat
+                                                </a>
+                                            @endif
+                                            <label class="btn btn-sm btn-outline-secondary py-0 px-2 m-0"
+                                                   style="cursor:pointer;" title="Ganti file">
+                                                Ganti
+                                                <input type="file" wire:model="{{ $df['key'] }}" class="d-none"
+                                                       accept=".pdf,.jpg,.jpeg,.png">
+                                            </label>
+                                        </div>
+
+                                    @else
+                                        <div class="d-flex align-items-center justify-content-center
+                                                  bg-light rounded flex-shrink-0"
+                                             style="width:44px; height:44px;">
+                                            <i class="fa fa-cloud-upload text-muted" style="font-size:1.2rem;"></i>
+                                        </div>
+
+                                        <div class="flex-grow-1 text-muted small">Belum diupload</div>
+
+                                        <div class="ms-auto flex-shrink-0">
+                                            <label class="btn btn-sm btn-outline-primary py-0 px-2 m-0"
+                                                   style="cursor:pointer;">
+                                                <i class="fa fa-upload me-1"></i>Upload
+                                                <input type="file" wire:model="{{ $df['key'] }}" class="d-none"
+                                                       accept=".pdf,.jpg,.jpeg,.png">
+                                            </label>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                @error($df['key'])
+                                    <div class="text-danger small mt-1">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    @endforeach
+                    </div>
+
+                    <div class="text-muted small">
+                        <i class="fa fa-info-circle me-1"></i>
+                        Format: PDF / JPG / PNG — max 5 MB per file. File yang sudah tersimpan tetap dipakai jika tidak diganti.
+                    </div>
+                </div>
+            </div>
         </div>
+
     </div>
 
-    <div class="d-flex justify-content-between mt-4">
+    {{-- ====== NAVIGASI ====== --}}
+    <div class="qr-register-actions d-flex justify-content-between align-items-center mt-3">
         <button type="button" class="btn btn-outline-secondary" wire:click="previousStep">
             <i class="fa fa-arrow-left me-1"></i> Kembali
         </button>
         <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
-            <span wire:loading.remove.delay class="d-inline-flex">Lanjutkan <i class="fa fa-arrow-right ms-1"></i></span>
-            <span wire:loading class="d-none" style="display: none;" wire:loading.remove.delay>
-                <i class="fa fa-spinner fa-spin fa-lg me-2"></i>
+            <span wire:loading.remove.delay class="d-inline-flex align-items-center">
+                Lanjut <i class="fa fa-arrow-right ms-1"></i>
+            </span>
+            <span wire:loading class="d-none">
+                <i class="fa fa-spinner fa-spin me-1"></i> Memproses...
             </span>
         </button>
     </div>

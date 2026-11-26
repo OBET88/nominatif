@@ -13,6 +13,9 @@ class PositionSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('positions')->count() > 0) {
+            return;
+        }
         //
         DB::table('positions')->insert([
             [

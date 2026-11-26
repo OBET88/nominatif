@@ -10,12 +10,12 @@
     <!-- Favicon icon -->
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon.png">
     <!-- <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.5.0/css/all.css" integrity="sha384-B4dIYHKNBt8Bc12p+WXckhzcICo0wtJAoU8YZTY5qE0Id1GSseTk6S+L3BlXeVIU" crossorigin="anonymous"> -->
-    <link href="/assets/css/style.css" rel="stylesheet">
+    <link href="/assets/css/style.css?v={{ now()->timestamp }}" rel="stylesheet">
  @livewireStyles   
 </head>
 
 <body class="h-100">
-    
+
     <!--*******************
         Preloader start
     ********************-->
@@ -58,6 +58,16 @@
     <script src="/assets/js/settings.js"></script>
     <script src="/assets/js/gleek.js"></script>
     <script src="/assets/js/styleSwitcher.js"></script>
+    <script>
+        // Sembunyikan preloader setelah halaman selesai dimuat
+        jQuery(window).on('load', function () {
+            $('#preloader').fadeOut(500);
+        });
+        // Fallback agar preloader tak terus-menerus menutupi layar
+        setTimeout(function () {
+            $('#preloader').fadeOut(500);
+        }, 3000);
+    </script>
 
     @livewireScripts
     @stack('scripts')

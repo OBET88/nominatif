@@ -14,6 +14,9 @@ class LevelSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('levels')->count() > 0) {
+            return;
+        }
         //
         DB::table('levels')->insert([
             [

@@ -296,11 +296,10 @@ class Personel extends Component
         $this->dispatch('open-modal', 'modal-delete');
     }
 
-    public function delete()
+    public function deletePersonel()
     {
         $personel = ModelsPersonel::find($this->personelId);
         if ($personel) {
-            // Hapus file foto jika bukan default
             if ($personel->photo && $personel->photo !== 'photos/default.png') {
                 $photoPath = storage_path('app/public/' . $personel->photo);
                 if (file_exists($photoPath)) {
@@ -314,8 +313,7 @@ class Personel extends Component
             session()->flash('message', 'Data personel tidak ditemukan.');
             session()->flash('alert-type', 'danger');
         }
-        // Reset form
-        $this->resetForm();
+        $this->dispatch('close-modal');
     }
 
     /**

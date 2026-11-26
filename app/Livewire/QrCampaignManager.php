@@ -58,6 +58,14 @@ class QrCampaignManager extends Component
         $this->showForm = true;
     }
 
+    public function setStatus(string $value)
+    {
+        if (!in_array($value, ['active', 'inactive'], true)) {
+            return;
+        }
+        $this->status = $value;
+    }
+
     public function cancelForm()
     {
         $this->showForm = false;

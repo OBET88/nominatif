@@ -21,8 +21,15 @@
                 </div>
             </div>
         </div>
+    </div>
 
     <div class="d-grid gap-2">
+        @if($nrp)
+            <a href="{{ route('formulir-inti.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
+               target="_blank" class="btn btn-success">
+                <i class="fa fa-download me-1"></i> Download Formulir Inti
+            </a>
+        @endif
         <a href="{{ route('qr.register', $campaign->token) }}" class="btn btn-primary">
             <i class="fa fa-plus me-1"></i> Registrasi Lain
         </a>

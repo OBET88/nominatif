@@ -13,6 +13,9 @@ class BranchSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('branches')->count() > 0) {
+            return;
+        }
         //
         DB::table('branches')->insert([
             [

@@ -18,7 +18,9 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/storage/database.sqlite
 /vendor
 Homestead.json
 Homestead.yaml
 Thumbs.db
+cookies.txt

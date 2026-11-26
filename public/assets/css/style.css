@@ -7308,7 +7308,7 @@ body {
   max-width: 100%; }
 
 #main-wrapper {
-  opacity: 0;
+  opacity: 1;
   transition: all 0.25s ease-in;
   overflow: hidden;
   position: relative; }
@@ -11450,13 +11450,19 @@ table.dataTable thead .sorting::after {
 
 #preloader {
   height: 100%;
+  width: 100%;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 99999999999;
-  background: #fff; }
+  background: #fff;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .loader {
   position: absolute;
@@ -11466,7 +11472,8 @@ table.dataTable thead .sorting::after {
   margin: 0 auto;
   left: 0;
   right: 0;
-  transform: translateY(-50%); }
+  transform: translateY(-50%);
+}
 
 .circular {
   animation: rotate 2s linear infinite;
@@ -11478,28 +11485,36 @@ table.dataTable thead .sorting::after {
   bottom: 0;
   left: 0;
   right: 0;
-  margin: auto; }
+  margin: auto;
+}
 
 .path {
   stroke-dasharray: 1, 200;
   stroke-dashoffset: 0;
   animation: dash 1.5s ease-in-out infinite, color 6s ease-in-out infinite;
-  stroke-linecap: round; }
+  stroke-linecap: round;
+}
 
 @keyframes rotate {
   100% {
-    transform: rotate(360deg); } }
+    transform: rotate(360deg);
+  }
+}
 
 @keyframes dash {
   0% {
     stroke-dasharray: 1, 200;
-    stroke-dashoffset: 0; }
+    stroke-dashoffset: 0;
+  }
   50% {
     stroke-dasharray: 89, 200;
-    stroke-dashoffset: -3.5rem; }
+    stroke-dashoffset: -3.5rem;
+  }
   100% {
     stroke-dasharray: 89, 200;
-    stroke-dashoffset: -12.4rem; } }
+    stroke-dashoffset: -12.4rem;
+  }
+}
 
 @keyframes color {
   100%,
@@ -14511,15 +14526,6 @@ html[dir="rtl"] [direction="rtl"][data-sidebar-style="compact"]:not([data-layout
     [data-theme-version="dark"] .nk-sidebar .metismenu a:hover, [data-theme-version="dark"] .nk-sidebar .metismenu a:focus, [data-theme-version="dark"] .nk-sidebar .metismenu a:active, [data-theme-version="dark"] .nk-sidebar .metismenu a.active {
       background-color: #162336; }
 
-[data-theme-version="dark"] #preloader {
-  background: #162336; }
-
-[data-theme-version="dark"] .loader__bar {
-  background: #7571f9;
-  box-shadow: 1px 1px 0 rgba(120, 130, 140, 0.13); }
-
-[data-theme-version="dark"] .loader__ball {
-  background: #7571f9; }
 
 [data-theme-version="dark"] .sidebar-right {
   background-color: #1b2b42; }

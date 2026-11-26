@@ -57,8 +57,8 @@ class VerifyEmail extends Component
         } else {
             // User baru register (belum login) → ambil email dari session
             $registerEmail = session('register_email');
-            if (!$registerEmail) {
-                $this->error = 'Silakan login terlebih dahulu atau register ulang.';
+            if (!$registerEmail || (int) session('register_email_at', 0) < now()->subHour()->timestamp) {
+                $this->error = 'Sesi pendaftaran sudah kadaluarsa. Silakan register ulang atau login.';
                 return;
             }
             $user = User::where('email', $registerEmail)->first();
@@ -69,6 +69,7 @@ class VerifyEmail extends Component
             if ($user->hasVerifiedEmail()) {
                 // User sudah verified → tidak perlu resend
                 session()->forget('register_email');
+                session()->forget('register_email_at');
                 session()->forget('register_success');
                 $this->success = 'Email Anda sudah terverifikasi.';
                 return;
@@ -76,22 +77,32 @@ class VerifyEmail extends Component
         }
 
         if ($user->hasVerifiedEmail()) {
-            return redirect()->intended('/dashboard');
+            $this->success = 'Email Anda sudah terverifikasi.';
+            return;
         }
 
-        // Rate limiting: max 1 request per minute
-        $key = 'verification.' . $user->id . '|' . request()->ip();
-        $maxAttempts = 1;
-        $decaySeconds = 60;
+        // Rate limiting: max 1 request per minute per user, PLUS max 3 per IP/hari
+        $userKey = 'verification.' . $user->id . '|' . request()->ip();
+        $ipKey   = 'verification.ip.' . request()->ip();
+        $maxUserAttempts = 1;
+        $maxIpAttempts   = 3;
+        $decaySeconds    = 60;
+        $ipDecaySeconds  = 86400;
 
-        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
-            $seconds = RateLimiter::availableIn($key);
+        if (RateLimiter::tooManyAttempts($userKey, $maxUserAttempts)) {
+            $seconds = RateLimiter::availableIn($userKey);
             $this->error = "Terlalu cepat. Coba lagi dalam {$seconds} detik.";
             return;
         }
 
+        if (RateLimiter::tooManyAttempts($ipKey, $maxIpAttempts)) {
+            $this->error = 'Terlalu banyak permintaan dari IP ini hari ini. Coba lagi besok.';
+            return;
+        }
+
         $user->sendEmailVerificationNotification();
-        RateLimiter::hit($key, $decaySeconds);
+        RateLimiter::hit($userKey, $decaySeconds);
+        RateLimiter::hit($ipKey, $ipDecaySeconds);
 
         $this->success = 'Link verifikasi baru telah dikirim ke ' . $user->email . '. Cek inbox (dan spam).';
         $this->error = null;

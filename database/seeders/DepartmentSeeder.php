@@ -13,6 +13,9 @@ class DepartmentSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('departments')->count() > 0) {
+            return;
+        }
         //
         DB::table('departments')->insert([
             [

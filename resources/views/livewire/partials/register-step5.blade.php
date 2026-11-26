@@ -67,6 +67,9 @@
                             @if ($photo)
                                 <img src="{{ $photo->temporaryUrl() }}" alt="Foto" class="img-thumbnail" style="max-width: 100px;">
                                 <p class="small mt-1">Foto Profil ✓</p>
+                            @elseif($photoFromSession)
+                                <img src="{{ asset('storage/' . $photoFromSession) }}" alt="Foto" class="img-thumbnail" style="max-width: 100px;">
+                                <p class="small mt-1">Foto Profil ✓ <span class="text-muted small">(dari sesi sebelumnya)</span></p>
                             @else
                                 <div class="text-muted"><i class="fa fa-user fa-2x"></i><br>Foto Profil ✗</div>
                             @endif
@@ -75,41 +78,51 @@
                             <p class="small mb-1"><strong>Dokumen Pendukung:</strong></p>
                             <ul class="list-unstyled small">
                                 <li>
-                                    <strong>1. Riwayat Hidup</strong> 
+                                    <strong>1. Riwayat Hidup</strong>
                                     @if ($riwayat_hidup)
                                         <span class="text-success">✓ {{ $riwayat_hidup->getClientOriginalName() }} ({{ number_format($riwayat_hidup->getSize()/1024, 1) }} KB)</span>
+                                    @elseif(($documentsFromSession['riwayat_hidup'] ?? false))
+                                        <span class="text-success">✓ Sudah diupload <span class="text-muted small">(dari sesi sebelumnya)</span></span>
                                     @else
                                         <span class="text-danger">✗ Belum diupload</span>
                                     @endif
                                 </li>
                                 <li>
-                                    <strong>2. KEP</strong> 
+                                    <strong>2. KEP</strong>
                                     @if ($kep)
                                         <span class="text-success">✓ {{ $kep->getClientOriginalName() }} ({{ number_format($kep->getSize()/1024, 1) }} KB)</span>
+                                    @elseif(($documentsFromSession['kep'] ?? false))
+                                        <span class="text-success">✓ Sudah diupload <span class="text-muted small">(dari sesi sebelumnya)</span></span>
                                     @else
                                         <span class="text-muted">(Opsional) Belum diupload</span>
                                     @endif
                                 </li>
                                 <li>
-                                    <strong>3. SKP</strong> 
+                                    <strong>3. SKP</strong>
                                     @if ($skp)
                                         <span class="text-success">✓ {{ $skp->getClientOriginalName() }} ({{ number_format($skp->getSize()/1024, 1) }} KB)</span>
+                                    @elseif(($documentsFromSession['skp'] ?? false))
+                                        <span class="text-success">✓ Sudah diupload <span class="text-muted small">(dari sesi sebelumnya)</span></span>
                                     @else
                                         <span class="text-muted">(Opsional) Belum diupload</span>
                                     @endif
                                 </li>
                                 <li>
-                                    <strong>4. KK</strong> 
+                                    <strong>4. KK</strong>
                                     @if ($kk)
                                         <span class="text-success">✓ {{ $kk->getClientOriginalName() }} ({{ number_format($kk->getSize()/1024, 1) }} KB)</span>
+                                    @elseif(($documentsFromSession['kk'] ?? false))
+                                        <span class="text-success">✓ Sudah diupload <span class="text-muted small">(dari sesi sebelumnya)</span></span>
                                     @else
                                         <span class="text-muted">(Opsional) Belum diupload</span>
                                     @endif
                                 </li>
                                 <li>
-                                    <strong>5. BPJS</strong> 
+                                    <strong>5. BPJS</strong>
                                     @if ($bpjs)
                                         <span class="text-success">✓ {{ $bpjs->getClientOriginalName() }} ({{ number_format($bpjs->getSize()/1024, 1) }} KB)</span>
+                                    @elseif(($documentsFromSession['bpjs'] ?? false))
+                                        <span class="text-success">✓ Sudah diupload <span class="text-muted small">(dari sesi sebelumnya)</span></span>
                                     @else
                                         <span class="text-muted">(Opsional) Belum diupload</span>
                                     @endif
@@ -139,15 +152,29 @@
         </ul>
     </div>
 
-    <div class="d-flex justify-content-between mt-4">
+    <div class="qr-register-actions d-flex justify-content-between mt-4">
         <button type="button" class="btn btn-outline-secondary" wire:click="previousStep">
             <i class="fa fa-arrow-left me-1"></i> Kembali
         </button>
-        <button type="button" class="btn btn-success btn-lg" wire:click="submitRegistration" wire:loading.attr="disabled">
-            <span wire:loading.remove.delay class="d-inline-flex"><i class="fa fa-check-circle me-2"></i> Submit Registrasi</span>
-            <span wire:loading class="d-none" style="display: none;" wire:loading.remove.delay>
-                <i class="fa fa-spinner fa-spin fa-lg me-2"></i> Memproses...
-            </span>
-        </button>
+        <div class="d-flex gap-2">
+            @if($nrp)
+                <a href="{{ route('kta-k.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
+                   target="_blank"
+                   class="btn btn-outline-primary" title="Download Formulir KTA-K">
+                    <i class="fa fa-download me-1"></i> KTA-K
+                </a>
+                <a href="{{ route('ktp-tni.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
+                   target="_blank"
+                   class="btn btn-outline-primary" title="Download Formulir KTP TNI">
+                    <i class="fa fa-download me-1"></i> KTP TNI
+                </a>
+            @endif
+            <button type="button" class="btn btn-success btn-lg" wire:click="submitRegistration" wire:loading.attr="disabled">
+                <span wire:loading.remove.delay class="d-inline-flex"><i class="fa fa-check-circle me-2"></i> Submit Registrasi</span>
+                <span wire:loading class="d-none" style="display: none;" wire:loading.remove.delay>
+                    <i class="fa fa-spinner fa-spin fa-lg me-2"></i> Memproses...
+                </span>
+            </button>
+        </div>
     </div>
 </div>

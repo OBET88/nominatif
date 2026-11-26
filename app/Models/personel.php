@@ -18,20 +18,24 @@ class Personel extends Model
         'address',
         'place_of_birth',
         'date_of_birth',
-        'religion_id', // Assuming this is a foreign key to the religions table
+        'religion_id',
         'marital_status_id',
         'photo',
+        'riwayat_hidup_path',
+        'kep_path',
+        'skp_path',
+        'kk_path',
+        'bpjs_path',
         'rank_id',
-        'position_id', // Foreign key to the positions table
-        'actual_department_id', // Foreign key to the departments table
+        'position_id',
+        'actual_department_id',
         'is_status',
         'date_of_joining',
-        'nik', // National Identification Number   
-        'branch_id', // Foreign key to the branches table  
-        'korps', // Corps or Division   
+        'nik',
+        'branch_id',
+        'korps',
         'gender_id',
-        'children', // Number of children
-        'date_of_joining'
+        'children',
     ];
     public function religion()
     {

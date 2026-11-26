@@ -13,6 +13,9 @@ class GenderSeeder extends Seeder
      */
     public function run(): void
     {
+        if (DB::table('genders')->count() > 0) {
+            return;
+        }
         //
         DB::table('genders')->insert([
             ['name' => 'Laki-laki'],

@@ -87,33 +87,37 @@
                                             @endif
                                         </small>
                                     </td>
-                                    <td style="min-width: 130px">
+                                    <td style="min-width: 140px">
                                         @php
                                             $pct = $campaign->max_registrations
                                                 ? min(100, round($campaign->current_registrations / $campaign->max_registrations * 100))
                                                 : 0;
                                         @endphp
-                                        <div class="d-flex flex-column align-items-center gap-1">
+                                        <div class="d-flex flex-column gap-1" style="width:100%; padding: 4px 0">
                                             @if ($campaign->max_registrations)
-                                                <div class="d-flex align-items-baseline gap-1">
-                                                    <span class="fs-4 fw-bold" style="color:var(--primary)">{{ $campaign->current_registrations }}</span>
-                                                    <span class="text-muted" style="font-size:.75rem">/ {{ $campaign->max_registrations }}</span>
+                                                <div class="d-flex align-items-center justify-content-center gap-1">
+                                                    <span style="font-size:.85rem; font-weight:700; color:var(--primary)">{{ $campaign->current_registrations }}</span>
+                                                    <span style="font-size:.7rem; color:var(--muted)">/ {{ $campaign->max_registrations }}</span>
                                                 </div>
-                                                <div class="progress w-100" style="height:4px; border-radius:4px">
-                                                    <div class="progress-bar" style="width:{{ $pct }}%; background:var(--primary); border-radius:4px"></div>
+                                                <div class="progress mx-auto" style="width:100px; height:5px; border-radius:5px; background:var(--border)">
+                                                    <div class="progress-bar" style="width:{{ $pct }}%; background:var(--primary); border-radius:5px; transition:width .3s"></div>
                                                 </div>
                                             @else
-                                                <div class="d-flex align-items-baseline gap-1">
-                                                    <span class="fs-4 fw-bold" style="color:var(--primary)">{{ $campaign->current_registrations }}</span>
-                                                    <span class="text-muted" style="font-size:.75rem">registrasi</span>
+                                                <div class="d-flex align-items-center justify-content-center gap-1">
+                                                    <span style="font-size:.85rem; font-weight:700; color:var(--primary)">{{ $campaign->current_registrations }}</span>
+                                                    <span style="font-size:.7rem; color:var(--muted)">registrasi</span>
                                                 </div>
                                             @endif
-                                            <button class="btn btn-link p-0 border-0"
-                                                style="font-size:.72rem; color:var(--primary)"
-                                                wire:click="showRegsFor({{ $campaign->id }})"
-                                                title="Lihat daftar registrasi">
-                                                <i class="fa fa-eye me-1"></i>Detail
-                                            </button>
+                                            <div class="text-center">
+                                                <button class="btn btn-sm"
+                                                    style="font-size:.7rem; padding:2px 10px; border-radius:20px;
+                                                            border:1px solid var(--primary); color:var(--primary);
+                                                            background:transparent"
+                                                    wire:click="showRegsFor({{ $campaign->id }})"
+                                                    title="Lihat daftar registrasi">
+                                                    <i class="fa fa-eye me-1"></i>Detail
+                                                </button>
+                                            </div>
                                         </div>
                                     </td>
                                     <td>
@@ -165,7 +169,13 @@
                                 <i class="fa fa-{{ $isEdit ? 'edit' : 'plus' }} me-1"></i>
                                 {{ $isEdit ? 'Edit' : 'Tambah' }} Kampanye QR
                             </h5>
-                            <button type="button" class="btn-close" wire:click="cancelForm"></button>
+                            <button type="button" wire:click="cancelForm"
+                                style="width:28px; height:28px; border-radius:50%; border:1px solid var(--border);
+                                       background:var(--surface); color:var(--muted); display:flex;
+                                       align-items:center; justify-content:center; font-size:.7rem; cursor:pointer"
+                                title="Tutup">
+                                <i class="fa fa-times"></i>
+                            </button>
                         </div>
                         <form wire:submit.prevent="save">
                             <div class="modal-body">
@@ -193,26 +203,50 @@
                                         <textarea class="form-control" wire:model="description" rows="2" placeholder="Deskripsi kampanye (opsional)"></textarea>
                                     </div>
 
-                                    <div class="col-md-3">
+                                    <div class="col-12">
                                         <label class="form-label fw-semibold">Status</label>
-                                        <select class="form-select" wire:model="status">
-                                            <option value="active">Aktif</option>
-                                            <option value="inactive">Nonaktif</option>
-                                            <option value="expired">Expired</option>
-                                        </select>
+                                        <div class="btn-group w-100" role="group">
+                                            <button type="button"
+                                                class="btn {{ $status === 'active' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                                                wire:click="setStatus('active')"
+                                                style="border-radius:10px 0 0 10px; font-size:.82rem; padding:6px 14px">
+                                                <i class="fa fa-check me-1"></i>Aktif
+                                            </button>
+                                            <button type="button"
+                                                class="btn {{ $status === 'inactive' ? 'btn-secondary' : 'btn-outline-secondary' }}"
+                                                wire:click="setStatus('inactive')"
+                                                style="font-size:.82rem; padding:6px 14px">
+                                                Nonaktif
+                                            </button>
+                                            <button type="button"
+                                                class="btn {{ $status === 'expired' ? 'btn-danger' : 'btn-outline-secondary' }}"
+                                                wire:click="setStatus('expired')"
+                                                style="border-radius:0 10px 10px 0; font-size:.82rem; padding:6px 14px">
+                                                <i class="fa fa-ban me-1"></i>Expired
+                                            </button>
+                                        </div>
+                                        <div class="form-text" style="font-size:.7rem; margin-top:5px">
+                                            @if ($status === 'active')
+                                                <i class="fa fa-circle" style="color:var(--primary); font-size:.5rem; vertical-align:middle"></i> Kampanye dapat diakses
+                                            @elseif ($status === 'inactive')
+                                                <i class="fa fa-circle" style="color:var(--muted); font-size:.5rem; vertical-align:middle"></i> Kampanye disembunyikan
+                                            @else
+                                                <i class="fa fa-circle" style="color:var(--danger); font-size:.5rem; vertical-align:middle"></i> Tidak dapat diakses
+                                            @endif
+                                        </div>
                                     </div>
 
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label class="form-label fw-semibold">Mulai</label>
                                         <input type="datetime-local" class="form-control" wire:model="starts_at">
                                     </div>
 
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label class="form-label fw-semibold">Berakhir</label>
                                         <input type="datetime-local" class="form-control" wire:model="ends_at">
                                     </div>
 
-                                    <div class="col-md-3">
+                                    <div class="col-md-4">
                                         <label class="form-label fw-semibold">Max Registrasi</label>
                                         <input type="number" class="form-control" wire:model="max_registrations" min="1" placeholder="Kosong = unlimited">
                                     </div>
@@ -249,7 +283,13 @@
                     <div class="modal-content">
                         <div class="modal-header bg-danger text-white">
                             <h5 class="modal-title"><i class="fa fa-trash me-1"></i>Hapus Kampanye</h5>
-                            <button type="button" class="btn-close btn-close-white" wire:click="showDelete = false"></button>
+                            <button type="button" wire:click="showDelete = false"
+                                style="width:28px; height:28px; border-radius:50%; border:1px solid rgba(255,255,255,.3);
+                                       background:rgba(255,255,255,.15); color:#fff; display:flex;
+                                       align-items:center; justify-content:center; font-size:.7rem; cursor:pointer"
+                                title="Tutup">
+                                <i class="fa fa-times"></i>
+                            </button>
                         </div>
                         <div class="modal-body">
                             <p class="mb-0">Yakin ingin menghapus kampanye ini?<br>
@@ -269,35 +309,75 @@
 
         {{-- ─── Modal QR Code ─── --}}
         @if ($showQr)
-            <div class="modal fade show d-block" id="qr-modal-qr" tabindex="-1" style="background: rgba(0,0,0,.5)">
+            <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,.6)">
                 <div class="modal-dialog modal-sm modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header bg-light">
-                            <h5 class="modal-title"><i class="fa fa-qrcode me-1"></i>QR — {{ $qrName }}</h5>
-                            <button type="button" class="btn-close" wire:click="closeQr"></button>
+                    <div class="modal-content" style="border:0; border-radius:16px; overflow:hidden">
+
+                        {{-- Header --}}
+                        <div style="background:var(--surface-2); padding:16px 20px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border)">
+                            <div style="display:flex; align-items:center; gap:8px">
+                                <div style="width:32px; height:32px; border-radius:8px; background:var(--primary); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px">
+                                    <i class="fa fa-qrcode"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight:600; font-size:.9rem">{{ $qrName }}</div>
+                                    <div style="font-size:.72rem; color:var(--muted)">QR Code Registrasi</div>
+                                </div>
+                            </div>
+                            <button type="button" wire:click="closeQr"
+                                style="width:28px; height:28px; border-radius:50%; border:1px solid var(--border);
+                                       background:var(--surface); color:var(--muted); display:flex;
+                                       align-items:center; justify-content:center; font-size:.7rem; cursor:pointer;
+                                       transition:all .15s"
+                                title="Tutup">
+                                <i class="fa fa-times"></i>
+                            </button>
                         </div>
-                        <div class="modal-body text-center p-4">
-                            <div class="d-inline-block border rounded p-2 bg-white" style="max-width:200px">
+
+                        {{-- Body --}}
+                        <div style="padding:24px 20px; text-align:center">
+
+                            {{-- QR Image --}}
+                            <div style="display:inline-block; border-radius:12px; padding:12px; background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow-sm)">
                                 <img
-                                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($qrUrl) }}"
+                                    src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ urlencode($qrUrl) }}"
                                     alt="QR Code"
-                                    style="max-width:200px; height:auto"
+                                    style="width:180px; height:180px; display:block"
                                 >
                             </div>
-                            <p class="mt-3 mb-1 small text-muted"><i class="fa fa-mobile me-1"></i>Scan untuk buka form registrasi</p>
-                            <p class="mb-3"><code class="small" style="word-break:break-all">{{ $qrUrl }}</code></p>
-                            <div class="d-flex justify-content-center gap-2">
-                                <a href="{{ $qrUrl }}" target="_blank" class="btn btn-sm btn-primary">
-                                    <i class="fa fa-external-link me-1"></i> Buka Link
+
+                            {{-- Scan hint --}}
+                            <p style="margin:14px 0 0; font-size:.78rem; color:var(--muted)">
+                                <i class="fa fa-mobile me-1"></i>Scan untuk buka form registrasi
+                            </p>
+
+                            {{-- URL --}}
+                            <div style="margin-top:12px; background:var(--surface-2); border-radius:8px; padding:8px 12px; border:1px solid var(--border)">
+                                <code style="font-size:.7rem; color:var(--muted); word-break:break-all; display:block">{{ $qrUrl }}</code>
+                            </div>
+
+                            {{-- Actions --}}
+                            <div style="display:flex; gap:8px; justify-content:center; margin-top:16px">
+                                <a href="{{ $qrUrl }}" target="_blank"
+                                   style="display:inline-flex; align-items:center; gap:6px;
+                                          font-size:.8rem; font-weight:500;
+                                          padding:8px 16px; border-radius:20px;
+                                          background:var(--primary); color:#fff; text-decoration:none">
+                                    <i class="fa fa-external-link"></i> Buka Link
                                 </a>
-                                <a href="{{ $qrPrintUrl }}" target="_blank" class="btn btn-sm btn-success">
-                                    <i class="fa fa-print me-1"></i> Print Label
+                                <a href="{{ $qrPrintUrl }}" target="_blank"
+                                   style="display:inline-flex; align-items:center; gap:6px;
+                                          font-size:.8rem; font-weight:500;
+                                          padding:8px 16px; border-radius:20px;
+                                          border:1px solid var(--success); color:var(--success);
+                                          background:transparent; text-decoration:none">
+                                    <i class="fa fa-print"></i> Print Label
                                 </a>
                             </div>
                         </div>
-                        <div class="modal-footer py-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" wire:click="closeQr">Tutup</button>
-                        </div>
+
+
+
                     </div>
                 </div>
             </div>
@@ -313,7 +393,13 @@
                                 <i class="fa fa-users me-1 text-primary"></i>
                                 Registrasi — {{ $regsCampaignName }}
                             </h5>
-                            <button type="button" class="btn-close" wire:click="closeRegs"></button>
+                            <button type="button" wire:click="closeRegs"
+                                style="width:28px; height:28px; border-radius:50%; border:1px solid var(--border);
+                                       background:var(--surface); color:var(--muted); display:flex;
+                                       align-items:center; justify-content:center; font-size:.7rem; cursor:pointer"
+                                title="Tutup">
+                                <i class="fa fa-times"></i>
+                            </button>
                         </div>
                         <div class="modal-body">
                             @if (count($regsData) === 0)
