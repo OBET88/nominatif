@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class rankreport extends Model
+class Rankreport extends Model
 {
     /** @use HasFactory<\Database\Factories\RankFactory> */
     use HasFactory;
