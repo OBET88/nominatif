@@ -22,8 +22,13 @@
                         <tr><th>Tanggal Lahir</th><td>{{ \Carbon\Carbon::parse($date_of_birth)->format('d/m/Y') }}</td></tr>
                         <tr><th>Agama</th><td>{{ $religions->firstWhere('id', $religion_id)?->name ?? '-' }}</td></tr>
                         <tr><th>Jenis Kelamin</th><td>{{ $genders->firstWhere('id', $gender_id)?->name ?? '-' }}</td></tr>
+                        <tr><th>Golongan Darah</th><td>{{ $blood_type ?: '-' }}</td></tr>
                         <tr><th>Status Pernikahan</th><td>{{ $maritalStatuses->firstWhere('id', $marital_status)?->status ?? '-' }}</td></tr>
+                        <tr><th>Nama Istri</th><td>{{ $spouse_name ?: '-' }}</td></tr>
+                        <tr><th>No. Surat Nikah</th><td>{{ $marriage_certificate_number ?: '-' }}</td></tr>
                         <tr><th>Jumlah Anak</th><td>{{ $children }}</td></tr>
+                        <tr><th>Nama Ayah</th><td>{{ $father_name ?: '-' }}</td></tr>
+                        <tr><th>Nama Ibu</th><td>{{ $mother_name ?: '-' }}</td></tr>
                         <tr><th>Korps</th><td>{{ $korps ?? '-' }}</td></tr>
                         <tr><th>Alamat</th><td>{{ $address ?? '-' }}</td></tr>
                     </table>
@@ -176,11 +181,11 @@
         </ul>
     </div>
 
-    <div class="qr-register-actions d-flex justify-content-between mt-4">
+    <div class="qr-register-actions d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
         <button type="button" class="btn btn-outline-secondary" wire:click="previousStep">
             <i class="fa fa-arrow-left me-1"></i> Kembali
         </button>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             @if($nrp)
                 <a href="{{ route('kta-k.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
                    target="_blank"
@@ -191,6 +196,16 @@
                    target="_blank"
                    class="btn btn-outline-primary" title="Download Formulir KTP TNI">
                     <i class="fa fa-download me-1"></i> KTP TNI
+                </a>
+                <a href="{{ route('form-ronda.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
+                   target="_blank"
+                   class="btn btn-outline-primary" title="Download Form Ronda">
+                    <i class="fa fa-download me-1"></i> Form Ronda
+                </a>
+                <a href="{{ route('fakta-integritas.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
+                   target="_blank"
+                   class="btn btn-outline-primary" title="Download Fakta Integritas">
+                    <i class="fa fa-download me-1"></i> Fakta Integritas
                 </a>
             @endif
             <button type="button" class="btn btn-success btn-lg" wire:click="submitRegistration" wire:loading.attr="disabled">

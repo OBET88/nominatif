@@ -10,6 +10,7 @@ use App\Models\MaritalStatus;
 use App\Models\Personel as ModelsPersonel;
 use App\Models\Religions;
 use App\Models\Rank;
+use App\Models\RegistrationLog;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -53,6 +54,14 @@ class PersonelActivation extends Component
         if ($personel) {
             $personel->is_status = 'active';
             $personel->save();
+
+            RegistrationLog::where('nrp', $personel->nrp)
+                ->whereNull('verified_at')
+                ->update([
+                    'verified_at' => now(),
+                    'verified_by' => auth()->id(),
+                ]);
+
             session()->flash('message', 'Personel ' . $personel->name . ' berhasil diaktifkan.');
             session()->flash('alert-type', 'success');
         } else {

@@ -28,9 +28,15 @@ class NominatifCustom extends Component
         'marital_status' => 'Status Pernikahan',
         'religion' => 'Agama',
         'gender' => 'Jenis Kelamin',
+        'blood_type' => 'Golongan Darah',
         'children' => 'Jlh Anak',
+        'spouse_name' => 'Nama Istri',
+        'marriage_certificate_number' => 'No. Surat Nikah',
+        'father_name' => 'Nama Ayah',
+        'mother_name' => 'Nama Ibu',
         'age' => 'Umur',
-        'ttl' => 'Tempat, Tgl Lahir',
+        'place_of_birth' => 'Tempat Lahir',
+        'date_of_birth' => 'Tanggal Lahir',
         'date_of_joining' => 'Tgl Bergabung',
     ];
 
@@ -52,8 +58,10 @@ class NominatifCustom extends Component
     public $keywordReligion = '';
     public $keywordMaritalStatus = '';
     public $keywordGender = '';
+    public $keywordBloodType = '';
     public $keywordAgeMin = '';
     public $keywordAgeMax = '';
+    public $keywordBirthMonth = '';
     public $keywordJoinFrom = '';
     public $keywordJoinTo = '';
 
@@ -100,8 +108,10 @@ class NominatifCustom extends Component
             'keywordReligion',
             'keywordMaritalStatus',
             'keywordGender',
+            'keywordBloodType',
             'keywordAgeMin',
             'keywordAgeMax',
+            'keywordBirthMonth',
             'keywordJoinFrom',
             'keywordJoinTo',
         ]);
@@ -134,30 +144,26 @@ class NominatifCustom extends Component
             'marital_status' => $personel->maritalStatus?->status ?: '-',
             'religion' => $personel->religion?->name ?: '-',
             'gender' => $personel->gender?->name ?: '-',
+            'blood_type' => $personel->blood_type ?: '-',
             'children' => ($personel->children !== null && $personel->children !== '')
                 ? (string) $personel->children
                 : '-',
+            'spouse_name' => $personel->spouse_name ?: '-',
+            'marriage_certificate_number' => $personel->marriage_certificate_number ?: '-',
+            'father_name' => $personel->father_name ?: '-',
+            'mother_name' => $personel->mother_name ?: '-',
             'age' => $personel->date_of_birth
                 ? Carbon::parse($personel->date_of_birth)->age . ' thn'
                 : '-',
-            'ttl' => self::formatTtl($personel->place_of_birth ?? null, $personel->date_of_birth ?? null),
+            'place_of_birth' => $personel->place_of_birth ?: '-',
+            'date_of_birth' => $personel->date_of_birth
+                ? Carbon::parse($personel->date_of_birth)->format('d-m-Y')
+                : '-',
             'date_of_joining' => $personel->date_of_joining
                 ? Carbon::parse($personel->date_of_joining)->format('d-m-Y')
                 : '-',
             default => '-',
         };
-    }
-
-    private static function formatTtl(?string $place, ?string $dob): string
-    {
-        $cleanPlace = trim((string) $place);
-        $formattedDob = $dob ? Carbon::parse($dob)->format('d-m-Y') : '';
-
-        if ($cleanPlace !== '' && $formattedDob !== '') {
-            return "{$cleanPlace}, {$formattedDob}";
-        }
-
-        return $cleanPlace !== '' ? $cleanPlace : ($formattedDob !== '' ? $formattedDob : '-');
     }
 
     private function hasPersonelFilter(): bool
@@ -173,8 +179,10 @@ class NominatifCustom extends Component
             || $this->keywordBranchId
             || $this->keywordMaritalStatus
             || $this->keywordGender
+            || $this->keywordBloodType
             || $this->keywordAgeMin !== ''
             || $this->keywordAgeMax !== ''
+            || $this->keywordBirthMonth
             || $this->keywordJoinFrom
             || $this->keywordJoinTo
         );
@@ -212,6 +220,9 @@ class NominatifCustom extends Component
         if ($this->keywordGender) {
             $query->where('gender_id', $this->keywordGender);
         }
+        if ($this->keywordBloodType) {
+            $query->where('blood_type', $this->keywordBloodType);
+        }
         if ($this->keywordAgeMin !== '' && is_numeric($this->keywordAgeMin)) {
             $maxBirthDate = Carbon::today()->subYears((int) $this->keywordAgeMin)->toDateString();
             $query->whereDate('date_of_birth', '<=', $maxBirthDate);
@@ -219,6 +230,9 @@ class NominatifCustom extends Component
         if ($this->keywordAgeMax !== '' && is_numeric($this->keywordAgeMax)) {
             $minBirthDate = Carbon::today()->subYears((int) $this->keywordAgeMax + 1)->addDay()->toDateString();
             $query->whereDate('date_of_birth', '>=', $minBirthDate);
+        }
+        if ($this->keywordBirthMonth) {
+            $query->whereMonth('date_of_birth', (int) $this->keywordBirthMonth);
         }
         if ($this->keywordJoinFrom) {
             $query->whereDate('date_of_joining', '>=', $this->keywordJoinFrom);
@@ -277,6 +291,11 @@ class NominatifCustom extends Component
                     $p->no_bpjs = $this->cleanUtf8($p->no_bpjs);
                     $p->korps = $this->cleanUtf8($p->korps);
                     $p->place_of_birth = $this->cleanUtf8($p->place_of_birth);
+                    $p->blood_type = $this->cleanUtf8($p->blood_type);
+                    $p->spouse_name = $this->cleanUtf8($p->spouse_name);
+                    $p->marriage_certificate_number = $this->cleanUtf8($p->marriage_certificate_number);
+                    $p->father_name = $this->cleanUtf8($p->father_name);
+                    $p->mother_name = $this->cleanUtf8($p->mother_name);
                     if ($p->branch) {
                         $p->branch->name = $this->cleanUtf8($p->branch->name);
                     }

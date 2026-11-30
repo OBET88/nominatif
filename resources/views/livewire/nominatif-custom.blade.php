@@ -128,6 +128,28 @@
                                wire:model.live.debounce.400ms="keywordBpjs">
                     </div>
                     <div class="form-group col-md-2 mb-0">
+                        <label class="small font-weight-bold">Golongan Darah</label>
+                        <select class="form-control form-control-sm" wire:model.live="keywordBloodType">
+                            <option value="">Semua</option>
+                            @foreach (['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $bt)
+                                <option value="{{ $bt }}">{{ $bt }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group col-md-2 mb-0">
+                        <label class="small font-weight-bold">Bulan Ulang Tahun</label>
+                        <select class="form-control form-control-sm" wire:model.live="keywordBirthMonth">
+                            <option value="">Semua</option>
+                            @foreach ([
+                                1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                                5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                                9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                            ] as $monthNum => $monthName)
+                                <option value="{{ $monthNum }}">{{ $monthName }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group col-md-2 mb-0">
                         <label class="small font-weight-bold">Status Jabatan</label>
                         <select class="form-control form-control-sm" wire:model.live="keywordFilter">
                             <option value="">Semua</option>

@@ -51,7 +51,12 @@ class PublicRegister extends Component
     public $religion_id = '';
     public $marital_status = '';
     public $gender_id = '';
+    public $blood_type = '';
     public $children = 0;
+    public $spouse_name = '';
+    public $marriage_certificate_number = '';
+    public $father_name = '';
+    public $mother_name = '';
     public $nik = '';
     public $npwp = '';
     public $no_bpjs = '';
@@ -244,7 +249,12 @@ class PublicRegister extends Component
             'religion_id' => $this->religion_id,
             'marital_status_id' => $this->marital_status,
             'gender_id' => $this->gender_id,
+            'blood_type' => $this->blood_type,
             'children' => $this->children,
+            'spouse_name' => $this->spouse_name,
+            'marriage_certificate_number' => $this->marriage_certificate_number,
+            'father_name' => $this->father_name,
+            'mother_name' => $this->mother_name,
             'nik' => $this->nik,
             'npwp' => $this->npwp,
             'no_bpjs' => $this->no_bpjs,
@@ -347,7 +357,12 @@ class PublicRegister extends Component
             $this->religion_id = $existing->religion_id;
             $this->marital_status = $existing->marital_status_id;
             $this->gender_id = $existing->gender_id;
+            $this->blood_type = $existing->blood_type ?? '';
             $this->children = $existing->children;
+            $this->spouse_name = $existing->spouse_name ?? '';
+            $this->marriage_certificate_number = $existing->marriage_certificate_number ?? '';
+            $this->father_name = $existing->father_name ?? '';
+            $this->mother_name = $existing->mother_name ?? '';
             $this->nik = $existing->nik;
             $this->npwp = $existing->npwp ?? '';
             $this->no_bpjs = $existing->no_bpjs ?? '';
@@ -465,7 +480,12 @@ class PublicRegister extends Component
             'religion_id' => 'required|integer|exists:religions,id',
             'marital_status' => 'required|integer|exists:marital_statuses,id',
             'gender_id' => 'required|integer|exists:genders,id',
+            'blood_type' => 'nullable|string|max:10',
             'children' => 'nullable|integer|min:0',
+            'spouse_name' => 'nullable|string|max:255',
+            'marriage_certificate_number' => 'nullable|string|max:100',
+            'father_name' => 'nullable|string|max:255',
+            'mother_name' => 'nullable|string|max:255',
             'nik' => 'required|string|size:16|unique:personels,nik',
             'npwp' => 'nullable|string|max:30',
             'no_bpjs' => 'nullable|string|max:30',
@@ -723,7 +743,9 @@ class PublicRegister extends Component
                 $personelData = array_merge(
                     $this->existingPersonel->only([
                         'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth',
-                        'religion_id', 'marital_status_id', 'gender_id', 'children', 'nik', 'npwp', 'no_bpjs', 'korps',
+                        'religion_id', 'marital_status_id', 'gender_id', 'blood_type', 'children',
+                        'spouse_name', 'marriage_certificate_number', 'father_name', 'mother_name',
+                        'nik', 'npwp', 'no_bpjs', 'korps',
                         'branch_id', 'rank_id', 'position_id', 'actual_department_id',
                         'date_of_joining', 'is_status',
                         'riwayat_hidup_path', 'kep_path', 'skp_path', 'kk_path', 'bpjs_path', 'npwp_path',
@@ -733,7 +755,7 @@ class PublicRegister extends Component
                     [
                         'nrp' => $this->nrp,
                         'photo' => $photoPath ?? $this->existingPersonel->photo,
-                        'is_status' => 'active',
+                        'is_status' => $this->existingPersonel->is_status ?: 'inactive',
                     ]
                 );
 
@@ -741,11 +763,11 @@ class PublicRegister extends Component
                 $personel = $this->existingPersonel;
                 $action = 'update';
             } else {
-                // Create new
+                // Create new — status non aktif sampai diaktifkan admin di /personel/activation
                 $personelData = array_merge($dbData, $docDbData, [
                     'nrp' => $this->nrp,
                     'photo' => $photoPath,
-                    'is_status' => 'active',
+                    'is_status' => 'inactive',
                 ]);
 
                 $personel = Personel::create($personelData);

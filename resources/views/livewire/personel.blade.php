@@ -125,6 +125,13 @@
                                     <td class="text-end">
                                         <div class="btn-group">
                                             <button type="button"
+                                                    class="btn btn-sm btn-outline-info"
+                                                    wire:click="viewPersonel({{ $personel->id }})"
+                                                    data-toggle="modal" data-target="#modal-view"
+                                                    title="Lihat Detail &amp; Download Formulir">
+                                                <i class="fa fa-eye"></i>
+                                            </button>
+                                            <button type="button"
                                                     class="btn btn-sm btn-outline-primary"
                                                     wire:click="getOne({{ $personel->id }})"
                                                     data-toggle="modal" data-target="#modal-form"
@@ -354,10 +361,44 @@
                                             </select>
                                             @error('marital_status') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
-                                        <div class="col-sm-6 form-group">
+                                        <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Jumlah Anak</label>
                                             <input type="text" class="form-control"
                                                    wire:model="children" placeholder="0">
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold">Golongan Darah</label>
+                                            <select class="form-control" wire:model="blood_type">
+                                                <option value="">Pilih Golongan Darah</option>
+                                                @foreach (['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $bt)
+                                                    <option value="{{ $bt }}">{{ $bt }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('blood_type') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold">Nama Istri</label>
+                                            <input type="text" class="form-control"
+                                                   wire:model="spouse_name" placeholder="Nama lengkap istri">
+                                            @error('spouse_name') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold">No. Surat Nikah</label>
+                                            <input type="text" class="form-control"
+                                                   wire:model="marriage_certificate_number" placeholder="Nomor surat nikah" maxlength="100">
+                                            @error('marriage_certificate_number') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold">Nama Ayah</label>
+                                            <input type="text" class="form-control"
+                                                   wire:model="father_name" placeholder="Nama ayah kandung">
+                                            @error('father_name') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group">
+                                            <label class="form-label small fw-semibold">Nama Ibu</label>
+                                            <input type="text" class="form-control"
+                                                   wire:model="mother_name" placeholder="Nama ibu kandung">
+                                            @error('mother_name') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                     </div>
                                 </div>
@@ -559,6 +600,119 @@
                         </button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- ─── Modal View / Baca Detail Personel ─── --}}
+    <div wire:ignore.self class="modal fade" id="modal-view" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fa fa-id-card me-1 text-info"></i> Detail Personel
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    @if ($viewingPersonel)
+                        <div class="row mb-3 align-items-center">
+                            <div class="col-auto">
+                                @if ($viewingPersonel->photo)
+                                    <img src="{{ asset('storage/' . $viewingPersonel->photo) }}"
+                                         alt="{{ $viewingPersonel->name }}"
+                                         class="img-thumbnail rounded"
+                                         style="width: 80px; height: 80px; object-fit: cover;">
+                                @else
+                                    <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted"
+                                         style="width: 80px; height: 80px;">
+                                        <i class="fa fa-user fa-2x"></i>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="col">
+                                <h5 class="mb-1 fw-bold">{{ $viewingPersonel->name }}</h5>
+                                <div class="text-muted small mb-1">
+                                    NRP: <code>{{ $viewingPersonel->nrp }}</code>
+                                    @if ($viewingPersonel->rank)
+                                        &bull; {{ $viewingPersonel->rank->name }}{{ $viewingPersonel->korps ? ' ' . $viewingPersonel->korps : '' }}
+                                    @endif
+                                </div>
+                                <span class="badge badge-{{ $viewingPersonel->is_status === 'active' ? 'success' : 'secondary' }}">
+                                    {{ $viewingPersonel->is_status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-primary fw-bold border-bottom pb-1 mb-2">Data Pribadi &amp; Identitas</h6>
+                                <table class="table table-sm table-borderless small mb-3">
+                                    <tr><th width="42%">NIK</th><td>{{ $viewingPersonel->nik ?: '-' }}</td></tr>
+                                    <tr><th>No. NPWP</th><td>{{ $viewingPersonel->npwp ?: '-' }}</td></tr>
+                                    <tr><th>No. BPJS</th><td>{{ $viewingPersonel->no_bpjs ?: '-' }}</td></tr>
+                                    <tr><th>Email</th><td>{{ $viewingPersonel->email ?: '-' }}</td></tr>
+                                    <tr><th>Telepon</th><td>{{ $viewingPersonel->phone ?: '-' }}</td></tr>
+                                    <tr><th>Tempat, Tgl Lahir</th><td>{{ $viewingPersonel->place_of_birth ?: '-' }}, {{ $viewingPersonel->date_of_birth ? \Illuminate\Support\Carbon::parse($viewingPersonel->date_of_birth)->format('d-m-Y') : '-' }}</td></tr>
+                                    <tr><th>Agama</th><td>{{ $viewingPersonel->religion?->name ?? '-' }}</td></tr>
+                                    <tr><th>Jenis Kelamin</th><td>{{ $viewingPersonel->gender?->name ?? '-' }}</td></tr>
+                                    <tr><th>Golongan Darah</th><td>{{ $viewingPersonel->blood_type ?: '-' }}</td></tr>
+                                    <tr><th>Alamat</th><td>{{ $viewingPersonel->address ?: '-' }}</td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-primary fw-bold border-bottom pb-1 mb-2">Data Organisasi &amp; Keluarga</h6>
+                                <table class="table table-sm table-borderless small mb-3">
+                                    <tr><th width="42%">Branch / Matra</th><td>{{ $viewingPersonel->branch?->name ?? '-' }}</td></tr>
+                                    <tr><th>Jabatan</th><td>{{ $viewingPersonel->position?->name ?? '-' }}</td></tr>
+                                    <tr><th>Dept. Aktual</th><td>{{ $viewingPersonel->actual_department?->name ?? '-' }}</td></tr>
+                                    <tr><th>Tgl Bergabung</th><td>{{ $viewingPersonel->date_of_joining ? \Illuminate\Support\Carbon::parse($viewingPersonel->date_of_joining)->format('d-m-Y') : '-' }}</td></tr>
+                                    <tr><th>Status Pernikahan</th><td>{{ $viewingPersonel->maritalStatus?->status ?? '-' }}</td></tr>
+                                    <tr><th>Jumlah Anak</th><td>{{ $viewingPersonel->children ?? '0' }}</td></tr>
+                                    <tr><th>Nama Istri</th><td>{{ $viewingPersonel->spouse_name ?: '-' }}</td></tr>
+                                    <tr><th>No. Surat Nikah</th><td>{{ $viewingPersonel->marriage_certificate_number ?: '-' }}</td></tr>
+                                    <tr><th>Nama Ayah</th><td>{{ $viewingPersonel->father_name ?: '-' }}</td></tr>
+                                    <tr><th>Nama Ibu</th><td>{{ $viewingPersonel->mother_name ?: '-' }}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="border-top pt-3 mb-2">
+                            <h6 class="text-primary fw-bold mb-2">
+                                <i class="fa fa-file-pdf-o me-1"></i> Download Formulir
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ route('formulir-inti.print', $viewingPersonel->nrp) }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                    <i class="fa fa-download me-1"></i> Formulir Inti
+                                </a>
+                                <a href="{{ route('kta-k.print', $viewingPersonel->nrp) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-download me-1"></i> KTA-K
+                                </a>
+                                <a href="{{ route('ktp-tni.print', $viewingPersonel->nrp) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fa fa-download me-1"></i> KTP TNI
+                                </a>
+                                <a href="{{ route('form-ronda.print', $viewingPersonel->nrp) }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fa fa-download me-1"></i> Form Ronda
+                                </a>
+                                <a href="{{ route('fakta-integritas.print', $viewingPersonel->nrp) }}" target="_blank" class="btn btn-sm btn-outline-warning">
+                                    <i class="fa fa-download me-1"></i> Fakta Integritas
+                                </a>
+                            </div>
+                        </div>
+                    @else
+                        <div class="text-center text-muted py-4">
+                            <i class="fa fa-spinner fa-spin fa-2x mb-2"></i>
+                            <div class="small">Memuat data personel...</div>
+                        </div>
+                    @endif
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fa fa-times"></i> Tutup
+                    </button>
+                </div>
             </div>
         </div>
     </div>

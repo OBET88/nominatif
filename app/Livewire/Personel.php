@@ -38,6 +38,7 @@ class Personel extends Component
     public $keywordLevelId = '';
     public $keywordDepartment = '';
     public $personelId;
+    public $viewPersonelId;
     public $nrp;
     public $name;
     public $email;
@@ -83,7 +84,12 @@ class Personel extends Component
     ];
 
     public $gender_id;
+    public $blood_type;
     public $children; // Number of children
+    public $spouse_name;
+    public $marriage_certificate_number;
+    public $father_name;
+    public $mother_name;
     public $date_of_joining;
     public array $documentUploads = [];
 
@@ -172,6 +178,11 @@ class Personel extends Component
             'no_bpjs' => 'nullable|string|max:30',
             'branch_id' => 'required|integer|exists:branches,id',
             'gender_id' => 'required|integer|exists:genders,id',
+            'blood_type' => 'nullable|string|max:10',
+            'spouse_name' => 'nullable|string|max:255',
+            'marriage_certificate_number' => 'nullable|string|max:100',
+            'father_name' => 'nullable|string|max:255',
+            'mother_name' => 'nullable|string|max:255',
             'date_of_joining' => 'required|date',
             // 'photo' => 'nullable|mimes:jpg,jpeg,png,gif,webp|max:2048',
 
@@ -236,6 +247,11 @@ class Personel extends Component
             'no_bpjs.max' => 'No. BPJS maksimal 30 karakter!',
             'branch_id.required' => 'Branch wajib diisi!',
             'gender_id.required' => 'Jenis kelamin wajib diisi!',
+            'blood_type.max' => 'Golongan darah maksimal 10 karakter!',
+            'spouse_name.max' => 'Nama istri maksimal 255 karakter!',
+            'marriage_certificate_number.max' => 'No. surat nikah maksimal 100 karakter!',
+            'father_name.max' => 'Nama ayah maksimal 255 karakter!',
+            'mother_name.max' => 'Nama ibu maksimal 255 karakter!',
             'date_of_joining.required' => 'Tanggal bergabung wajib diisi!',
         ];
 
@@ -297,7 +313,12 @@ class Personel extends Component
                     'branch_id' => $this->branch_id,
                     'korps' => $this->korps,
                     'gender_id' =>$this->gender_id,
+                    'blood_type' => $this->blood_type ?: null,
                     'children' =>$this->children,
+                    'spouse_name' => $this->spouse_name ?: null,
+                    'marriage_certificate_number' => $this->marriage_certificate_number ?: null,
+                    'father_name' => $this->father_name ?: null,
+                    'mother_name' => $this->mother_name ?: null,
                     'date_of_joining' =>$this->date_of_joining,
                 ]);
 
@@ -342,7 +363,12 @@ class Personel extends Component
                 'branch_id' => $this->branch_id,
                 'korps' => $this->korps,
                 'gender_id' =>$this->gender_id,
+                'blood_type' => $this->blood_type ?: null,
                 'children' =>$this->children,
+                'spouse_name' => $this->spouse_name ?: null,
+                'marriage_certificate_number' => $this->marriage_certificate_number ?: null,
+                'father_name' => $this->father_name ?: null,
+                'mother_name' => $this->mother_name ?: null,
                 'date_of_joining' =>$this->date_of_joining,
             ]);
             if ($this->position) {
@@ -443,7 +469,12 @@ class Personel extends Component
             $this->branch_id = $personel->branch_id;
             $this->korps = $personel->korps;
             $this->gender_id = $personel->gender_id;
+            $this->blood_type = $personel->blood_type;
             $this->children = $personel->children;
+            $this->spouse_name = $personel->spouse_name;
+            $this->marriage_certificate_number = $personel->marriage_certificate_number;
+            $this->father_name = $personel->father_name;
+            $this->mother_name = $personel->mother_name;
             $this->date_of_joining = $personel->date_of_joining;
             $this->initDocumentUploads();
 
@@ -453,6 +484,11 @@ class Personel extends Component
             session()->flash('message_modal', 'Data personel tidak ditemukan.');
             session()->flash('alert-type', 'danger');
         }
+    }
+
+    public function viewPersonel($personelId): void
+    {
+        $this->viewPersonelId = $personelId;
     }
 
     public function resetSearch()
@@ -538,7 +574,12 @@ class Personel extends Component
             'branch_id',
             'korps',
             'gender_id',
+            'blood_type',
             'children',
+            'spouse_name',
+            'marriage_certificate_number',
+            'father_name',
+            'mother_name',
             'date_of_joining',
         ]);
         $this->initDocumentUploads();
@@ -656,6 +697,11 @@ class Personel extends Component
             }
         }
 
+        $viewingPersonel = $this->viewPersonelId
+            ? ModelsPersonel::with(['branch', 'rank.category', 'position.department', 'actual_department', 'religion', 'maritalStatus', 'gender', 'documents'])
+                ->find($this->viewPersonelId)
+            : null;
+
         return view('livewire.personel', [
             'headSlot' => 'Personel',
             'personels' => $query
@@ -674,6 +720,7 @@ class Personel extends Component
             'documentPresets' => self::DOCUMENT_PRESETS,
             'savedDocuments' => $savedDocuments,
             'legacyDocuments' => $legacyDocuments,
+            'viewingPersonel' => $viewingPersonel,
         ]);
     }
 }

@@ -35,20 +35,27 @@ trait HasRoles
     }
 
     /**
-     * Check if user has the given permission.
+     * Check if user has the given permission (supports pipe-separated OR list, e.g. 'a|b').
      * Permissions come from direct assignment or via roles.
      */
     public function canPermission(string $permission): bool
     {
-        if ($this->permissions()->where('name', $permission)->exists()) {
+        $names = array_values(array_filter(array_map('trim', explode('|', $permission))));
+        if (empty($names)) {
+            return false;
+        }
+
+        if ($this->permissions()->whereIn('name', $names)->exists()) {
             return true;
         }
 
-        return Permission::where('name', $permission)
-            ->whereHas('roles', fn($q) => $q->whereIn(
-                'roles.id',
-                $this->roles()->pluck('roles.id')
-            ))
+        $roleIds = $this->roles()->pluck('roles.id');
+        if ($roleIds->isEmpty()) {
+            return false;
+        }
+
+        return Permission::whereIn('name', $names)
+            ->whereHas('roles', fn($q) => $q->whereIn('roles.id', $roleIds))
             ->exists();
     }
 

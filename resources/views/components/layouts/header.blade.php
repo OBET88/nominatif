@@ -18,11 +18,24 @@
 
                 <div class="header-right">
                     <ul class="clearfix">
-                        {{-- Pesan: registrasi baru yang belum diverifikasi --}}
+                        {{-- Pesan: registrasi baru yang belum diverifikasi (1 notifikasi per NRP) --}}
                         <li class="icons dropdown"><a href="javascript:void(0)" data-toggle="dropdown">
                                 <i class="mdi mdi-email-outline"></i>
                                 @php
-                                    $unreadCount = \App\Models\RegistrationLog::whereNull('verified_at')->count();
+                                    $latestLogIds = \App\Models\RegistrationLog::whereNull('verified_at')
+                                        ->where('status', 'submitted')
+                                        ->whereNotNull('nrp')
+                                        ->selectRaw('MAX(id) as id')
+                                        ->groupBy('nrp')
+                                        ->pluck('id');
+                                    $unreadCount = $latestLogIds->count();
+                                    $unreadLogs = $latestLogIds->isEmpty()
+                                        ? collect()
+                                        : \App\Models\RegistrationLog::with('campaign')
+                                            ->whereIn('id', $latestLogIds)
+                                            ->latest('id')
+                                            ->limit(5)
+                                            ->get();
                                 @endphp
                                 @if($unreadCount > 0)
                                     <span class="badge gradient-1 badge-pill badge-primary">{{ $unreadCount }}</span>
@@ -34,7 +47,7 @@
                                 </div>
                                 <div class="dropdown-content-body">
                                     <ul>
-                                        @forelse(\App\Models\RegistrationLog::whereNull('verified_at')->latest()->limit(5)->get() as $log)
+                                        @forelse($unreadLogs as $log)
                                             <li class="notification-unread">
                                                 <a href="{{ route('registration-log.verify', $log->id) }}">
                                                     <img src="/assets/images/user/1.png" class="avatar-icon bg-info-lighten-2" height="32" width="32" alt="{{ $log->nrp ?: 'User' }}">

@@ -38,7 +38,12 @@ class Personel extends Model
         'branch_id',
         'korps',
         'gender_id',
+        'blood_type',
         'children',
+        'spouse_name',
+        'marriage_certificate_number',
+        'father_name',
+        'mother_name',
     ];
     public function religion()
     {

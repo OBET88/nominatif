@@ -1,3 +1,4 @@
+<div>
 <style>
     .rp-check-item {
         display: flex;
@@ -53,8 +54,6 @@
         background: #f0edff;
     }
 </style>
-
-<div>
     {{-- Breadcrumb --}}
     <div class="row page-titles mx-0">
         <div class="col p-md-0">
@@ -101,6 +100,7 @@
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             @forelse($allRoles as $role)
                                 <button type="button"
+                                    wire:key="role-card-{{ $role->id }}"
                                     class="rp-role-card btn text-start {{ (int)$selectedRoleId === (int)$role->id ? 'active' : '' }}"
                                     style="width:calc(50% - .25rem);{{ (int)$selectedRoleId === (int)$role->id ? '' : 'background:#fff;' }}"
                                     wire:click.stop="selectRole({{ $role->id }})">
@@ -130,7 +130,7 @@
                                     wire:model="newRoleName">
                                 <button class="btn btn-primary"
                                     style="font-size:.8rem;padding:.4rem .7rem;white-space:nowrap;flex-shrink:0;"
-                                    wire:click="createRole" wire:loading.attr("disabled")>
+                                    wire:click="createRole" wire:loading.attr="disabled">
                                     <span wire:loading.remove>+</span>
                                     <span wire:loading>…</span>
                                 </button>
@@ -174,7 +174,7 @@
                                     wire:model="newPermissionName">
                                 <button class="btn btn-success"
                                     style="font-size:.8rem;padding:.4rem .7rem;white-space:nowrap;flex-shrink:0;"
-                                    wire:click="createPermission" wire:loading.attr("disabled")>
+                                    wire:click="createPermission" wire:loading.attr="disabled">
                                     <span wire:loading.remove>+</span>
                                     <span wire:loading>…</span>
                                 </button>
@@ -226,18 +226,53 @@
                                     Izin yang dicentang akan diberikan ke semua user yang memiliki role ini
                                 </small>
                                 <div class="row g-2">
+                                    @php
+                                        $permMenuHints = [
+                                            'view-dashboard'                  => 'Dashboard',
+                                            'manage-master'                   => 'Grup Master Data (Legacy)',
+                                            'manage-religions'                => 'Menu: Religions',
+                                            'manage-marital-status'           => 'Menu: Marital Statuses',
+                                            'manage-departments'              => 'Menu: Departments',
+                                            'manage-positions'                => 'Menu: Positions',
+                                            'manage-campaign'                 => 'Menu: QR Registrasi',
+                                            'manage-users'                    => 'Menu: Users (Admin)',
+                                            'manage-roles'                    => 'Menu: Roles & Permissions (Admin)',
+                                            'manage-personel'                 => 'Menu: Personel (Nominatif) & Download Formulir',
+                                            'manage-activation'               => 'Menu: Activation',
+                                            'view-reports'                    => 'Grup Laporan (Legacy)',
+                                            'edit-reports'                    => 'Edit / Export Laporan',
+                                            'view-report-nominatif-nik'       => 'Report: Nominatif NIK',
+                                            'view-report-nominatif-custom'    => 'Report: Nominatif Custom',
+                                            'view-report-nominatif'           => 'Report: Nominatif Rutin',
+                                            'view-report-keluarga'            => 'Report: Nominatif Keluarga',
+                                            'view-report-nomnyata'            => 'Report: Nominatif Nyata Personel',
+                                            'view-monthly-110'                => 'Monthly: Report 110.1 & 110 Matra',
+                                            'view-monthly-112'                => 'Monthly: Report 112.1',
+                                            'view-monthly-210'                => 'Monthly: Report 210 PNS',
+                                            'view-monthly-212'                => 'Monthly: Report 212',
+                                            'view-monthly-rekap'              => 'Monthly: Report Rekap',
+                                            'view-monthly-rekap-pangkat-matra'=> 'Monthly: Rekap Pangkat Matra',
+                                        ];
+                                    @endphp
                                     @foreach($allPermissions as $perm)
+                                        @php
+                                            $isChecked = in_array((int) $perm->id, array_map('intval', $selectedRolePerms), true);
+                                        @endphp
                                         <div class="col-12 col-md-6">
                                             <div class="rp-check-item" wire:key="perm-item-{{ $selectedRoleId }}-{{ $perm->id }}">
                                                 <input type="checkbox"
-                                                    id="rperm-{{ $perm->id }}"
+                                                    wire:key="rperm-input-{{ $selectedRoleId }}-{{ $perm->id }}"
+                                                    id="rperm-{{ $selectedRoleId }}-{{ $perm->id }}"
                                                     value="{{ $perm->id }}"
-                                                    @checked(in_array($perm->id, $selectedRolePerms))
+                                                    @checked($isChecked)
                                                     wire:click.stop="togglePermission({{ $perm->id }})"
-                                                    wire:loading.attr("disabled")>
-                                                <label for="rperm-{{ $perm->id }}"
-                                                    title="{{ $perm->name }}">
-                                                    {{ $perm->name }}
+                                                    wire:loading.attr="disabled">
+                                                <label for="rperm-{{ $selectedRoleId }}-{{ $perm->id }}"
+                                                    title="{{ $permMenuHints[$perm->name] ?? $perm->name }}">
+                                                    <span class="d-block">{{ $perm->name }}</span>
+                                                    @if(isset($permMenuHints[$perm->name]))
+                                                        <small class="text-muted d-block text-truncate" style="font-size:.7rem;">{{ $permMenuHints[$perm->name] }}</small>
+                                                    @endif
                                                 </label>
                                             </div>
                                         </div>
@@ -248,7 +283,7 @@
                             {{-- Save --}}
                             <button class="btn btn-primary px-4"
                                 style="font-size:.9rem;font-weight:500;"
-                                wire:click="saveRolePerms" wire:loading.attr("disabled")>
+                                wire:click="saveRolePerms" wire:loading.attr="disabled">
                                 <span wire:loading.remove>
                                     <i class="fa fa-save me-1"></i> Simpan
                                 </span>

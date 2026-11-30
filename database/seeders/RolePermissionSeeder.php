@@ -17,14 +17,30 @@ class RolePermissionSeeder extends Seeder
 
         // Default permissions
         $permissions = [
+            'view-dashboard',
+            'manage-master',
+            'manage-religions',
+            'manage-marital-status',
+            'manage-departments',
+            'manage-positions',
+            'manage-campaign',
             'manage-users',
             'manage-roles',
-            'manage-campaign',
             'manage-personel',
-            'manage-master',
+            'manage-activation',
             'view-reports',
             'edit-reports',
-            'view-dashboard',
+            'view-report-nominatif-nik',
+            'view-report-nominatif-custom',
+            'view-report-nominatif',
+            'view-report-keluarga',
+            'view-report-nomnyata',
+            'view-monthly-110',
+            'view-monthly-112',
+            'view-monthly-210',
+            'view-monthly-212',
+            'view-monthly-rekap',
+            'view-monthly-rekap-pangkat-matra',
         ];
 
         $permModels = [];
@@ -42,6 +58,17 @@ class RolePermissionSeeder extends Seeder
         $user->permissions()->sync([
             $permModels['view-dashboard']->id,
             $permModels['view-reports']->id,
+            $permModels['view-report-nominatif-nik']->id,
+            $permModels['view-report-nominatif-custom']->id,
+            $permModels['view-report-nominatif']->id,
+            $permModels['view-report-keluarga']->id,
+            $permModels['view-report-nomnyata']->id,
+            $permModels['view-monthly-110']->id,
+            $permModels['view-monthly-112']->id,
+            $permModels['view-monthly-210']->id,
+            $permModels['view-monthly-212']->id,
+            $permModels['view-monthly-rekap']->id,
+            $permModels['view-monthly-rekap-pangkat-matra']->id,
         ]);
 
         // Sinkronkan user eksisting dengan role di kolom legacy → pivot

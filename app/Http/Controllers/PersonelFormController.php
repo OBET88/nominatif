@@ -27,7 +27,12 @@ class PersonelFormController extends Controller
         'date_of_birth' => 'date_of_birth',
         'marital_status_id' => 'marital_status_id',
         'gender_id' => 'gender_id',
+        'blood_type' => 'blood_type',
         'children' => 'children',
+        'spouse_name' => 'spouse_name',
+        'marriage_certificate_number' => 'marriage_certificate_number',
+        'father_name' => 'father_name',
+        'mother_name' => 'mother_name',
         'nik' => 'nik',
         'npwp' => 'npwp',
         'no_bpjs' => 'no_bpjs',
@@ -182,10 +187,10 @@ class PersonelFormController extends Controller
 
         $personel = $this->resolvePersonel($token, $nrp, $campaign);
 
-        // Nama istri dari session
+        // Nama istri dari model atau session
         $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
         $sessionData = \Illuminate\Support\Facades\Session::get($sessionKey, []);
-        $namaIstri = $sessionData['nama_istri'] ?? null;
+        $namaIstri = $personel->spouse_name ?: ($sessionData['spouse_name'] ?? $sessionData['nama_istri'] ?? null);
 
         $pdf = Pdf::loadView('pdfs.kta-k', [
             'personel'  => $personel,
@@ -214,5 +219,89 @@ class PersonelFormController extends Controller
         ]);
 
         return $pdf->download('ktp-tni-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    /**
+     * Download PDF "Form Ronda" — guest, via campaign token + NRP.
+     */
+    public function downloadFormRonda($token, $nrp)
+    {
+        $campaign = QrCampaign::where('token', $token)->firstOrFail();
+        if (!$campaign->isActive()) {
+            abort(404, 'Kampanye tidak aktif.');
+        }
+
+        $personel = $this->resolvePersonel($token, $nrp, $campaign);
+
+        return Pdf::loadView('pdfs.form-ronda', [
+            'personel' => $personel,
+            'campaign' => $campaign,
+        ])->download('form-ronda-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    /**
+     * Download PDF "Fakta Integritas" — guest, via campaign token + NRP.
+     */
+    public function downloadFaktaIntegritas($token, $nrp)
+    {
+        $campaign = QrCampaign::where('token', $token)->firstOrFail();
+        if (!$campaign->isActive()) {
+            abort(404, 'Kampanye tidak aktif.');
+        }
+
+        $personel = $this->resolvePersonel($token, $nrp, $campaign);
+
+        return Pdf::loadView('pdfs.fakta-integritas', [
+            'personel' => $personel,
+            'campaign' => $campaign,
+        ])->download('fakta-integritas-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    protected function findPersonelForAdmin(string $nrp): Personel
+    {
+        return Personel::where('nrp', $nrp)
+            ->with(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch'])
+            ->firstOrFail();
+    }
+
+    public function printKtaK($nrp)
+    {
+        $personel = $this->findPersonelForAdmin($nrp);
+
+        return Pdf::loadView('pdfs.kta-k', [
+            'personel' => $personel,
+            'campaign' => null,
+            'namaIstri' => $personel->spouse_name,
+        ])->download('kta-k-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    public function printKtpTni($nrp)
+    {
+        $personel = $this->findPersonelForAdmin($nrp);
+
+        return Pdf::loadView('pdfs.ktp-tni', [
+            'personel' => $personel,
+            'campaign' => null,
+        ])->download('ktp-tni-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    public function printFormRonda($nrp)
+    {
+        $personel = $this->findPersonelForAdmin($nrp);
+
+        return Pdf::loadView('pdfs.form-ronda', [
+            'personel' => $personel,
+            'campaign' => null,
+        ])->download('form-ronda-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    public function printFaktaIntegritas($nrp)
+    {
+        $personel = $this->findPersonelForAdmin($nrp);
+
+        return Pdf::loadView('pdfs.fakta-integritas', [
+            'personel' => $personel,
+            'campaign' => null,
+        ])->download('fakta-integritas-' . str_replace('/', '-', $nrp) . '.pdf');
     }
 }

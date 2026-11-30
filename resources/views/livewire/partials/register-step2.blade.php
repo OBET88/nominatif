@@ -197,6 +197,66 @@
         </div>
     </div>
 
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group row">
+                <label class="col-form-label col-md-5" for="blood_type">Gol. Darah</label>
+                <div class="col-md-7">
+                    <select class="form-control @error('blood_type') is-invalid @enderror" id="blood_type" wire:model="blood_type">
+                        <option value="">Pilih</option>
+                        @foreach (['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $bt)
+                            <option value="{{ $bt }}">{{ $bt }}</option>
+                        @endforeach
+                    </select>
+                    @error('blood_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group row">
+                <label class="col-form-label col-md-5" for="spouse_name">Nama Istri</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control @error('spouse_name') is-invalid @enderror"
+                           id="spouse_name" placeholder="Nama lengkap istri" wire:model="spouse_name">
+                    @error('spouse_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group row">
+                <label class="col-form-label col-md-5" for="marriage_certificate_number">No. Surat Nikah</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control @error('marriage_certificate_number') is-invalid @enderror"
+                           id="marriage_certificate_number" placeholder="Nomor surat nikah" wire:model="marriage_certificate_number" maxlength="100">
+                    @error('marriage_certificate_number') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group row">
+                <label class="col-form-label col-md-5" for="father_name">Nama Ayah</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control @error('father_name') is-invalid @enderror"
+                           id="father_name" placeholder="Nama ayah kandung" wire:model="father_name">
+                    @error('father_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group row">
+                <label class="col-form-label col-md-5" for="mother_name">Nama Ibu</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control @error('mother_name') is-invalid @enderror"
+                           id="mother_name" placeholder="Nama ibu kandung" wire:model="mother_name">
+                    @error('mother_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="qr-register-actions d-flex justify-content-between mt-4">
         <button type="button" class="btn btn-secondary" wire:click="previousStep">
             <i class="fa fa-arrow-left me-1"></i> Kembali

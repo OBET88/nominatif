@@ -70,7 +70,7 @@ class NominatifCustomExport implements FromCollection, WithHeadings, WithStyles,
                 foreach ($this->selectedColumns as $colKey) {
                     $val = NominatifCustom::formatColumnValue($p, $colKey);
                     // Hindari scientific notation pada nomor identitas di Excel
-                    if (in_array($colKey, ['nik', 'npwp', 'no_bpjs'], true) && $val !== '-') {
+                    if (in_array($colKey, ['nik', 'npwp', 'no_bpjs', 'marriage_certificate_number'], true) && $val !== '-') {
                         $val = ' ' . $val;
                     }
                     $row[] = $val;
