@@ -29,6 +29,8 @@ class PersonelFormController extends Controller
         'gender_id' => 'gender_id',
         'children' => 'children',
         'nik' => 'nik',
+        'npwp' => 'npwp',
+        'no_bpjs' => 'no_bpjs',
         'korps' => 'korps',
         'branch_id' => 'branch_id',
         'date_of_joining' => 'date_of_joining',

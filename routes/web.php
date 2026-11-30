@@ -17,6 +17,7 @@ use App\Livewire\Personel;
 use App\Livewire\PersonelActivation;
 use App\Livewire\PrintNominatif;
 use App\Livewire\NominatifNik;
+use App\Livewire\NominatifCustom;
 use App\Livewire\NomKel;
 use App\Livewire\Monthly110;
 use App\Livewire\Monthly110Matra;
@@ -110,6 +111,7 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('report')->group(function () {
             Route::get('/nominatif', PrintNominatif::class)->name('nominatif');
             Route::get('/nominatif-nik', NominatifNik::class)->name('nominatifnik');
+            Route::get('/nominatif-custom', NominatifCustom::class)->name('nominatifcustom');
             Route::get('/keluarga', NomKel::class)->name('nomkel');
             Route::get('/nomnyata', NomNyata::class)->name('nomnyata');
         });

@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Level;
 use App\Models\MaritalStatus;
 use App\Models\Personel as ModelsPersonel;
+use App\Models\PersonelDocument;
 use App\Models\Religions;
 use App\Models\Rank;
 use App\Models\Branch;
@@ -57,14 +58,84 @@ class Personel extends Component
     public $isEdit = false;
     public $importFile;
     public $nik; // National Identification Number
+    public $npwp;
+    public $no_bpjs;
     public $branch_id; // Branch ID for the personel
     public $korps; // Corps or Division
+    public const DOCUMENT_PRESETS = [
+        'Riwayat Hidup',
+        'KEP',
+        'SKP',
+        'KK',
+        'BPJS',
+        'NPWP',
+        'KTP',
+        'Ijazah',
+    ];
+
+    public const LEGACY_DOC_COLUMNS = [
+        'riwayat_hidup_path' => 'Riwayat Hidup',
+        'kep_path' => 'KEP',
+        'skp_path' => 'SKP',
+        'kk_path' => 'KK',
+        'bpjs_path' => 'BPJS',
+        'npwp_path' => 'NPWP',
+    ];
+
     public $gender_id;
     public $children; // Number of children
     public $date_of_joining;
+    public array $documentUploads = [];
+
+    public function mount()
+    {
+        $this->initDocumentUploads();
+    }
+
+    private function initDocumentUploads(): void
+    {
+        $this->documentUploads = [
+            ['uid' => uniqid('doc_', true), 'preset' => '', 'custom_name' => '', 'file' => null],
+        ];
+    }
+
+    public function addDocumentRow(): void
+    {
+        $this->documentUploads[] = [
+            'uid' => uniqid('doc_', true),
+            'preset' => '',
+            'custom_name' => '',
+            'file' => null,
+        ];
+    }
+
+    public function removeDocumentRow(int $index): void
+    {
+        unset($this->documentUploads[$index]);
+        $this->documentUploads = array_values($this->documentUploads);
+    }
 
 
 
+
+    public function updatedBranchId($value)
+    {
+        if (!$value) {
+            $this->rank = '';
+            return;
+        }
+
+        $branch = Branch::find($value);
+        if ($branch && $branch->category_id && $this->rank) {
+            $isValidRank = Rank::where('id', $this->rank)
+                ->where('active', 'Y')
+                ->where('category_id', $branch->category_id)
+                ->exists();
+            if (!$isValidRank) {
+                $this->rank = '';
+            }
+        }
+    }
 
     public function importExcel()
     {
@@ -87,7 +158,7 @@ class Personel extends Component
             'nrp' => 'required|unique:personels,nrp',
             'name' => 'required|string|max:255',
             'religion_id' => 'required|integer|exists:religions,id',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email|max:255|unique:personels,email',
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'place_of_birth' => 'required|string|max:255',
@@ -97,6 +168,8 @@ class Personel extends Component
             'rank' => 'required|integer|exists:ranks,id',
             'actual_department' => 'required|integer|exists:departments,id',
             'nik' => 'required|unique:personels,nik|size:16',
+            'npwp' => 'nullable|string|max:30',
+            'no_bpjs' => 'nullable|string|max:30',
             'branch_id' => 'required|integer|exists:branches,id',
             'gender_id' => 'required|integer|exists:genders,id',
             'date_of_joining' => 'required|date',
@@ -120,14 +193,20 @@ class Personel extends Component
 
         if ($this->isEdit && $this->personelId) {
             $rules['nrp'] = 'required|unique:personels,nrp,' . $this->personelId;
-            $rules['position'] = 'required|unique:personels,position_id,' . $this->personelId;
-            $rules['nik'] = 'required|unique:personels,nik,' . $this->personelId;
+            $rules['email'] = 'required|email|max:255|unique:personels,email,' . $this->personelId;
+            $rules['position'] = 'required|integer|exists:positions,id|unique:personels,position_id,' . $this->personelId;
+            $rules['nik'] = 'required|size:16|unique:personels,nik,' . $this->personelId;
             // $rules['position_id'] = 'required|unique:personels,position_id,' . $this->position;
         }
 
+        $selectedBranch = $this->branch_id ? Branch::find($this->branch_id) : null;
+        if ($selectedBranch && $selectedBranch->category_id) {
+            $rules['rank'] = 'required|integer|exists:ranks,id,category_id,' . $selectedBranch->category_id;
+        }
+
         $messages = [
-            // 'nrp.required' => 'NRP wajib diisi!',
-            // 'nrp.unique' => 'NRP sudah terdaftar!',
+            'nrp.required' => 'NRP wajib diisi!',
+            'nrp.unique' => 'NRP sudah terdaftar!',
             'name.required' => 'Nama wajib diisi!',
             'place_of_birth.required' => 'Tempat lahir wajib diisi!',
             'date_of_birth.required' => 'Tanggal lahir wajib diisi!',
@@ -135,6 +214,7 @@ class Personel extends Component
             'email.email' => 'Format email tidak valid!',
             'email.max' => 'Email tidak boleh lebih dari 255 karakter!',
             'email.required' => 'Email wajib diisi!',
+            'email.unique' => 'Email sudah terdaftar!',
             'phone.required' => 'Nomor telepon wajib diisi!',
             'phone.max' => 'Nomor telepon tidak boleh lebih dari 20 karakter!',
             'phone.string' => 'Nomor telepon harus berupa string!',
@@ -144,6 +224,7 @@ class Personel extends Component
             'position.required' => 'Posisi wajib diisi!',
             'position.unique' => 'Posisi sudah terdaftar untuk personel lain!',
             'rank.required' => 'Pangkat wajib diisi!',
+            'rank.exists' => 'Pangkat tidak sesuai dengan kategori branch yang dipilih!',
             'actual_department.required' => 'Departemen aktual wajib diisi!',
             // 'photo.required' => 'Foto wajib diupload!',
             'photo.mimes' => 'Foto harus berupa file gambar (jpg, jpeg, png, gif, webp)!',
@@ -151,10 +232,33 @@ class Personel extends Component
             'nik.required' => 'NIK wajib diisi!',
             'nik.unique' => 'NIK sudah terdaftar!',
             'nik.size' => 'NIK harus 16 karakter!',
+            'npwp.max' => 'No. NPWP maksimal 30 karakter!',
+            'no_bpjs.max' => 'No. BPJS maksimal 30 karakter!',
             'branch_id.required' => 'Branch wajib diisi!',
             'gender_id.required' => 'Jenis kelamin wajib diisi!',
             'date_of_joining.required' => 'Tanggal bergabung wajib diisi!',
         ];
+
+        foreach ($this->documentUploads as $index => $doc) {
+            $hasFile = !empty($doc['file']) && is_object($doc['file']);
+            $preset = $doc['preset'] ?? '';
+            $customName = trim((string) ($doc['custom_name'] ?? ''));
+
+            if ($hasFile || ($preset === '__custom__' && $customName !== '')) {
+                $rules["documentUploads.{$index}.file"] = 'required|file|mimes:pdf,jpg,jpeg,png|max:5120';
+                $rules["documentUploads.{$index}.preset"] = 'required|string';
+                if ($preset === '__custom__') {
+                    $rules["documentUploads.{$index}.custom_name"] = 'required|string|max:100';
+                }
+
+                $messages["documentUploads.{$index}.file.required"] = 'File dokumen wajib dipilih!';
+                $messages["documentUploads.{$index}.file.mimes"] = 'Dokumen harus berupa PDF, JPG, JPEG, atau PNG!';
+                $messages["documentUploads.{$index}.file.max"] = 'Ukuran dokumen maksimal 5MB!';
+                $messages["documentUploads.{$index}.preset.required"] = 'Nama dokumen wajib dipilih!';
+                $messages["documentUploads.{$index}.custom_name.required"] = 'Nama dokumen manual wajib diisi!';
+                $messages["documentUploads.{$index}.custom_name.max"] = 'Nama dokumen maksimal 100 karakter!';
+            }
+        }
 
         $this->validate($rules, $messages);
 
@@ -188,6 +292,8 @@ class Personel extends Component
                     'actual_department_id' => $this->actual_department,
                     'is_status' => 'active', // Set status to active when updating
                     'nik' => $this->nik,
+                    'npwp' => $this->npwp ?: null,
+                    'no_bpjs' => $this->no_bpjs ?: null,
                     'branch_id' => $this->branch_id,
                     'korps' => $this->korps,
                     'gender_id' =>$this->gender_id,
@@ -205,6 +311,8 @@ class Personel extends Component
                     Position::where('id', $this->position)->update(['taken' => 'Y']);
                 }
 
+                $this->storeUploadedDocuments($personel);
+
                 session()->flash('message', 'Data personel berhasil diperbarui.');
                 //  $this->resetForm();
             } else {
@@ -213,7 +321,7 @@ class Personel extends Component
             }
         } else {
             // Create
-            ModelsPersonel::create([
+            $newPersonel = ModelsPersonel::create([
                 'nrp' => $this->nrp,
                 'name' => $this->name,
                 'email' => $this->email,
@@ -229,16 +337,79 @@ class Personel extends Component
                 'actual_department_id' => $this->actual_department,
                 'is_status' => 'active', // Set default status to active when creating
                 'nik' => $this->nik,
+                'npwp' => $this->npwp ?: null,
+                'no_bpjs' => $this->no_bpjs ?: null,
                 'branch_id' => $this->branch_id,
                 'korps' => $this->korps,
                 'gender_id' =>$this->gender_id,
                 'children' =>$this->children,
                 'date_of_joining' =>$this->date_of_joining,
             ]);
+            if ($this->position) {
+                Position::where('id', $this->position)->update(['taken' => 'Y']);
+            }
+            $this->storeUploadedDocuments($newPersonel);
             session()->flash('message', 'Data personel berhasil disimpan.');
         }
         // Reset fields
         $this->resetForm();
+    }
+
+    private function storeUploadedDocuments(ModelsPersonel $personel): void
+    {
+        foreach ($this->documentUploads as $doc) {
+            if (empty($doc['file']) || !is_object($doc['file'])) {
+                continue;
+            }
+
+            $docName = ($doc['preset'] ?? '') === '__custom__'
+                ? trim((string) ($doc['custom_name'] ?? ''))
+                : trim((string) ($doc['preset'] ?? ''));
+
+            if ($docName === '') {
+                continue;
+            }
+
+            $path = $doc['file']->store('personel_documents', 'public');
+
+            PersonelDocument::create([
+                'personel_id' => $personel->id,
+                'document_name' => $docName,
+                'file_path' => $path,
+                'original_name' => $doc['file']->getClientOriginalName(),
+            ]);
+        }
+    }
+
+    public function deleteDocument(int $docId): void
+    {
+        $doc = PersonelDocument::where('id', $docId)
+            ->where('personel_id', $this->personelId)
+            ->first();
+
+        if ($doc) {
+            $fullPath = storage_path('app/public/' . $doc->file_path);
+            if (file_exists($fullPath)) {
+                @unlink($fullPath);
+            }
+            $doc->delete();
+        }
+    }
+
+    public function deleteLegacyDocument(string $column): void
+    {
+        if (!array_key_exists($column, self::LEGACY_DOC_COLUMNS) || !$this->personelId) {
+            return;
+        }
+
+        $personel = ModelsPersonel::find($this->personelId);
+        if ($personel && $personel->{$column}) {
+            $fullPath = storage_path('app/public/' . $personel->{$column});
+            if (file_exists($fullPath)) {
+                @unlink($fullPath);
+            }
+            $personel->update([$column => null]);
+        }
     }
 
     public function getOne($personelId)
@@ -267,11 +438,14 @@ class Personel extends Component
             $this->actual_department = $personel->actual_department_id;
             // $this->is_status = $personel->is_status;
             $this->nik = $personel->nik;
+            $this->npwp = $personel->npwp;
+            $this->no_bpjs = $personel->no_bpjs;
             $this->branch_id = $personel->branch_id;
             $this->korps = $personel->korps;
             $this->gender_id = $personel->gender_id;
             $this->children = $personel->children;
             $this->date_of_joining = $personel->date_of_joining;
+            $this->initDocumentUploads();
 
             session()->flash('message_modal', 'Data personel berhasil dimuat.');
             session()->flash('alert-type', 'success');
@@ -305,6 +479,23 @@ class Personel extends Component
                 if (file_exists($photoPath)) {
                     @unlink($photoPath);
                 }
+            }
+            foreach ($personel->documents as $doc) {
+                $docPath = storage_path('app/public/' . $doc->file_path);
+                if (file_exists($docPath)) {
+                    @unlink($docPath);
+                }
+            }
+            foreach (array_keys(self::LEGACY_DOC_COLUMNS) as $col) {
+                if ($personel->{$col}) {
+                    $legacyPath = storage_path('app/public/' . $personel->{$col});
+                    if (file_exists($legacyPath)) {
+                        @unlink($legacyPath);
+                    }
+                }
+            }
+            if ($personel->position_id) {
+                Position::where('id', $personel->position_id)->update(['taken' => 'N']);
             }
             $personel->delete();
             session()->flash('message', 'Data personel berhasil dihapus.');
@@ -342,12 +533,15 @@ class Personel extends Component
             'oldPhoto', // Reset old photo path
             'importFile', // Reset import file
             'nik',
+            'npwp',
+            'no_bpjs',
             'branch_id',
             'korps',
             'gender_id',
             'children',
             'date_of_joining',
         ]);
+        $this->initDocumentUploads();
         $this->resetValidation();
         $this->dispatch('close-modal');
     }
@@ -419,6 +613,49 @@ class Personel extends Component
 
 
 
+        // Filter pangkat sesuai kategori branch yang dipilih
+        if ($this->branch_id) {
+            $ranksQuery = Rank::where('active', 'Y');
+            $selectedBranch = Branch::find($this->branch_id);
+            if ($selectedBranch && $selectedBranch->category_id) {
+                $ranksQuery->where('category_id', $selectedBranch->category_id);
+            }
+            $ranks = $ranksQuery->get();
+
+            // Saat edit, pastikan pangkat lama tetap ada di daftar jika belum termasuk
+            if ($this->isEdit && $this->rank && !$ranks->contains('id', (int) $this->rank)) {
+                $currentRank = Rank::find($this->rank);
+                if ($currentRank) {
+                    $ranks->push($currentRank);
+                }
+            }
+        } elseif ($this->isEdit && $this->rank) {
+            $ranks = Rank::where('id', $this->rank)->get();
+        } else {
+            $ranks = collect();
+        }
+
+        $savedDocuments = collect();
+        $legacyDocuments = [];
+        if ($this->isEdit && $this->personelId) {
+            $savedDocuments = PersonelDocument::where('personel_id', $this->personelId)
+                ->latest()
+                ->get();
+
+            $editingPersonel = ModelsPersonel::find($this->personelId);
+            if ($editingPersonel) {
+                foreach (self::LEGACY_DOC_COLUMNS as $col => $label) {
+                    if (!empty($editingPersonel->{$col})) {
+                        $legacyDocuments[] = [
+                            'column' => $col,
+                            'label' => $label,
+                            'path' => $editingPersonel->{$col},
+                        ];
+                    }
+                }
+            }
+        }
+
         return view('livewire.personel', [
             'headSlot' => 'Personel',
             'personels' => $query
@@ -427,13 +664,16 @@ class Personel extends Component
                 ->paginate(6),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
-            'positions' => Position::all(),
-            'ranks' => Rank::where('active', 'Y')->get(),
+            'positions' => Position::with('department')->get(),
+            'ranks' => $ranks,
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table
             'branches' => Branch::all(), // Assuming you have a Branch model and table
             'availablePositions' => $positions,
             'genders' => Gender::all(), // Assuming you have
+            'documentPresets' => self::DOCUMENT_PRESETS,
+            'savedDocuments' => $savedDocuments,
+            'legacyDocuments' => $legacyDocuments,
         ]);
     }
 }

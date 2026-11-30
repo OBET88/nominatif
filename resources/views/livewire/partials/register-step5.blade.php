@@ -14,6 +14,8 @@
                         <tr><th width="35%">NRP/NIP</th><td>{{ $nrp }}</td></tr>
                         <tr><th>Nama</th><td>{{ $name }}</td></tr>
                         <tr><th>NIK</th><td>{{ $nik }}</td></tr>
+                        <tr><th>No. NPWP</th><td>{{ $npwp ?: '-' }}</td></tr>
+                        <tr><th>No. BPJS</th><td>{{ $no_bpjs ?: '-' }}</td></tr>
                         <tr><th>Email</th><td>{{ $email }}</td></tr>
                         <tr><th>Telepon</th><td>{{ $phone ?? '-' }}</td></tr>
                         <tr><th>Tempat Lahir</th><td>{{ $place_of_birth }}</td></tr>
@@ -127,6 +129,28 @@
                                         <span class="text-muted">(Opsional) Belum diupload</span>
                                     @endif
                                 </li>
+                                <li>
+                                    <strong>6. NPWP</strong>
+                                    @if ($npwp_doc)
+                                        <span class="text-success">✓ {{ $npwp_doc->getClientOriginalName() }} ({{ number_format($npwp_doc->getSize()/1024, 1) }} KB)</span>
+                                    @elseif(($documentsFromSession['npwp_doc'] ?? false))
+                                        <span class="text-success">✓ Sudah diupload <span class="text-muted small">(dari sesi sebelumnya)</span></span>
+                                    @else
+                                        <span class="text-muted">(Opsional) Belum diupload</span>
+                                    @endif
+                                </li>
+                                @foreach ($existingSavedDocuments as $savedDoc)
+                                    <li>
+                                        <strong>• {{ $savedDoc->document_name }}</strong>
+                                        <span class="text-success">✓ {{ $savedDoc->original_name ?: basename($savedDoc->file_path) }} <span class="text-muted small">(tersimpan)</span></span>
+                                    </li>
+                                @endforeach
+                                @foreach ($extraDocumentsFromSession as $sDoc)
+                                    <li>
+                                        <strong>• {{ $sDoc['document_name'] }}</strong>
+                                        <span class="text-success">✓ {{ $sDoc['original_name'] ?: basename($sDoc['file_path']) }}</span>
+                                    </li>
+                                @endforeach
                             </ul>
                         </div>
                     </div>

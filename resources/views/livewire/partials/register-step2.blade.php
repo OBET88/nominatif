@@ -65,6 +65,29 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group row">
+                <label class="col-form-label col-md-5" for="npwp">No. NPWP</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control @error('npwp') is-invalid @enderror"
+                           id="npwp" placeholder="Nomor NPWP" wire:model="npwp" maxlength="30">
+                    @error('npwp') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group row">
+                <label class="col-form-label col-md-5" for="no_bpjs">No. BPJS</label>
+                <div class="col-md-7">
+                    <input type="text" class="form-control @error('no_bpjs') is-invalid @enderror"
+                           id="no_bpjs" placeholder="Nomor BPJS" wire:model="no_bpjs" maxlength="30">
+                    @error('no_bpjs') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group row">
                 <label class="col-form-label col-md-5" for="place_of_birth">Tempat Lahir <span class="text-danger">*</span></label>
                 <div class="col-md-7">
                     <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror"

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Personel;
+use App\Models\PersonelDocument;
 use App\Models\QrCampaign;
 use App\Models\RegistrationLog;
 use App\Models\Religions;
@@ -52,6 +53,8 @@ class PublicRegister extends Component
     public $gender_id = '';
     public $children = 0;
     public $nik = '';
+    public $npwp = '';
+    public $no_bpjs = '';
     public $korps = '';
     public $branch_id = '';
     public $branch_search = '';
@@ -74,12 +77,15 @@ class PublicRegister extends Component
     public $skp;
     public $kk;
     public $bpjs;
+    public $npwp_doc;
 
     // Track files from session (so step 5 review can show them without re-upload).
     // Public agar blade bisa akses langsung. Nilai di-set di render() dari session,
     // jadi selalu fresh — tidak terpengaruh oleh Livewire snapshot.
     public $photoFromSession = false;
     public $documentsFromSession = [];
+    public array $extraDocuments = [];
+    public array $extraDocumentsFromSession = [];
 
     // Session key
     public $sessionKey = '';
@@ -141,8 +147,10 @@ class PublicRegister extends Component
 
         // Selalu load flag upload agar step 4 & 5 bisa tampilkan file yang sudah tersimpan
         // (mis. user refresh di step 4/5 tanpa NRP di session utama)
-        $this->photoFromSession     = Session::get($this->sessionKey . '_photo', false);
-        $this->documentsFromSession = Session::get($this->sessionKey . '_documents', []);
+        $this->photoFromSession          = Session::get($this->sessionKey . '_photo', false);
+        $this->documentsFromSession      = Session::get($this->sessionKey . '_documents', []);
+        $this->extraDocumentsFromSession = Session::get($this->sessionKey . '_extra_documents', []);
+        $this->initExtraDocuments();
 
         // Catatan: $step, $photoFromSession, $documentsFromSession sudah di-persist
         // otomatis oleh Livewire snapshot (public properties). Tidak perlu persist manual
@@ -164,8 +172,63 @@ class PublicRegister extends Component
         }
 
         // Load upload flags so step 4 & 5 can show previously uploaded files
-        $this->photoFromSession     = Session::get($this->sessionKey . '_photo', false);
-        $this->documentsFromSession = Session::get($this->sessionKey . '_documents', []);
+        $this->photoFromSession          = Session::get($this->sessionKey . '_photo', false);
+        $this->documentsFromSession      = Session::get($this->sessionKey . '_documents', []);
+        $this->extraDocumentsFromSession = Session::get($this->sessionKey . '_extra_documents', []);
+        $this->initExtraDocuments();
+    }
+
+    private function initExtraDocuments(): void
+    {
+        $this->extraDocuments = [
+            ['uid' => uniqid('qrdoc_', true), 'preset' => '', 'custom_name' => '', 'file' => null],
+        ];
+    }
+
+    public function addExtraDocumentRow(): void
+    {
+        $this->extraDocuments[] = [
+            'uid' => uniqid('qrdoc_', true),
+            'preset' => '',
+            'custom_name' => '',
+            'file' => null,
+        ];
+    }
+
+    public function removeExtraDocumentRow(int $index): void
+    {
+        unset($this->extraDocuments[$index]);
+        $this->extraDocuments = array_values($this->extraDocuments);
+    }
+
+    public function removeSessionExtraDocument(int $index): void
+    {
+        $extraDocs = Session::get($this->sessionKey . '_extra_documents', []);
+        if (isset($extraDocs[$index])) {
+            unset($extraDocs[$index]);
+            $extraDocs = array_values($extraDocs);
+            Session::put($this->sessionKey . '_extra_documents', $extraDocs);
+            $this->extraDocumentsFromSession = $extraDocs;
+        }
+    }
+
+    public function deleteExistingSavedDocument(int $docId): void
+    {
+        if (!$this->nrpExists || !$this->existingPersonel) {
+            return;
+        }
+
+        $doc = PersonelDocument::where('id', $docId)
+            ->where('personel_id', $this->existingPersonel->id)
+            ->first();
+
+        if ($doc) {
+            $fullPath = storage_path('app/public/' . $doc->file_path);
+            if (file_exists($fullPath)) {
+                @unlink($fullPath);
+            }
+            $doc->delete();
+        }
     }
 
     public function saveToSession()
@@ -183,6 +246,8 @@ class PublicRegister extends Component
             'gender_id' => $this->gender_id,
             'children' => $this->children,
             'nik' => $this->nik,
+            'npwp' => $this->npwp,
+            'no_bpjs' => $this->no_bpjs,
             'korps' => $this->korps,
             'branch_id' => $this->branch_id,
             'rank' => $this->rank,
@@ -203,16 +268,18 @@ class PublicRegister extends Component
         Session::forget($this->sessionKey . '_nrp');
         Session::forget($this->sessionKey . '_photo');
         Session::forget($this->sessionKey . '_documents');
+        Session::forget($this->sessionKey . '_extra_documents');
         Session::forget($this->sessionKey . '_step');
 
         // Reset form fields
         $this->reset([
             'nrp', 'nrpExists', 'existingPersonel', 'canEditExisting', 'editInfoMessage',
             'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth',
-            'religion_id', 'marital_status', 'gender_id', 'children', 'nik', 'korps', 'branch_id',
+            'religion_id', 'marital_status', 'gender_id', 'children', 'nik', 'npwp', 'no_bpjs', 'korps', 'branch_id',
             'rank', 'position', 'actual_department', 'date_of_joining',
-            'photo', 'documents', 'error', 'success'
+            'photo', 'documents', 'npwp_doc', 'extraDocumentsFromSession', 'error', 'success'
         ]);
+        $this->initExtraDocuments();
         $this->step = 1;
     }
 
@@ -282,6 +349,8 @@ class PublicRegister extends Component
             $this->gender_id = $existing->gender_id;
             $this->children = $existing->children;
             $this->nik = $existing->nik;
+            $this->npwp = $existing->npwp ?? '';
+            $this->no_bpjs = $existing->no_bpjs ?? '';
             $this->korps = $existing->korps;
             $this->branch_id = $existing->branch_id;
             $this->rank = $existing->rank_id;
@@ -297,8 +366,8 @@ class PublicRegister extends Component
             }
 
             $docs = [];
-            foreach (['riwayat_hidup', 'kep', 'skp', 'kk', 'bpjs'] as $docKey) {
-                $dbCol = $docKey . '_path';
+            foreach (['riwayat_hidup', 'kep', 'skp', 'kk', 'bpjs', 'npwp_doc'] as $docKey) {
+                $dbCol = $docKey === 'npwp_doc' ? 'npwp_path' : $docKey . '_path';
                 if ($existing->$dbCol) {
                     $docs[$docKey] = $existing->$dbCol;
                 }
@@ -398,6 +467,8 @@ class PublicRegister extends Component
             'gender_id' => 'required|integer|exists:genders,id',
             'children' => 'nullable|integer|min:0',
             'nik' => 'required|string|size:16|unique:personels,nik',
+            'npwp' => 'nullable|string|max:30',
+            'no_bpjs' => 'nullable|string|max:30',
             'korps' => 'nullable|string|max:255',
             'branch_id' => 'required|integer|exists:branches,id',
         ];
@@ -483,14 +554,36 @@ class PublicRegister extends Component
         if (empty($existingDocs['riwayat_hidup'])) {
             $rules['riwayat_hidup'] = 'required|mimes:pdf,jpg,jpeg,png|max:5120';
         }
-        foreach (['kep', 'skp', 'kk', 'bpjs'] as $field) {
+        foreach (['kep', 'skp', 'kk', 'bpjs', 'npwp_doc'] as $field) {
             if ($this->$field) {
                 $rules[$field] = 'mimes:pdf,jpg,jpeg,png|max:5120';
             }
         }
 
+        $extraMessages = [];
+        foreach ($this->extraDocuments as $index => $doc) {
+            $hasFile = !empty($doc['file']) && is_object($doc['file']);
+            $preset = $doc['preset'] ?? '';
+            $customName = trim((string) ($doc['custom_name'] ?? ''));
+
+            if ($hasFile || ($preset === '__custom__' && $customName !== '')) {
+                $rules["extraDocuments.{$index}.file"] = 'required|file|mimes:pdf,jpg,jpeg,png|max:5120';
+                $rules["extraDocuments.{$index}.preset"] = 'required|string';
+                if ($preset === '__custom__') {
+                    $rules["extraDocuments.{$index}.custom_name"] = 'required|string|max:100';
+                }
+
+                $extraMessages["extraDocuments.{$index}.file.required"] = 'File dokumen wajib dipilih!';
+                $extraMessages["extraDocuments.{$index}.file.mimes"] = 'Dokumen harus berupa PDF, JPG, JPEG, atau PNG!';
+                $extraMessages["extraDocuments.{$index}.file.max"] = 'Ukuran dokumen maksimal 5MB!';
+                $extraMessages["extraDocuments.{$index}.preset.required"] = 'Nama dokumen wajib dipilih!';
+                $extraMessages["extraDocuments.{$index}.custom_name.required"] = 'Nama dokumen manual wajib diisi!';
+                $extraMessages["extraDocuments.{$index}.custom_name.max"] = 'Nama dokumen maksimal 100 karakter!';
+            }
+        }
+
         if (!empty($rules)) {
-            $this->validate($rules);
+            $this->validate($rules, $extraMessages);
         }
 
         // Simpan file baru ke storage & session
@@ -501,12 +594,33 @@ class PublicRegister extends Component
         }
 
         $docPaths = $existingDocs;
-        foreach (['riwayat_hidup', 'kep', 'skp', 'kk', 'bpjs'] as $field) {
+        foreach (['riwayat_hidup', 'kep', 'skp', 'kk', 'bpjs', 'npwp_doc'] as $field) {
             if ($this->$field) {
                 $docPaths[$field] = $this->$field->store('qr_registrations/documents', 'public');
             }
         }
         Session::put($this->sessionKey . '_documents', $docPaths);
+
+        $extraDocs = Session::get($this->sessionKey . '_extra_documents', []);
+        foreach ($this->extraDocuments as $doc) {
+            if (empty($doc['file']) || !is_object($doc['file'])) {
+                continue;
+            }
+            $docName = ($doc['preset'] ?? '') === '__custom__'
+                ? trim((string) ($doc['custom_name'] ?? ''))
+                : trim((string) ($doc['preset'] ?? ''));
+
+            if ($docName === '') {
+                continue;
+            }
+
+            $extraDocs[] = [
+                'document_name' => $docName,
+                'file_path' => $doc['file']->store('qr_registrations/documents', 'public'),
+                'original_name' => $doc['file']->getClientOriginalName(),
+            ];
+        }
+        Session::put($this->sessionKey . '_extra_documents', $extraDocs);
 
         // Reset property upload agar blade step 4 tampilkan data dari session, bukan temporaryUrl()
         $this->photo         = null;
@@ -515,13 +629,16 @@ class PublicRegister extends Component
         $this->skp           = null;
         $this->kk            = null;
         $this->bpjs          = null;
+        $this->npwp_doc      = null;
+        $this->initExtraDocuments();
 
         // Set flag dari var lokal (sumber sama yang baru Session::put).
         // Jangan set flag sebelum $this->nextStep(): Livewire hydrate ulang
         // $this->step dari snapshot (masih 4), hook step===4 di nextStep()
         // akan membaca session dan bisa menimpa flag dengan nilai lama.
-        $this->photoFromSession     = $photoPath ?: false;
-        $this->documentsFromSession = $docPaths;
+        $this->photoFromSession          = $photoPath ?: false;
+        $this->documentsFromSession      = $docPaths;
+        $this->extraDocumentsFromSession = $extraDocs;
 
         $this->nextStep();
     }
@@ -532,9 +649,39 @@ class PublicRegister extends Component
         try {
             DB::beginTransaction();
 
+            // Re-fetch campaign dengan lock untuk cegah race condition kuota
+            $campaign = QrCampaign::whereKey($this->campaign->id)->lockForUpdate()->first();
+            if (!$campaign || !$campaign->isActive()) {
+                DB::rollBack();
+                $this->error = 'Kampanye tidak aktif atau kuota sudah penuh. Silakan hubungi admin.';
+                return;
+            }
+
             // Re-fetch existingPersonel dari DB (Eloquent model tidak bisa di-serialize Livewire)
             if ($this->nrpExists && !$this->existingPersonel) {
                 $this->existingPersonel = Personel::where('nrp', $this->nrp)->first();
+            }
+
+            // Cek duplikat secara eksplisit sebelum create/update
+            if (!$this->nrpExists || !$this->existingPersonel) {
+                $emailTaken = Personel::where('email', $this->email)->exists();
+                $nikTaken  = Personel::where('nik', $this->nik)->exists();
+                $nrpTaken  = Personel::where('nrp', $this->nrp)->exists();
+                if ($emailTaken) {
+                    DB::rollBack();
+                    $this->error = 'Email ini sudah terdaftar. Kembali ke langkah 1 dan masukkan NRP yang terdaftar untuk mengedit.';
+                    return;
+                }
+                if ($nikTaken) {
+                    DB::rollBack();
+                    $this->error = 'NIK ini sudah terdaftar pada data personel lain. Periksa kembali NIK yang dimasukkan.';
+                    return;
+                }
+                if ($nrpTaken) {
+                    DB::rollBack();
+                    $this->error = 'NRP/NIP ini sudah terdaftar. Kembali ke langkah 1 lalu gunakan NRP/NIP tersebut untuk mengedit data.';
+                    return;
+                }
             }
 
             $sessionData = Session::get($this->sessionKey, []);
@@ -562,6 +709,7 @@ class PublicRegister extends Component
                 'skp' => 'skp_path',
                 'kk' => 'kk_path',
                 'bpjs' => 'bpjs_path',
+                'npwp_doc' => 'npwp_path',
             ];
             $docDbData = [];
             foreach ($docToDb as $sessionKey2 => $dbCol) {
@@ -575,10 +723,10 @@ class PublicRegister extends Component
                 $personelData = array_merge(
                     $this->existingPersonel->only([
                         'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth',
-                        'religion_id', 'marital_status_id', 'gender_id', 'children', 'nik', 'korps',
+                        'religion_id', 'marital_status_id', 'gender_id', 'children', 'nik', 'npwp', 'no_bpjs', 'korps',
                         'branch_id', 'rank_id', 'position_id', 'actual_department_id',
                         'date_of_joining', 'is_status',
-                        'riwayat_hidup_path', 'kep_path', 'skp_path', 'kk_path', 'bpjs_path',
+                        'riwayat_hidup_path', 'kep_path', 'skp_path', 'kk_path', 'bpjs_path', 'npwp_path',
                     ]),
                     $dbData,
                     $docDbData,
@@ -602,11 +750,27 @@ class PublicRegister extends Component
 
                 $personel = Personel::create($personelData);
                 $action = 'create';
+
+                // Increment campaign counter DI DALAM transaksi agar konsisten
+                $campaign->increment('current_registrations');
+            }
+
+            // Simpan dokumen fleksibel tambahan ke tabel personel_documents
+            $extraDocs = Session::get($this->sessionKey . '_extra_documents', []);
+            foreach ($extraDocs as $extraDoc) {
+                if (!empty($extraDoc['file_path']) && !empty($extraDoc['document_name'])) {
+                    PersonelDocument::create([
+                        'personel_id' => $personel->id,
+                        'document_name' => $extraDoc['document_name'],
+                        'file_path' => $extraDoc['file_path'],
+                        'original_name' => $extraDoc['original_name'] ?? null,
+                    ]);
+                }
             }
 
             // Log registration
             RegistrationLog::create([
-                'qr_campaign_id' => $this->campaign->id,
+                'qr_campaign_id' => $campaign->id,
                 'nrp' => $this->nrp,
                 'action' => $action,
                 'status' => 'submitted',
@@ -616,9 +780,6 @@ class PublicRegister extends Component
                 'user_agent' => request()->userAgent(),
                 'submitted_at' => now(),
             ]);
-
-            // Increment campaign counter
-            $this->campaign->increment('current_registrations');
 
             DB::commit();
 
@@ -632,17 +793,22 @@ class PublicRegister extends Component
 
         } catch (\Exception $e) {
             DB::rollBack();
-            $isDuplicate = ($e instanceof \Illuminate\Database\QueryException)
-                && (($e->errorInfo[1] ?? null) === 1062);
 
-            if ($isDuplicate && str_contains($e->getMessage(), 'personels_email_unique')) {
-                $this->error = 'Email ini sudah terdaftar. Gunakan email lain, atau masukkan NRP yang sudah terdaftar pada langkah pertama untuk mengedit data tersebut.';
-            } elseif ($isDuplicate && str_contains($e->getMessage(), 'personels_nrp_unique')) {
-                $this->error = 'NRP/NIP ini sudah terdaftar. Kembali ke langkah pertama lalu gunakan NRP/NIP tersebut untuk mengedit data.';
-            } elseif ($isDuplicate && str_contains($e->getMessage(), 'personels_nik_unique')) {
-                $this->error = 'NIK ini sudah terdaftar pada data personel lain. Periksa kembali NIK yang dimasukkan.';
-            } else {
-                $this->error = 'Terjadi kesalahan saat menyimpan registrasi. Silakan coba lagi atau hubungi admin.';
+            // Catat log error di DB secara aman — jangan biarkan exception kedua
+            // menimpa pesan error asli
+            try {
+                RegistrationLog::create([
+                    'qr_campaign_id' => $this->campaign->id,
+                    'nrp' => $this->nrp,
+                    'action' => 'create',
+                    'status' => 'rejected',
+                    'form_data' => Session::get($this->sessionKey, []),
+                    'validation_errors' => ['message' => $e->getMessage()],
+                    'ip_address' => request()->ip(),
+                    'user_agent' => request()->userAgent(),
+                ]);
+            } catch (\Throwable $logEx) {
+                Log::warning('Failed to write rejected RegistrationLog', ['error' => $logEx->getMessage()]);
             }
 
             Log::error('QR registration submit failed', [
@@ -650,17 +816,7 @@ class PublicRegister extends Component
                 'message' => $e->getMessage(),
             ]);
 
-            // Log error
-            RegistrationLog::create([
-                'qr_campaign_id' => $this->campaign->id,
-                'nrp' => $this->nrp,
-                'action' => 'create',
-                'status' => 'rejected',
-                'form_data' => Session::get($this->sessionKey, []),
-                'validation_errors' => ['message' => $e->getMessage()],
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-            ]);
+            $this->error = 'Terjadi kesalahan saat menyimpan registrasi. Silakan coba lagi atau hubungi admin.';
         }
     }
 
@@ -677,8 +833,9 @@ class PublicRegister extends Component
         // Ini memastikan nilai selalu fresh dari session, tidak terpengaruh
         // oleh Livewire snapshot yang bisa punya nilai lama.
         if ($this->sessionKey) {
-            $this->photoFromSession     = Session::get($this->sessionKey . '_photo', false);
-            $this->documentsFromSession = Session::get($this->sessionKey . '_documents', []);
+            $this->photoFromSession          = Session::get($this->sessionKey . '_photo', false);
+            $this->documentsFromSession      = Session::get($this->sessionKey . '_documents', []);
+            $this->extraDocumentsFromSession = Session::get($this->sessionKey . '_extra_documents', []);
         }
 
         // Jika NRP kosong tapi step > 1 (snapshot restore step lama),
@@ -717,6 +874,8 @@ class PublicRegister extends Component
                 'gender_id'           => 'gender_id',
                 'children'            => 'children',
                 'nik'                 => 'nik',
+                'npwp'                => 'npwp',
+                'no_bpjs'             => 'no_bpjs',
                 'korps'               => 'korps',
                 'branch_id'           => 'branch_id',
                 'rank'                => 'rank',
@@ -732,9 +891,10 @@ class PublicRegister extends Component
                     $this->$prop = $val;
                 }
             }
-            // Ensure nrpExists is set if NRP was saved to session
+            // Ensure nrpExists is set if NRP was saved to session AND personel masih ada di DB.
+            // Jangan set nrpExists=true secara buta dari session — NRP bisa sudah dihapus admin.
             if (!empty($sessionData['nrp'])) {
-                $this->nrpExists = true;
+                $this->nrpExists = Personel::where('nrp', $sessionData['nrp'])->exists();
             }
         }
 
@@ -761,6 +921,10 @@ class PublicRegister extends Component
         }
         $positions = $positions->get();
         
+        $existingSavedDocuments = ($this->nrpExists && $this->existingPersonel)
+            ? PersonelDocument::where('personel_id', $this->existingPersonel->id)->latest()->get()
+            : collect();
+
         return view('livewire.public-register', [
             'campaign' => $this->campaign,
             'progressPercent' => $this->progressPercent,
@@ -771,6 +935,8 @@ class PublicRegister extends Component
             'ranks' => $ranks,
             'positions' => $positions,
             'departments' => Department::all(),
+            'documentPresets' => \App\Livewire\Personel::DOCUMENT_PRESETS,
+            'existingSavedDocuments' => $existingSavedDocuments,
         ]);
     }
 }

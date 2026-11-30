@@ -103,7 +103,7 @@
                         </thead>
                         <tbody>
                             @forelse ($positions as $key => $pos)
-                                <tr>
+                                <tr wire:key="position-{{ $pos->id }}">
                                     <td class="text-muted">{{ $key + $positions->firstItem() }}</td>
                                     <td><code class="small">{{ $pos->code }}</code></td>
                                     <td><strong>{{ $pos->name }}</strong></td>
@@ -207,8 +207,8 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
-                    <form wire:submit.prevent="save()">
+                <form wire:submit.prevent="save()">
+                    <div class="modal-body">
                         <div class="form-group mb-2">
                             <label class="form-label small fw-semibold">Kode Jabatan <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" wire:model="positioncode" placeholder="Kode jabatan">
@@ -254,21 +254,21 @@
                             </select>
                             @error('status') <span class="text-danger small">{{ $message }}</span> @enderror
                         </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        <i class="fa fa-times"></i> Batal
-                    </button>
-                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
-                        <span wire:loading.remove>
-                            <i class="fa fa-{{ $isEdit ? 'check' : 'save' }}"></i> {{ $isEdit ? 'Update' : 'Simpan' }}
-                        </span>
-                        <span wire:loading>
-                            <i class="fa fa-spinner fa-spin"></i> Memproses...
-                        </span>
-                    </button>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fa fa-times"></i> Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
+                            <span wire:loading.remove wire:target="save">
+                                <i class="fa fa-{{ $isEdit ? 'check' : 'save' }}"></i> {{ $isEdit ? 'Update' : 'Simpan' }}
+                            </span>
+                            <span wire:loading wire:target="save">
+                                <i class="fa fa-spinner fa-spin"></i> Memproses...
+                            </span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

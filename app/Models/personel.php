@@ -26,12 +26,15 @@ class Personel extends Model
         'skp_path',
         'kk_path',
         'bpjs_path',
+        'npwp_path',
         'rank_id',
         'position_id',
         'actual_department_id',
         'is_status',
         'date_of_joining',
         'nik',
+        'npwp',
+        'no_bpjs',
         'branch_id',
         'korps',
         'gender_id',
@@ -70,6 +73,16 @@ class Personel extends Model
     public function branch()
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    public function gender()
+    {
+        return $this->belongsTo(gender::class, 'gender_id');
+    }
+
+    public function documents()
+    {
+        return $this->hasMany(PersonelDocument::class);
     }
     
 }

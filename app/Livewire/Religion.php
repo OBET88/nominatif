@@ -108,7 +108,7 @@ class Religion extends Component
         $religion = Religions::find($this->id);
         if ($religion) {
             $religion->delete();
-            $this->reset(['maritalStatus', 'description', 'isEdit', 'marital_status_id']);
+            $this->reset(['religionsName', 'description', 'isEdit', 'religion_id']);
             $this->resetValidation();
             session()->flash('message', 'Data agama berhasil dihapus.');
             session()->flash('alert-type', 'success');
@@ -141,7 +141,7 @@ class Religion extends Component
     }
     public function resetSearch()
     {
-        $this->reset(['maritalStatus', 'description', 'isEdit', 'marital_status_id', 'keywordReligion', 'keywordDescription']);
+        $this->reset(['religionsName', 'description', 'isEdit', 'religion_id', 'keywordReligion', 'keywordDescription']);
         $this->resetValidation();
         $this->resetPage(); // Reset pagination when resetting search
     }

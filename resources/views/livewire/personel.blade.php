@@ -106,7 +106,7 @@
                         </thead>
                         <tbody>
                             @forelse ($personels as $key => $personel)
-                                <tr>
+                                <tr wire:key="personel-{{ $personel->id }}">
                                     <td class="text-muted">{{ $key + $personels->firstItem() }}</td>
                                     <td><code class="small">{{ $personel->nrp }}</code></td>
                                     <td><strong>{{ $personel->name }}</strong></td>
@@ -210,8 +210,8 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <div class="modal-body">
-                    <form wire:submit.prevent="save()">
+                <form wire:submit.prevent="save()">
+                    <div class="modal-body">
                         <div class="row">
 
                             {{-- ── Kolom 1: Foto + Data Pribadi ── --}}
@@ -271,6 +271,20 @@
                                         @error('nik') <span class="text-danger small">{{ $message }}</span> @enderror
                                     </div>
                                     <div class="form-group mb-2">
+                                        <label class="form-label small fw-semibold">No. NPWP</label>
+                                        <input type="text" class="form-control"
+                                               wire:model="npwp"
+                                               placeholder="Nomor NPWP" maxlength="30">
+                                        @error('npwp') <span class="text-danger small">{{ $message }}</span> @enderror
+                                    </div>
+                                    <div class="form-group mb-2">
+                                        <label class="form-label small fw-semibold">No. BPJS</label>
+                                        <input type="text" class="form-control"
+                                               wire:model="no_bpjs"
+                                               placeholder="Nomor BPJS" maxlength="30">
+                                        @error('no_bpjs') <span class="text-danger small">{{ $message }}</span> @enderror
+                                    </div>
+                                    <div class="form-group mb-2">
                                         <label class="form-label small fw-semibold">Email <span class="text-danger">*</span></label>
                                         <input type="email" class="form-control" wire:model="email" placeholder="email@contoh.com">
                                         @error('email') <span class="text-danger small">{{ $message }}</span> @enderror
@@ -281,13 +295,13 @@
                                         @error('phone') <span class="text-danger small">{{ $message }}</span> @enderror
                                     </div>
                                     <div class="form-group mb-2">
-                                        <label class="form-label small fw-semibold">Alamat</label>
+                                        <label class="form-label small fw-semibold">Alamat <span class="text-danger">*</span></label>
                                         <textarea class="form-control" wire:model="address" rows="2"
                                                   placeholder="Alamat lengkap"></textarea>
                                         @error('address') <span class="text-danger small">{{ $message }}</span> @enderror
                                     </div>
                                     <div class="form-group mb-2">
-                                        <label class="form-label small fw-semibold">Tempat Lahir</label>
+                                        <label class="form-label small fw-semibold">Tempat Lahir <span class="text-danger">*</span></label>
                                         <input type="text" class="form-control"
                                                wire:model="place_of_birth" placeholder="Kota lahir">
                                         @error('place_of_birth') <span class="text-danger small">{{ $message }}</span> @enderror
@@ -353,7 +367,7 @@
                                     <div class="row">
                                         <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Branch <span class="text-danger">*</span></label>
-                                            <select class="form-control" wire:model="branch_id">
+                                            <select class="form-control" wire:model.live="branch_id">
                                                 <option value="">Pilih Branch</option>
                                                 @foreach ($branches as $branch)
                                                     <option value="{{ $branch->id }}">{{ $branch->name }}</option>
@@ -368,10 +382,16 @@
                                         </div>
                                         <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Pangkat <span class="text-danger">*</span></label>
-                                            <select class="form-control" wire:model="rank">
-                                                <option value="">Pilih Pangkat</option>
-                                                @foreach ($ranks as $rank)
-                                                    <option value="{{ $rank->id }}">{{ $rank->name }}</option>
+                                            <select class="form-control"
+                                                    wire:key="rank-select-{{ $personelId ?? 'new' }}-{{ $branch_id ?: 'none' }}"
+                                                    wire:model="rank"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="branch_id">
+                                                <option value="">{{ $branch_id ? 'Pilih Pangkat' : 'Pilih Branch dahulu' }}</option>
+                                                @foreach ($ranks as $rankItem)
+                                                    <option value="{{ $rankItem->id }}" @selected((string) $rank === (string) $rankItem->id)>
+                                                        {{ $rankItem->name }}
+                                                    </option>
                                                 @endforeach
                                             </select>
                                             @error('rank') <span class="text-danger small">{{ $message }}</span> @enderror
@@ -380,8 +400,8 @@
                                             <label class="form-label small fw-semibold">Jabatan <span class="text-danger">*</span></label>
                                             <select class="form-control" wire:model="position">
                                                 <option value="">Pilih Jabatan</option>
-                                                @foreach ($positions as $position)
-                                                    <option value="{{ $position->id }}">{{ $position->name }}</option>
+                                                @foreach ($positions as $pos)
+                                                    <option value="{{ $pos->id }}">{{ $pos->name }}{{ $pos->department ? ' - ' . ($pos->department->alias3 ? $pos->department->name . ' - ' . $pos->department->alias3 : $pos->department->name) : '' }}</option>
                                                 @endforeach
                                             </select>
                                             @error('position') <span class="text-danger small">{{ $message }}</span> @enderror
@@ -401,22 +421,144 @@
                                     </div>
                                 </div>
                             </div>
+
+                            {{-- ── Baris Penuh: Dokumen Pendukung (Multi-upload) ── --}}
+                            <div class="col-12 mt-2">
+                                <hr class="mt-0 mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="d-block mb-0 fw-bold text-primary">
+                                        <i class="fa fa-folder-open mr-1"></i> Dokumen Pendukung (Opsional)
+                                    </label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" wire:click="addDocumentRow">
+                                        <i class="fa fa-plus mr-1"></i> Tambah Baris Dokumen
+                                    </button>
+                                </div>
+
+                                {{-- Daftar dokumen yang sudah tersimpan saat Edit --}}
+                                @if ($isEdit && ($savedDocuments->isNotEmpty() || !empty($legacyDocuments)))
+                                    <div class="mb-3 p-2 border rounded bg-light">
+                                        <div class="small font-weight-bold text-muted mb-2">Dokumen Tersimpan:</div>
+                                        <div class="list-group list-group-flush">
+                                            @foreach ($legacyDocuments as $legDoc)
+                                                <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2 bg-white border rounded mb-1"
+                                                     wire:key="legacy-doc-{{ $legDoc['column'] }}">
+                                                    <div class="small text-truncate mr-2">
+                                                        <span class="badge badge-info mr-1">{{ $legDoc['label'] }}</span>
+                                                        <span class="text-muted">{{ basename($legDoc['path']) }}</span>
+                                                    </div>
+                                                    <div class="btn-group btn-group-sm flex-shrink-0">
+                                                        <a href="{{ asset('storage/' . $legDoc['path']) }}" target="_blank"
+                                                           class="btn btn-outline-primary" title="Lihat Dokumen">
+                                                            <i class="fa fa-eye"></i>
+                                                        </a>
+                                                        <button type="button" class="btn btn-outline-danger"
+                                                                wire:click="deleteLegacyDocument('{{ $legDoc['column'] }}')"
+                                                                title="Hapus Dokumen">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+
+                                            @foreach ($savedDocuments as $savedDoc)
+                                                <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2 bg-white border rounded mb-1"
+                                                     wire:key="saved-doc-{{ $savedDoc->id }}">
+                                                    <div class="small text-truncate mr-2">
+                                                        <span class="badge badge-success mr-1">{{ $savedDoc->document_name }}</span>
+                                                        <span class="text-muted">{{ $savedDoc->original_name ?: basename($savedDoc->file_path) }}</span>
+                                                    </div>
+                                                    <div class="btn-group btn-group-sm flex-shrink-0">
+                                                        <a href="{{ asset('storage/' . $savedDoc->file_path) }}" target="_blank"
+                                                           class="btn btn-outline-primary" title="Lihat Dokumen">
+                                                            <i class="fa fa-eye"></i>
+                                                        </a>
+                                                        <button type="button" class="btn btn-outline-danger"
+                                                                wire:click="deleteDocument({{ $savedDoc->id }})"
+                                                                title="Hapus Dokumen">
+                                                            <i class="fa fa-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
+                                {{-- Baris upload dokumen baru --}}
+                                @foreach ($documentUploads as $index => $docUpload)
+                                    <div class="border rounded p-2 mb-2" wire:key="doc-upload-{{ $docUpload['uid'] ?? $index }}">
+                                        <div class="form-row align-items-start">
+                                            <div class="col-md-4 mb-2 mb-md-0">
+                                                <select class="form-control form-control-sm"
+                                                        wire:model.live="documentUploads.{{ $index }}.preset">
+                                                    <option value="">-- Pilih Nama Dokumen --</option>
+                                                    @foreach ($documentPresets as $presetOption)
+                                                        <option value="{{ $presetOption }}">{{ $presetOption }}</option>
+                                                    @endforeach
+                                                    <option value="__custom__">Lainnya (Isi Manual)</option>
+                                                </select>
+                                                @error("documentUploads.{$index}.preset")
+                                                    <span class="text-danger small d-block">{{ $message }}</span>
+                                                @enderror
+
+                                                @if (($docUpload['preset'] ?? '') === '__custom__')
+                                                    <input type="text" class="form-control form-control-sm mt-1"
+                                                           wire:model="documentUploads.{{ $index }}.custom_name"
+                                                           placeholder="Tulis nama dokumen..." maxlength="100">
+                                                    @error("documentUploads.{$index}.custom_name")
+                                                        <span class="text-danger small d-block">{{ $message }}</span>
+                                                    @enderror
+                                                @endif
+                                            </div>
+
+                                            <div class="col-md-7 mb-2 mb-md-0">
+                                                <input type="file" class="form-control-file small"
+                                                       wire:model="documentUploads.{{ $index }}.file"
+                                                       accept=".pdf,.jpg,.jpeg,.png">
+                                                <div wire:loading wire:target="documentUploads.{{ $index }}.file" class="text-info small mt-1">
+                                                    <i class="fa fa-spinner fa-spin"></i> Mengunggah file...
+                                                </div>
+                                                @if (!empty($docUpload['file']) && is_object($docUpload['file']))
+                                                    <div class="text-success small mt-1">
+                                                        <i class="fa fa-check"></i> {{ $docUpload['file']->getClientOriginalName() }}
+                                                    </div>
+                                                @endif
+                                                @error("documentUploads.{$index}.file")
+                                                    <span class="text-danger small d-block">{{ $message }}</span>
+                                                @enderror
+                                            </div>
+
+                                            <div class="col-md-1 text-right">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                        wire:click="removeDocumentRow({{ $index }})"
+                                                        title="Hapus Baris">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+
+                                <small class="text-muted d-block">
+                                    Format: PDF / JPG / PNG (maks. 5 MB per file). Bisa tambah beberapa file sekaligus atau bertahap saat edit.
+                                </small>
+                            </div>
                         </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        <i class="fa fa-times"></i> Batal
-                    </button>
-                    <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">
-                        <span wire:loading.remove>
-                            <i class="fa fa-{{ $isEdit ? 'check' : 'save' }}"></i> {{ $isEdit ? 'Update' : 'Simpan' }}
-                        </span>
-                        <span wire:loading>
-                            <i class="fa fa-spinner fa-spin"></i> Memproses...
-                        </span>
-                    </button>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                            <i class="fa fa-times"></i> Batal
+                        </button>
+                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="save">
+                            <span wire:loading.remove wire:target="save">
+                                <i class="fa fa-{{ $isEdit ? 'check' : 'save' }}"></i> {{ $isEdit ? 'Update' : 'Simpan' }}
+                            </span>
+                            <span wire:loading wire:target="save">
+                                <i class="fa fa-spinner fa-spin"></i> Memproses...
+                            </span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

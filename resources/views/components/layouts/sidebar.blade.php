@@ -91,6 +91,9 @@
                                 <a href="{{ route('nominatifnik') }}">Nominatif NIK</a>
                             </li>
                             <li>
+                                <a href="{{ route('nominatifcustom') }}">Nominatif Custom</a>
+                            </li>
+                            <li>
                                 <a href="{{ route('nominatif') }}">Nominatif Rutin</a>
                             </li>
                             <li>

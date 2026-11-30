@@ -5,6 +5,7 @@
         ['key' => 'skp',           'label' => 'SKP',           'required' => false],
         ['key' => 'kk',            'label' => 'KK',            'required' => false],
         ['key' => 'bpjs',          'label' => 'BPJS',          'required' => false],
+        ['key' => 'npwp_doc',      'label' => 'NPWP',          'required' => false],
     ];
 
     $docPreview = function (string $path): array {
@@ -85,6 +86,7 @@
                                 'skp'           => $skp,
                                 'kk'            => $kk,
                                 'bpjs'          => $bpjs,
+                                'npwp_doc'      => $npwp_doc,
                                 default         => null,
                             };
                         @endphp
@@ -227,6 +229,105 @@
                     <div class="text-muted small">
                         <i class="fa fa-info-circle me-1"></i>
                         Format: PDF / JPG / PNG — max 5 MB per file. File yang sudah tersimpan tetap dipakai jika tidak diganti.
+                    </div>
+
+                    {{-- ====== DOKUMEN TAMBAHAN FLEKSIBEL ====== --}}
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold small text-dark">
+                                <i class="fa fa-folder-plus me-1 text-primary"></i>Dokumen Tambahan / Lainnya (Opsional)
+                            </span>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" wire:click="addExtraDocumentRow">
+                                <i class="fa fa-plus me-1"></i>Tambah Baris
+                            </button>
+                        </div>
+
+                        @if ($existingSavedDocuments->isNotEmpty() || !empty($extraDocumentsFromSession))
+                            <div class="mb-2">
+                                @foreach ($existingSavedDocuments as $savedDoc)
+                                    <div class="d-flex justify-content-between align-items-center border rounded px-2 py-1 mb-1 bg-light"
+                                         wire:key="qr-saved-doc-{{ $savedDoc->id }}">
+                                        <div class="small text-truncate me-2">
+                                            <span class="badge bg-success me-1">{{ $savedDoc->document_name }}</span>
+                                            <span class="text-muted">{{ $savedDoc->original_name ?: basename($savedDoc->file_path) }}</span>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <a href="{{ asset('storage/' . $savedDoc->file_path) }}" target="_blank"
+                                               class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem;">Buka</a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:.75rem;"
+                                                    wire:click="deleteExistingSavedDocument({{ $savedDoc->id }})">Hapus</button>
+                                        </div>
+                                    </div>
+                                @endforeach
+
+                                @foreach ($extraDocumentsFromSession as $sIdx => $sDoc)
+                                    <div class="d-flex justify-content-between align-items-center border rounded px-2 py-1 mb-1 bg-light"
+                                         wire:key="qr-session-doc-{{ $sIdx }}">
+                                        <div class="small text-truncate me-2">
+                                            <span class="badge bg-info me-1">{{ $sDoc['document_name'] }}</span>
+                                            <span class="text-muted">{{ $sDoc['original_name'] ?: basename($sDoc['file_path']) }}</span>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <a href="{{ asset('storage/' . $sDoc['file_path']) }}" target="_blank"
+                                               class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem;">Buka</a>
+                                            <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:.75rem;"
+                                                    wire:click="removeSessionExtraDocument({{ $sIdx }})">Hapus</button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @foreach ($extraDocuments as $index => $extraDoc)
+                            <div class="border rounded p-2 mb-2" wire:key="qr-extra-upload-{{ $extraDoc['uid'] ?? $index }}">
+                                <div class="row g-2 align-items-start">
+                                    <div class="col-md-5">
+                                        <select class="form-control form-control-sm"
+                                                wire:model.live="extraDocuments.{{ $index }}.preset">
+                                            <option value="">-- Pilih Nama Dokumen --</option>
+                                            @foreach ($documentPresets as $presetOption)
+                                                <option value="{{ $presetOption }}">{{ $presetOption }}</option>
+                                            @endforeach
+                                            <option value="__custom__">Lainnya (Isi Manual)</option>
+                                        </select>
+                                        @error("extraDocuments.{$index}.preset")
+                                            <div class="text-danger small mt-1">{{ $message }}</div>
+                                        @enderror
+
+                                        @if (($extraDoc['preset'] ?? '') === '__custom__')
+                                            <input type="text" class="form-control form-control-sm mt-1"
+                                                   wire:model="extraDocuments.{{ $index }}.custom_name"
+                                                   placeholder="Tulis nama dokumen..." maxlength="100">
+                                            @error("extraDocuments.{$index}.custom_name")
+                                                <div class="text-danger small mt-1">{{ $message }}</div>
+                                            @enderror
+                                        @endif
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="file" class="form-control form-control-sm"
+                                               wire:model="extraDocuments.{{ $index }}.file"
+                                               accept=".pdf,.jpg,.jpeg,.png">
+                                        <div wire:loading wire:target="extraDocuments.{{ $index }}.file" class="text-info small mt-1">
+                                            <i class="fa fa-spinner fa-spin me-1"></i>Mengunggah...
+                                        </div>
+                                        @if (!empty($extraDoc['file']) && is_object($extraDoc['file']))
+                                            <div class="text-success small mt-1">
+                                                <i class="fa fa-check me-1"></i>{{ $extraDoc['file']->getClientOriginalName() }}
+                                            </div>
+                                        @endif
+                                        @error("extraDocuments.{$index}.file")
+                                            <div class="text-danger small mt-1">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-1 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                wire:click="removeExtraDocumentRow({{ $index }})" title="Hapus baris">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>

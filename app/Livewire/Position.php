@@ -103,10 +103,10 @@ class Position extends Component
                 $position->update([
                     'code' => $this->positioncode,
                     'name' => $this->position,
-                    'description' => $this->description,
-                    'department_id' => $this->department_id,
-                    'level_id' => $this->level_id,
-                    'status' => $this->status,
+                    'description' => $this->description ?: null,
+                    'department_id' => $this->department_id ?: null,
+                    'level_id' => $this->level_id ?: null,
+                    'status' => $this->status ?: null,
                 ]);
             }
             session()->flash('message', 'Data posisi berhasil diperbaharui.');
@@ -115,10 +115,10 @@ class Position extends Component
             ModelsPosition::create([
                 'code' => $this->positioncode,
                 'name' => $this->position,
-                'description' => $this->description,
-                'department_id' => $this->department_id,
-                'level_id' => $this->level_id,
-                'status' => $this->status,
+                'description' => $this->description ?: null,
+                'department_id' => $this->department_id ?: null,
+                'level_id' => $this->level_id ?: null,
+                'status' => $this->status ?: null,
             ]);
             session()->flash('message', 'Data posisi berhasil disimpan.');
         }
@@ -152,6 +152,7 @@ class Position extends Component
     public function confirmDelete($id)
     {
         $this->deleteId = $id;
+        $this->dispatch('open-modal', 'modal-delete');
     }
 
     public function delete()
