@@ -158,8 +158,9 @@ class RoleMenuManager extends Component
                 'view-monthly-rekap-pangkat-matra'=> 'Rekap Pangkat Matra',
             ],
             'Admin' => [
-                'manage-users' => 'Menu Users',
-                'manage-roles' => 'Menu Roles & Permissions / Role Menu',
+                'manage-users'            => 'Menu Users',
+                'manage-role-permission'  => 'Menu Roles & Permissions',
+                'manage-role-menu'        => 'Menu Role Menu',
             ],
         ];
     }

@@ -84,9 +84,9 @@ Route::middleware(['auth'])->group(function () {
 
         // User Management
         Route::get('/users', Users::class)->middleware('permission:manage-users')->name('users');
-        Route::get('/roles-permissions', RolePermissionManager::class)->middleware('permission:manage-roles')->name('roles-permissions');
+        Route::get('/roles-permissions', RolePermissionManager::class)->middleware('permission:manage-role-permission')->name('roles-permissions');
         // New Role Menu management page
-        Route::get('/role-menu', \App\Livewire\RoleMenuManager::class)->middleware('permission:manage-roles')->name('role-menu');
+        Route::get('/role-menu', \App\Livewire\RoleMenuManager::class)->middleware('permission:manage-role-menu')->name('role-menu');
     });
 
     // QR Campaign — butuh izin manage-campaign

@@ -54,7 +54,7 @@
                         @endif
                     @endif
 
-                    @if($isAdmin || $hasPerm('manage-users|manage-roles'))
+                    @if($isAdmin || $hasPerm('manage-users|manage-role-permission|manage-role-menu'))
                     <li class="nav-label">Admin</li>
                     @if($isAdmin || $hasPerm('manage-users'))
                     <li>
@@ -64,13 +64,15 @@
                         </a>
                     </li>
                     @endif
-                    @if($isAdmin || $hasPerm('manage-roles'))
+                    @if($isAdmin || $hasPerm('manage-role-permission'))
                     <li>
                         <a href="{{ route('roles-permissions') }}">
                             <i class="fa fa-shield menu-icon"></i>
                             <span class="nav-text">Roles &amp; Permissions</span>
                         </a>
                     </li>
+                    @endif
+                    @if($isAdmin || $hasPerm('manage-role-menu'))
                     <li>
                         <a href="{{ route('role-menu') }}">
                             <i class="fa fa-list menu-icon"></i>
