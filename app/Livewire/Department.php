@@ -182,7 +182,7 @@ class Department extends Component
             'livewire.department',
             [
                 'headSlot' => 'Departments',
-                'departments' => $query->orderBy('id', 'desc')->paginate(5)
+                'departments' => $query->orderBy('id', 'asc')->paginate(5)
             ]
         );
     }
