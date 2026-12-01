@@ -149,14 +149,18 @@ class RoleMenuManager extends Component
                 'view-report-nomnyata'         => 'Nominatif Nyata Personel',
                 'edit-reports'                 => 'Edit / Export Laporan',
             ],
-            'Laporan Bulanan (Monthly Report)' => [
-                'view-monthly-110'                => 'Report 110.1 & 110 Matra',
-                'view-monthly-112'                => 'Report 112.1',
-                'view-monthly-210'                => 'Report 210 PNS',
-                'view-monthly-212'                => 'Report 212',
-                'view-monthly-rekap'              => 'Report Rekap',
-                'view-monthly-rekap-pangkat-matra'=> 'Rekap Pangkat Matra',
-            ],
+'Laporan Bulanan (Monthly Report)' => [
+                 'view-monthly-110'                => 'Report 110.1 & 110 Matra',
+                 'view-monthly-112'                => 'Report 112.1',
+                 'view-monthly-210'                => 'Report 210 PNS',
+                 'view-monthly-212'                => 'Report 212',
+                 'view-monthly-rekap'              => 'Report Rekap',
+                 'view-monthly-rekap-pangkat-matra'=> 'Rekap Pangkat Matra',
+             ],
+             'Master Rank' => [
+                 'view-master-rank' => 'Menu Master Rank',
+                 'export-master-rank' => 'Export Master Rank',
+             ],
             'Admin' => [
                 'manage-users'            => 'Menu Users',
                 'manage-role-permission'  => 'Menu Roles & Permissions',
