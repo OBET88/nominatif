@@ -620,7 +620,7 @@
                     @if ($viewingPersonel)
                         <div class="row mb-3 align-items-center">
                             <div class="col-auto">
-                                @if ($viewingPersonel->photo)
+                                @if ($viewingPersonel->photo && file_exists(storage_path('app/public/' . $viewingPersonel->photo)))
                                     <img src="{{ asset('storage/' . $viewingPersonel->photo) }}"
                                          alt="{{ $viewingPersonel->name }}"
                                          class="img-thumbnail rounded"
