@@ -42,6 +42,12 @@
                                 <span class="nav-text">Positions</span>
                             </a>
                         </li>
+                        <li>
+                            <a href="{{ route('rank-menu') }}">
+                                <i class="icon-badge menu-icon"></i>
+                                <span class="nav-text">Master Rank</span>
+                            </a>
+                        </li>
                         @endif
 
                         @if($hasPerm('manage-campaign'))

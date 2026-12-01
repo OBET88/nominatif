@@ -33,7 +33,7 @@
                     <div class="col-md-3">
                         <label>Kategori</label>
                         <select class="form-control"
-                                wire:model="category_id">
+                                wire:model.live="filterCategoryId">
                             <option value="">Semua Kategori</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -43,7 +43,7 @@
                     <div class="col-md-3">
                         <label>
                             <input type="checkbox" class="form-check-input"
-                                   wire:model="activeOnly">
+                                   wire:model.live="activeOnly">
                             Aktif Hanya
                         </label>
                     </div>
@@ -64,7 +64,7 @@
                     <div class="col">
                         <h4 class="card-title mb-0">
                             Master Rank {{ $ranks->total() }}
-                            <span class="text-muted small"> - Pagination: {{ $ranks->currentPage }} of {{ $ranks->lastPage() }}</span>
+                            <span class="text-muted small"> - Pagination: {{ $ranks->currentPage() }} of {{ $ranks->lastPage() }}</span>
                         </h4>
                     </div>
                     <div class="col-auto">
@@ -126,7 +126,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted py-5">
+                                    <td colspan="6" class="text-center text-muted py-5">
                                         <i class="fa fa-briefcase fa-2x mb-2 d-block text-secondary"></i>
                                         Belum ada data pangkat.<br>
                                         Klik <strong>Tambah Pangkat</strong> untuk menambah.

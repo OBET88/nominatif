@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Models\Category;
 use App\Models\Rank;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -10,28 +12,62 @@ class MasterRankMenu extends Component
 {
     use WithPagination;
 
-    public $search = '';
-    public $category_id = null; // Filter by category
-    public $activeOnly = true; // Only show active ranks
-
     protected $paginationTheme = 'bootstrap';
+    protected $listeners = ['modalClosed' => 'resetForm'];
+
+    #[Layout('components.layouts.app', [
+        'title' => 'Master Rank Menu',
+    ])]
+
+    // Filter
+    public $search = '';
+    public $filterCategoryId = '';
+    public $activeOnly = true;
+
+    // Form input
+    public $code = '';
+    public $name = '';
+    public $category_id = '';
+    public $active = 'Y';
+
+    public $isEdit = false;
+    public $rankId = null;
+    public $deleteId = null;
 
     public function mount()
     {
-        $this->resetPagination();
+        $this->resetForm();
+    }
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingFilterCategoryId()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingActiveOnly()
+    {
+        $this->resetPage();
     }
 
     public function query()
     {
-        $query = Rank::query();
+        $query = Rank::with('category');
 
         if ($this->search) {
-            $query->where('name', 'like', '%' . $this->search . '%')
-                  ->orWhere('code', 'like', '%' . $this->search . '%');
+            $search = $this->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('code', 'like', '%' . $search . '%');
+            });
         }
 
-        if ($this->category_id) {
-            $query->where('category_id', $this->category_id);
+        if ($this->filterCategoryId) {
+            $query->where('category_id', $this->filterCategoryId);
         }
 
         if ($this->activeOnly) {
@@ -39,6 +75,99 @@ class MasterRankMenu extends Component
         }
 
         return $query;
+    }
+
+    public function save()
+    {
+        $rules = [
+            'code' => 'required|string|max:50|unique:ranks,code,' . ($this->rankId ?? 'NULL'),
+            'name' => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
+            'active' => 'required|in:Y,N',
+        ];
+
+        $messages = [
+            'code.required' => 'Kode pangkat wajib diisi!',
+            'code.unique' => 'Kode pangkat sudah terdaftar!',
+            'name.required' => 'Nama pangkat wajib diisi!',
+            'category_id.required' => 'Kategori wajib dipilih!',
+            'category_id.exists' => 'Kategori yang dipilih tidak valid!',
+            'active.required' => 'Status wajib dipilih!',
+            'active.in' => 'Status harus Y atau N.',
+        ];
+
+        $this->validate($rules, $messages);
+
+        if ($this->isEdit && $this->rankId) {
+            $rank = Rank::find($this->rankId);
+            if ($rank) {
+                $rank->update([
+                    'code' => $this->code,
+                    'name' => $this->name,
+                    'category_id' => $this->category_id,
+                    'active' => $this->active,
+                ]);
+            }
+            session()->flash('message', 'Data pangkat berhasil diperbarui.');
+        } else {
+            Rank::create([
+                'code' => $this->code,
+                'name' => $this->name,
+                'category_id' => $this->category_id,
+                'active' => $this->active,
+            ]);
+            session()->flash('message', 'Data pangkat berhasil disimpan.');
+        }
+
+        $this->resetForm();
+    }
+
+    public function getOne($id)
+    {
+        $this->isEdit = true;
+        $this->rankId = $id;
+
+        $rank = Rank::find($id);
+        if ($rank) {
+            $this->code = $rank->code;
+            $this->name = $rank->name;
+            $this->category_id = $rank->category_id;
+            $this->active = $rank->active;
+        }
+    }
+
+    public function confirmDelete($id)
+    {
+        $this->deleteId = $id;
+        $this->dispatch('open-modal', 'modal-delete');
+    }
+
+    public function delete()
+    {
+        $rank = Rank::find($this->deleteId);
+        if ($rank) {
+            $rank->delete();
+            session()->flash('message', 'Data pangkat berhasil dihapus.');
+        } else {
+            session()->flash('message', 'Data pangkat tidak ditemukan.');
+        }
+
+        $this->resetForm();
+    }
+
+    public function resetForm()
+    {
+        $this->reset([
+            'code',
+            'name',
+            'category_id',
+            'isEdit',
+            'rankId',
+            'deleteId',
+        ]);
+        $this->active = 'Y';
+        $this->resetValidation();
+        $this->dispatch('close-modal');
     }
 
     public function exportExcel()
@@ -75,7 +204,7 @@ class MasterRankMenu extends Component
     public function render()
     {
         $ranks = $this->query()->paginate(10);
-        $categories = \App\Models\Category::all();
+        $categories = Category::all();
 
         return view('livewire.master-rank-menu', [
             'ranks' => $ranks,
