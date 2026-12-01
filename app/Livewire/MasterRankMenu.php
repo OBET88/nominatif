@@ -176,31 +176,10 @@ class MasterRankMenu extends Component
             abort(403, 'Anda tidak memiliki izin untuk export Master Rank.');
         }
 
-        $query = $this->query();
-        $masterRanks = $query->get();
-
-        // Prepare grand totals for export (similar to MasterRankExport)
-        $grandTotals = [
-            'dsp_ad' => $masterRanks->sum('dsp_ad'),
-            'male1' => $masterRanks->sum('male1'),
-            'female1' => $masterRanks->sum('female1'),
-            'nyata1' => $masterRanks->sum('nyata1'),
-            'plusminus1' => $masterRanks->sum('plusminus1'),
-            'dsp_al' => $masterRanks->sum('dsp_al'),
-            'male2' => $masterRanks->sum('male2'),
-            'female2' => $masterRanks->sum('female2'),
-            'nyata2' => $masterRanks->sum('nyata2'),
-            'plusminus2' => $masterRanks->sum('plusminus2'),
-            'dsp_au' => $masterRanks->sum('dsp_au'),
-            'male3' => $masterRanks->sum('male3'),
-            'female3' => $masterRanks->sum('female3'),
-            'nyata3' => $masterRanks->sum('nyata3'),
-            'plusminus3' => $masterRanks->sum('plusminus3'),
-            'tall' => $masterRanks->sum(fn($r) => ($r->nyata1 ?? 0) + ($r->nyata2 ?? 0) + ($r->nyata3 ?? 0)),
-        ];
+        $masterRanks = $this->query()->orderBy('id')->get();
 
         return \Maatwebsite\Excel\Facades\Excel::download(
-            new \App\Exports\MasterRankExport($masterRanks, $grandTotals),
+            new \App\Exports\MasterRankExport($masterRanks),
             'master-rank-menu.xlsx'
         );
     }
