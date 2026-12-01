@@ -626,10 +626,10 @@
                                          class="img-thumbnail rounded"
                                          style="width: 80px; height: 80px; object-fit: cover;">
                                 @else
-                                    <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted"
-                                         style="width: 80px; height: 80px;">
-                                        <i class="fa fa-user fa-2x"></i>
-                                    </div>
+                                    <img src="{{ asset('assets/images/avatar/avatar-square1.png') }}"
+                                         alt="{{ $viewingPersonel->name }}"
+                                         class="img-thumbnail rounded"
+                                         style="width: 80px; height: 80px; object-fit: cover;">
                                 @endif
                             </div>
                             <div class="col">
