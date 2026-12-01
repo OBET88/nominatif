@@ -82,7 +82,7 @@ class Personel extends Model
 
     public function gender()
     {
-        return $this->belongsTo(gender::class, 'gender_id');
+        return $this->belongsTo(Gender::class, 'gender_id');
     }
 
     public function documents()

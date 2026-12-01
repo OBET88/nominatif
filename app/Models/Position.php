@@ -45,7 +45,7 @@ class Position extends Model
     }
     public function gender()
     {
-        return $this->belongsTo(gender::class,'gender_id','id');
+        return $this->belongsTo(Gender::class,'gender_id','id');
         // return $this->belongsTo
     }
     
