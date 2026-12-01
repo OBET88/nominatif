@@ -2,7 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Models\category;
+use App\Models\Category;
 use App\Models\Rank;
 use App\Models\Personel;
 use Illuminate\Support\Facades\DB;

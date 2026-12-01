@@ -6,7 +6,7 @@ use App\Models\Religions;
 use App\Models\Department;
 use App\Models\Branch;
 use App\Models\Level;
-use App\Models\rank;
+use App\Models\Rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
 //use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Barryvdh\Snappy\Facades\SnappyPdf;

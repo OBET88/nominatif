@@ -5,7 +5,7 @@ namespace App\Livewire;
 use App\Exports\NominatifCustomExport;
 use App\Models\Branch;
 use App\Models\Department;
-use App\Models\gender as Gender;
+use App\Models\Gender;
 use App\Models\MaritalStatus;
 use App\Models\Rank;
 use App\Models\Religions;
