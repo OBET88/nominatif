@@ -135,6 +135,8 @@ class RoleMenuManager extends Component
                 'manage-marital-status' => 'Menu Marital Statuses',
                 'manage-departments'    => 'Menu Departments',
                 'manage-positions'      => 'Menu Positions',
+                'view-master-rank'      => 'Menu Master Rank',
+                'export-master-rank'    => 'Export Master Rank',
                 'manage-campaign'       => 'Menu QR Registrasi',
             ],
             'Personel & Aktivasi' => [
@@ -156,10 +158,6 @@ class RoleMenuManager extends Component
                  'view-monthly-212'                => 'Report 212',
                  'view-monthly-rekap'              => 'Report Rekap',
                  'view-monthly-rekap-pangkat-matra'=> 'Rekap Pangkat Matra',
-             ],
-             'Master Rank' => [
-                 'view-master-rank' => 'Menu Master Rank',
-                 'export-master-rank' => 'Export Master Rank',
              ],
             'Admin' => [
                 'manage-users'            => 'Menu Users',
