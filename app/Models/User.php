@@ -37,6 +37,10 @@ class User extends Authenticatable implements MustVerifyEmail
             throw new \InvalidArgumentException("Role '{$role}' tidak valid.");
         }
         $this->forceFill(['role' => $role])->save();
+
+        // Sinkronkan pula ke pivot Spatie (role_user) agar middleware
+        // permission:manage-* bisa menikmati relasi roles() bukan cuma kolom legacy.
+        $this->assignRole($role);
     }
 
     /**

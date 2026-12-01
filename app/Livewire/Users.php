@@ -26,7 +26,7 @@ class Users extends Component
     public $name = '';
     public $email = '';
     public $password = '';
-    public $password_confirm = '';
+    public $password_confirmation = '';
     public $role = 'user';
     public $is_active = true;
 
@@ -116,7 +116,7 @@ class Users extends Component
         $this->role = $user->role;
         $this->is_active = $user->is_active;
         $this->password = '';
-        $this->password_confirm = '';
+        $this->password_confirmation = '';
         $this->showModal = true;
     }
 
@@ -227,7 +227,7 @@ class Users extends Component
         $this->name = '';
         $this->email = '';
         $this->password = '';
-        $this->password_confirm = '';
+        $this->password_confirmation = '';
         $this->role = 'user';
         $this->is_active = true;
         $this->editingId = null;

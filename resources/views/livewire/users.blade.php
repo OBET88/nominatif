@@ -229,7 +229,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label class="form-label fw-semibold small">Konfirmasi Password</label>
-                                    <input type="password" wire:model="password_confirm" class="form-control"
+                                    <input type="password" wire:model="password_confirmation" class="form-control"
                                         placeholder="Ulangi password">
                                 </div>
                             </div>
