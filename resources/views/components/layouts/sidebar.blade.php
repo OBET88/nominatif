@@ -6,7 +6,7 @@
         <div class="nk-sidebar">
             <div class="nk-nav-scroll">
                 <ul class="metismenu" id="menu">
-                    @if($hasPerm('manage-religions|manage-marital-status|manage-departments|manage-positions|manage-campaign'))
+                    @if($hasPerm('manage-religions|manage-marital-status|manage-departments|manage-positions|view-master-rank|manage-campaign'))
                         <li class="nav-label">Menu</li>
                         @if($hasPerm('manage-religions'))
                         <li>
@@ -42,6 +42,9 @@
                                 <span class="nav-text">Positions</span>
                             </a>
                         </li>
+                        @endif
+
+                        @if($hasPerm('view-master-rank'))
                         <li>
                             <a href="{{ route('rank-menu') }}">
                                 <i class="icon-badge menu-icon"></i>

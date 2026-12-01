@@ -172,6 +172,10 @@ class MasterRankMenu extends Component
 
     public function exportExcel()
     {
+        if (!auth()->user()?->hasPermission('export-master-rank')) {
+            abort(403, 'Anda tidak memiliki izin untuk export Master Rank.');
+        }
+
         $query = $this->query();
         $masterRanks = $query->get();
 

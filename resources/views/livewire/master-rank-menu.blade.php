@@ -47,12 +47,14 @@
                             Aktif Hanya
                         </label>
                     </div>
+                    @if(auth()->user()?->hasPermission('export-master-rank'))
                     <div class="col-md-3">
                         <button type="button" class="btn btn-primary"
                                 wire:click="exportExcel">
                             <i class="fa fa-file-excel me-1"></i> Export Excel
                         </button>
                     </div>
+                    @endif
                 </div>
             </div>
         </div>

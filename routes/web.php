@@ -81,7 +81,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/marital-status', MaritalStatus::class)->middleware('permission:manage-marital-status')->name('maritalstatus');
         Route::get('/department', Department::class)->middleware('permission:manage-departments')->name('department');
         Route::get('/position', Position::class)->middleware('permission:manage-positions')->name('position');
-        Route::get('/rank-menu', \App\Livewire\MasterRankMenu::class)->middleware('permission:manage-positions')->name('rank-menu');
+        Route::get('/rank-menu', \App\Livewire\MasterRankMenu::class)->middleware('permission:view-master-rank')->name('rank-menu');
 
         // User Management
         Route::get('/users', Users::class)->middleware('permission:manage-users')->name('users');

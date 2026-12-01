@@ -253,6 +253,8 @@
                                             'view-monthly-212'                => 'Monthly: Report 212',
                                             'view-monthly-rekap'              => 'Monthly: Report Rekap',
                                             'view-monthly-rekap-pangkat-matra'=> 'Monthly: Rekap Pangkat Matra',
+                                            'view-master-rank'                => 'Menu: Master Rank',
+                                            'export-master-rank'              => 'Master Rank: Export Excel',
                                         ];
                                     @endphp
                                     @foreach($allPermissions as $perm)
