@@ -150,22 +150,7 @@ class MasterRankExport implements FromArray, WithStyles, ShouldAutoSize
                         $nyata_au     = $rank->nyata3pradapraka ?? '-';
                         $plusminus_au = $rank->plusminus3pradapraka ?? '-';
                     }
-                    // ==============================================
-                    // PANGKAT BIASA (default)
-                    // ==============================================
-                    else {
-                        $dsp_ad       = $rank->dsp_ad ?? '-';
-                        $nyata_ad     = $rank->nyata1 ?? '-';
-                        $plusminus_ad = $rank->plusminus1 ?? '-';
-                        
-                        $dsp_al       = $rank->dsp_al ?? '-';
-                        $nyata_al     = $rank->nyata2 ?? '-';
-                        $plusminus_al = $rank->plusminus2 ?? '-';
-                        
-                        $dsp_au       = $rank->dsp_au ?? '-';
-                        $nyata_au     = $rank->nyata3 ?? '-';
-                        $plusminus_au = $rank->plusminus3 ?? '-';
-                    }
+                    
                     // ==============================================
                     // PANGKAT BIASA (default)
                     // ==============================================
