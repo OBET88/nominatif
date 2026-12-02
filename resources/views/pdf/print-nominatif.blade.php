@@ -5,8 +5,8 @@
     <title>Rekap Nominatif</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; }
-        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
-        th, td { border: 1px solid #000; padding: 6px; text-align: left; }
+        table { border-collapse: separate; border-spacing: 0; border-top: 1px solid #000; border-left: 1px solid #000; width: 100%; margin-bottom: 20px; }
+        th, td { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 6px; text-align: left; }
         th { background: #f0f0f0; }
         .department-row { background: #ddd; font-weight: bold; }
     </style>

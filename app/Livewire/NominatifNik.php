@@ -7,7 +7,6 @@ use App\Models\Department;
 use App\Models\Branch;
 use App\Models\Level;
 use App\Models\Rank;
-// use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Livewire\Component;
 use App\Exports\NominatifNikExport;
@@ -99,13 +98,24 @@ class NominatifNik extends Component
             });
         });
 
-        $pdf = Pdf::loadView('pdf.print-nominatif', compact('departments'))
-            ->setPaper('a4', 'landscape');
+        return response()->streamDownload(function () use ($departments) {
+            $previousLimit = ini_get('memory_limit');
+            if ($previousLimit !== false && ini_parse_quantity($previousLimit) > 0
+                && ini_parse_quantity($previousLimit) < 512 * 1024 * 1024) {
+                ini_set('memory_limit', '512M');
+            }
 
-        return response()->streamDownload(
-            fn() => print($pdf->output()),
-            "nominatif.pdf"
-        );
+            try {
+                echo Pdf::loadView('pdf.print-nominatif', compact('departments'))
+                    ->setPaper('a4', 'landscape')
+                    ->setOption('isFontSubsettingEnabled', true)
+                    ->output();
+            } finally {
+                if ($previousLimit !== false && ini_get('memory_limit') !== $previousLimit) {
+                    ini_set('memory_limit', $previousLimit);
+                }
+            }
+        }, 'nominatif.pdf');
     }
 
         public function exportExcel()
