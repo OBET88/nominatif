@@ -35,7 +35,10 @@ return [
 
     'pdf' => [
         'enabled' => true,
-        'binary'  => '"C:\\Program Files\\wkhtmltopdf\\bin\\wkhtmltopdf.exe"',
+        'binary'  => escapeshellarg(env(
+            'WKHTML_PDF_BINARY',
+            PHP_OS_FAMILY === 'Windows' ? 'C:\\Program Files\\wkhtmltopdf\\bin\\wkhtmltopdf.exe' : 'wkhtmltopdf',
+        )),
         'timeout' => false,
         'options' => [],
         'env'     => [],

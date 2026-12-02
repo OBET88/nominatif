@@ -1,0 +1,1 @@
+/opt/cpanel/ea-php84/root/usr/bin/php artisan migrate
