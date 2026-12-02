@@ -47,13 +47,23 @@
                         </select>
                     </div>
                     <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Branch / Matra</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordBranchId">
-                            <option value="">Semua</option>
-                            @foreach ($branches as $branch)
-                                <option value="{{ $branch->id }}">{{ $branch->name }}</option>
-                            @endforeach
-                        </select>
+                        <details>
+                            <summary class="small font-weight-bold mb-2">
+                                Branch / Matra
+                                <span class="font-weight-normal text-muted">
+                                    {{ $keywordBranchIds ? count($keywordBranchIds) . ' dipilih' : 'Semua' }}
+                                </span>
+                            </summary>
+                            <div class="border rounded p-2">
+                                @foreach ($branches as $branch)
+                                    <div class="form-check">
+                                        <input id="custom-branch-{{ $branch->id }}" type="checkbox" class="form-check-input"
+                                               value="{{ $branch->id }}" wire:model.live="keywordBranchIds">
+                                        <label class="form-check-label small" for="custom-branch-{{ $branch->id }}">{{ $branch->name }}</label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </details>
                     </div>
                     <div class="form-group col-md-2">
                         <label class="small font-weight-bold">Pangkat</label>
@@ -69,13 +79,23 @@
                 {{-- Filter Baris 2 --}}
                 <div class="form-row">
                     <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Agama</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordReligion">
-                            <option value="">Semua</option>
-                            @foreach ($religions as $religion)
-                                <option value="{{ $religion->id }}">{{ $religion->name }}</option>
-                            @endforeach
-                        </select>
+                        <details>
+                            <summary class="small font-weight-bold mb-2">
+                                Agama
+                                <span class="font-weight-normal text-muted">
+                                    {{ $keywordReligionIds ? count($keywordReligionIds) . ' dipilih' : 'Semua' }}
+                                </span>
+                            </summary>
+                            <div class="border rounded p-2">
+                                @foreach ($religions as $religion)
+                                    <div class="form-check">
+                                        <input id="custom-religion-{{ $religion->id }}" type="checkbox" class="form-check-input"
+                                               value="{{ $religion->id }}" wire:model.live="keywordReligionIds">
+                                        <label class="form-check-label small" for="custom-religion-{{ $religion->id }}">{{ $religion->name }}</label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </details>
                     </div>
                     <div class="form-group col-md-2">
                         <label class="small font-weight-bold">Status Pernikahan</label>

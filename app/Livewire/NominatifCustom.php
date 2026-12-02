@@ -52,12 +52,12 @@ class NominatifCustom extends Component
     public $keywordNpwp = '';
     public $keywordBpjs = '';
     public $keywordDepartment = '';
-    public $keywordBranchId = '';
+    public array $keywordBranchIds = [];
     public $keywordRankId = '';
     public $keywordFilter = '';
 
     // Filter tambahan sesuai checklist
-    public $keywordReligion = '';
+    public array $keywordReligionIds = [];
     public $keywordMaritalStatus = '';
     public $keywordGender = '';
     public $keywordBloodType = '';
@@ -67,22 +67,26 @@ class NominatifCustom extends Component
     public $keywordJoinFrom = '';
     public $keywordJoinTo = '';
 
-    public function updatedKeywordBranchId($value): void
+    public function updatedKeywordBranchIds(): void
     {
-        if (!$value) {
-            return;
+        if ($this->keywordRankId && ! $this->availableRanks()->whereKey($this->keywordRankId)->exists()) {
+            $this->keywordRankId = '';
         }
+    }
 
-        $branch = Branch::find($value);
-        if ($branch && $branch->category_id && $this->keywordRankId) {
-            $valid = Rank::where('id', $this->keywordRankId)
-                ->where('active', 'Y')
-                ->where('category_id', $branch->category_id)
-                ->exists();
-            if (!$valid) {
-                $this->keywordRankId = '';
+    private function availableRanks()
+    {
+        $ranks = Rank::where('active', 'Y');
+
+        if ($this->keywordBranchIds) {
+            $categories = Branch::whereIn('id', $this->keywordBranchIds)->pluck('category_id');
+
+            if ($categories->isNotEmpty() && ! $categories->contains(null)) {
+                $ranks->whereIn('category_id', $categories->unique());
             }
         }
+
+        return $ranks;
     }
 
     public function selectAllColumns(): void
@@ -104,10 +108,10 @@ class NominatifCustom extends Component
             'keywordNpwp',
             'keywordBpjs',
             'keywordDepartment',
-            'keywordBranchId',
+            'keywordBranchIds',
             'keywordRankId',
             'keywordFilter',
-            'keywordReligion',
+            'keywordReligionIds',
             'keywordMaritalStatus',
             'keywordGender',
             'keywordBloodType',
@@ -176,9 +180,9 @@ class NominatifCustom extends Component
             || $this->keywordNik
             || $this->keywordNpwp
             || $this->keywordBpjs
-            || $this->keywordReligion
+            || $this->keywordReligionIds
             || $this->keywordRankId
-            || $this->keywordBranchId
+            || $this->keywordBranchIds
             || $this->keywordMaritalStatus
             || $this->keywordGender
             || $this->keywordBloodType
@@ -207,14 +211,14 @@ class NominatifCustom extends Component
         if ($this->keywordBpjs) {
             $query->where('no_bpjs', 'like', '%' . $this->keywordBpjs . '%');
         }
-        if ($this->keywordReligion) {
-            $query->where('religion_id', $this->keywordReligion);
+        if ($this->keywordReligionIds) {
+            $query->whereIn('religion_id', $this->keywordReligionIds);
         }
         if ($this->keywordRankId) {
             $query->where('rank_id', $this->keywordRankId);
         }
-        if ($this->keywordBranchId) {
-            $query->where('branch_id', $this->keywordBranchId);
+        if ($this->keywordBranchIds) {
+            $query->whereIn('branch_id', $this->keywordBranchIds);
         }
         if ($this->keywordMaritalStatus) {
             $query->where('marital_status_id', $this->keywordMaritalStatus);
@@ -352,14 +356,6 @@ class NominatifCustom extends Component
 
     public function render()
     {
-        $ranksQuery = Rank::where('active', 'Y');
-        if ($this->keywordBranchId) {
-            $branch = Branch::find($this->keywordBranchId);
-            if ($branch && $branch->category_id) {
-                $ranksQuery->where('category_id', $branch->category_id);
-            }
-        }
-
         return view('livewire.nominatif-custom', [
             'headSlot' => 'Nominatif Custom',
             'columnOptions' => self::COLUMN_OPTIONS,
@@ -367,7 +363,7 @@ class NominatifCustom extends Component
             'departments' => $this->baseQuery()->get(),
             'allDepartments' => Department::all(),
             'religions' => Religions::all(),
-            'ranks' => $ranksQuery->get(),
+            'ranks' => $this->availableRanks()->get(),
             'branches' => Branch::all(),
             'maritalStatuses' => MaritalStatus::all(),
             'genders' => Gender::all(),
