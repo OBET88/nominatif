@@ -229,7 +229,7 @@
                             <select class="form-control" wire:model="department_id">
                                 <option value="">Pilih Departemen</option>
                                 @foreach ($departments as $department)
-                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                    <option value="{{ $department->id }}">{{ $department->name }}{{ $department->alias1 ? ' - ' . $department->alias1 : '' }}{{ $department->alias2 ? ' - ' . $department->alias2 : '' }}{{ $department->alias3 ? ' - ' . $department->alias3 : '' }}</option>
                                 @endforeach
                             </select>
                             @error('department_id') <span class="text-danger small">{{ $message }}</span> @enderror
