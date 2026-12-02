@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,6 +17,43 @@ class Rank extends Model
         'category_id' // Foreign key to categories table
     ];
 
+
+    public const CPNS_RANKS = ['I/a', 'II/a', 'II/c', 'III/a', 'III/b', 'III/c'];
+
+    private const PPPK_EDUCATION = [
+        'PPPK-I' => 'SD sederajat',
+        'PPPK-IV' => 'SMP sederajat',
+        'PPPK-V' => 'SMA/SMK/D1 sederajat',
+        'PPPK-VI' => 'D2',
+        'PPPK-VII' => 'D3',
+        'PPPK-IX' => 'S1/D4',
+        'PPPK-X' => 'S2/Profesi',
+        'PPPK-XI' => 'S3',
+    ];
+
+    public function selectionLabel(): string
+    {
+        $education = self::PPPK_EDUCATION[$this->code] ?? null;
+
+        return $education ? "{$this->name} — $education" : $this->name;
+    }
+
+    public function scopeForBranch(Builder $query, ?Branch $branch): Builder
+    {
+        $query->where('category_id', $branch?->category_id)->whereNotNull('category_id');
+
+        return match (strtoupper(trim($branch?->name ?? ''))) {
+            'PPPK' => $query->where('code', 'like', 'PPPK-%'),
+            'CPNS' => $query->where('code', 'not like', 'PPPK-%')->whereIn('name', self::CPNS_RANKS),
+            default => $query->where('code', 'not like', 'PPPK-%'),
+        };
+    }
+
+    public static function selectableForBranch(?Branch $branch, ?int $savedRankId = null): Builder
+    {
+        return static::query()->forBranch($branch)
+            ->where(fn ($query) => $query->where('active', 'Y')->orWhere('id', $savedRankId));
+    }
 
     public function personels()
     {

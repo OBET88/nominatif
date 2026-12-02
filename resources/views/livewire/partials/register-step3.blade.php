@@ -21,7 +21,7 @@
                     <select class="form-control @error('rank') is-invalid @enderror" id="rank" wire:model="rank">
                         <option value="">Pilih</option>
                         @foreach ($ranks as $rank)
-                            <option value="{{ $rank->id }}">{{ $rank->name }}</option>
+                            <option value="{{ $rank->id }}">{{ $rank->selectionLabel() }}</option>
                         @endforeach
                     </select>
                     @error('rank') <div class="invalid-feedback">{{ $message }}</div> @enderror

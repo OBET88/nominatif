@@ -129,20 +129,12 @@ class Personel extends Component
 
     public function updatedBranchId($value): void
     {
-        $categoryId = $value ? Branch::find($value)?->category_id : null;
+        $branch = $value ? Branch::find($value) : null;
 
-        if ($this->rank && ! $this->ranksForBranchCategory($categoryId)->whereKey($this->rank)->exists()) {
+        if ($this->rank && ! Rank::selectableForBranch($branch)->whereKey($this->rank)->exists()) {
             $this->reset('rank');
         }
         $this->resetValidation('rank');
-    }
-
-    private function ranksForBranchCategory(?int $categoryId, ?int $savedRankId = null)
-    {
-        return Rank::query()
-            ->where('category_id', $categoryId)
-            ->whereNotNull('category_id')
-            ->where(fn ($query) => $query->where('active', 'Y')->orWhere('id', $savedRankId));
     }
 
     public function importExcel()
@@ -163,7 +155,7 @@ class Personel extends Component
     {
         $savedPersonel = $this->isEdit && $this->personelId ? ModelsPersonel::find($this->personelId) : null;
         $currentStrengthType = $savedPersonel?->strength_type;
-        $categoryId = $this->branch_id ? Branch::find($this->branch_id)?->category_id : null;
+        $branch = $this->branch_id ? Branch::find($this->branch_id) : null;
         $savedRankId = (string) $savedPersonel?->branch_id === (string) $this->branch_id
             ? $savedPersonel?->rank_id
             : null;
@@ -179,8 +171,8 @@ class Personel extends Component
             'date_of_birth' => 'required|date',
             'marital_status' => 'required|integer|exists:marital_statuses,id',
             'position' => 'required|integer|exists:positions,id|unique:personels,position_id',
-            'rank' => ['required', 'integer', function ($attribute, $value, $fail) use ($categoryId, $savedRankId) {
-                if (! $this->ranksForBranchCategory($categoryId, $savedRankId)->whereKey($value)->exists()) {
+            'rank' => ['bail', 'required', 'integer', function ($attribute, $value, $fail) use ($branch, $savedRankId) {
+                if (! Rank::selectableForBranch($branch, $savedRankId)->whereKey($value)->exists()) {
                     $fail('Pangkat tidak sesuai dengan kategori Branch yang dipilih.');
                 }
             }],
@@ -476,8 +468,7 @@ class Personel extends Component
             $this->religion_id = $personel->religion_id;
             $this->marital_status = $personel->marital_status_id;
             $this->photo = $personel->photo;
-            $categoryId = $personel->branch?->category_id;
-            $this->rank = $this->ranksForBranchCategory($categoryId, $personel->rank_id)
+            $this->rank = Rank::selectableForBranch($personel->branch, $personel->rank_id)
                 ->whereKey($personel->rank_id)->value('id');
             $this->position = $personel->position_id;
             $this->actual_department = $personel->actual_department_id;
@@ -713,7 +704,7 @@ class Personel extends Component
             ? $editingPersonel?->rank_id
             : null;
         $ranks = $selectedBranch?->category_id
-            ? $this->ranksForBranchCategory($selectedBranch->category_id, $savedRankId)->orderBy('id')->get()
+            ? Rank::selectableForBranch($selectedBranch, $savedRankId)->orderBy('id')->get()
             : collect();
 
         $viewingPersonel = $this->viewPersonelId

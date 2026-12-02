@@ -404,15 +404,23 @@ class PublicRegister extends Component
         }
     }
 
-    public function updatedBranchId($value)
+    public function updatedBranchId($value): void
     {
-        // Reset rank dan position saat branch berubah.
-        // Jika data sudah ter-hydrate dari session/DB (rank & position sudah terisi),
-        // jangan reset — biarkan user pilih ulang kalau mau.
-        if ($this->rank === '' && $this->position === '') {
-            $this->rank_search = '';
-            $this->position_search = '';
+        $branch = $value ? Branch::find($value) : null;
+        if ($this->rank && ! $this->registrationRanks($branch)->whereKey($this->rank)->exists()) {
+            $this->rank = '';
         }
+        $this->rank_search = '';
+        $this->position_search = '';
+    }
+
+    private function registrationRanks(?Branch $branch)
+    {
+        $savedRankId = $branch && (string) $this->existingPersonel?->branch_id === (string) $branch->id
+            ? $this->existingPersonel?->rank_id
+            : null;
+
+        return Rank::selectableForBranch($branch, $savedRankId);
     }
 
     public function nextStep()
@@ -462,6 +470,7 @@ class PublicRegister extends Component
     public function selectBranch($branchId)
     {
         $this->branch_id = $branchId;
+        $this->updatedBranchId($branchId);
         $this->branch_search = '';
     }
 
@@ -537,8 +546,13 @@ class PublicRegister extends Component
             'date_of_joining' => $this->date_of_joining,
         ]);
         
+        $branch = $this->branch_id ? Branch::find($this->branch_id) : null;
         $rules = [
-            'rank' => 'required|integer|exists:ranks,id',
+            'rank' => ['bail', 'required', 'integer', function ($attribute, $value, $fail) use ($branch) {
+                if (! $this->registrationRanks($branch)->whereKey($value)->exists()) {
+                    $fail('Pangkat atau golongan tidak sesuai dengan Branch yang dipilih.');
+                }
+            }],
             'position' => 'required|integer|exists:positions,id',
             'actual_department' => 'required|integer|exists:departments,id',
             'date_of_joining' => 'required|date',
@@ -705,6 +719,16 @@ class PublicRegister extends Component
             }
 
             $sessionData = Session::get($this->sessionKey, []);
+            $branch = Branch::find($sessionData['branch_id'] ?? null);
+            if (empty($sessionData['rank']) || ! $this->registrationRanks($branch)->whereKey($sessionData['rank'])->exists()) {
+                DB::rollBack();
+                $this->step = 3;
+                $this->rank = '';
+                Session::forget($this->sessionKey . '.rank');
+                $this->addError('rank', 'Pilih pangkat atau golongan yang sesuai dengan Branch.');
+                return;
+            }
+
             $photoPath = Session::get($this->sessionKey . '_photo');
             $docPaths = Session::get($this->sessionKey . '_documents', []);
 
@@ -926,15 +950,8 @@ class PublicRegister extends Component
         // Get all branches with category
         $branches = Branch::with('category')->get();
         
-        // Filter ranks based on selected branch category
-        $ranks = Rank::where('active', 'Y');
-        if ($this->branch_id) {
-            $branch = Branch::find($this->branch_id);
-            if ($branch && $branch->category_id) {
-                $ranks->where('category_id', $branch->category_id);
-            }
-        }
-        $ranks = $ranks->get();
+        $branch = $branches->find($this->branch_id);
+        $ranks = $this->registrationRanks($branch)->orderBy('id')->get();
 
         // Filter positions based on selected branch
         $positions = Position::where('taken', 'N');

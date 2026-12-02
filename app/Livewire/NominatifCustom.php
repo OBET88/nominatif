@@ -80,10 +80,14 @@ class NominatifCustom extends Component
         $ranks = Rank::where('active', 'Y');
 
         if ($this->keywordBranchIds) {
-            $categories = Branch::whereIn('id', $this->keywordBranchIds)->pluck('category_id');
+            $branches = Branch::whereIn('id', $this->keywordBranchIds)->get();
 
-            if ($categories->isNotEmpty() && ! $categories->contains(null)) {
-                $ranks->whereIn('category_id', $categories->unique());
+            if ($branches->isNotEmpty() && $branches->every(fn (Branch $branch) => $branch->category_id !== null)) {
+                $ranks->where(function ($query) use ($branches) {
+                    foreach ($branches as $branch) {
+                        $query->orWhere(fn ($branchRanks) => $branchRanks->forBranch($branch));
+                    }
+                });
             }
         }
 

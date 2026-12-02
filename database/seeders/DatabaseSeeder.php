@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class, // Seeder for categories
             BranchSeeder::class, // Seeder for branches
             RankSeeder::class, // Seeder for ranks
+            PppkRankSeeder::class,
             GenderSeeder::class, //
             // PositionSeeder::class,                     
             // PersonelSeeder::class,

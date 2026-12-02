@@ -429,7 +429,7 @@
                                                 <option value="">{{ !$branch_id ? 'Pilih Branch dahulu' : (!$branchHasCategory ? 'Branch belum punya kategori' : ($ranks->isEmpty() ? 'Belum ada pangkat aktif' : 'Pilih Pangkat')) }}</option>
                                                 @foreach ($ranks as $rankItem)
                                                     <option value="{{ $rankItem->id }}" @selected((string) $rank === (string) $rankItem->id)>
-                                                        {{ $rankItem->name }}
+                                                        {{ $rankItem->selectionLabel() }}
                                                     </option>
                                                 @endforeach
                                             </select>

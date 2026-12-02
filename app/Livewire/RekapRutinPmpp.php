@@ -86,7 +86,7 @@ class RekapRutinPmpp extends Component
 
         $civilCounts = $counts->whereIn('branch_id', $civilBranches->values())->groupBy('branch_id');
         $civilRanks = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->orderBy('id')->get();
-        $civilDsp = $civilRanks->sum('dsp_pns');
+        $civilDsp = $civilRanks->reject(fn (Rank $rank) => str_starts_with($rank->code, 'PPPK-'))->sum('dsp_pns');
         $civilRows = collect(self::CIVIL_BRANCHES)->map(fn ($branch, $index) => $this->summarize(
             $civilCounts->get($civilBranches->get($branch), collect()),
             $branch,
@@ -126,13 +126,23 @@ class RekapRutinPmpp extends Component
             $branchCounts = $counts->get($branches->get($branch), collect());
             $rankCounts = $branchCounts->groupBy('rank_id');
 
-            $rows = $ranks->map(fn (Rank $rank) => $this->summarize(
+            $branchRanks = $ranks->filter(function (Rank $rank) use ($branch) {
+                $isPppk = str_starts_with($rank->code, 'PPPK-');
+
+                return match ($branch) {
+                    'PPPK' => $isPppk,
+                    'CPNS' => ! $isPppk && in_array($rank->name, Rank::CPNS_RANKS, true),
+                    default => ! $isPppk,
+                };
+            });
+
+            $rows = $branchRanks->map(fn (Rank $rank) => $this->summarize(
                 $rankCounts->get($rank->id, collect()),
                 $rank->name,
                 $branch === 'PNS' ? (int) $rank->dsp_pns : 0,
             ));
 
-            $unclassified = $branchCounts->whereNotIn('rank_id', $ranks->modelKeys());
+            $unclassified = $branchCounts->whereNotIn('rank_id', $branchRanks->modelKeys());
             if ($unclassified->isNotEmpty()) {
                 $rows->push($this->summarize($unclassified, 'Pangkat belum sesuai'));
             }
