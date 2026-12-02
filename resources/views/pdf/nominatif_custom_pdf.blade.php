@@ -8,8 +8,8 @@
         .header { text-align: center; margin-bottom: 12px; }
         .header h2, .header h4 { margin: 2px 0; }
         .header p { margin: 2px 0; font-size: 10px; color: #555; }
-        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
-        th, td { border: 1px solid #000; padding: 5px; text-align: left; }
+        table { border-collapse: separate; border-spacing: 0; border-top: 1px solid #000; border-left: 1px solid #000; width: 100%; margin-bottom: 20px; }
+        th, td { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 5px; text-align: left; }
         th { background: #f0f0f0; text-align: center; }
         .text-center { text-align: center; }
         .department-row { background: #ddd; font-weight: bold; }

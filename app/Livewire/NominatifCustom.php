@@ -2,6 +2,8 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\DownloadsReportPdf;
+
 use App\Exports\NominatifCustomExport;
 use App\Models\Branch;
 use App\Models\Department;
@@ -9,7 +11,6 @@ use App\Models\Gender;
 use App\Models\MaritalStatus;
 use App\Models\Rank;
 use App\Models\Religions;
-use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -17,6 +18,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class NominatifCustom extends Component
 {
+    use DownloadsReportPdf;
     #[Layout('components.layouts.app', [
         'title' => 'Nominatif Custom',
     ])]
@@ -318,12 +320,11 @@ class NominatifCustom extends Component
             });
         });
 
-        $pdf = PDF::loadView('pdf.nominatif_custom_pdf', compact('departments', 'selectedColumns', 'columnOptions'))
-            ->setPaper('a4', 'landscape');
-
-        return response()->streamDownload(
-            fn () => print($pdf->output()),
-            'nominatif-custom.pdf'
+        return $this->downloadReportPdf(
+            'pdf.nominatif_custom_pdf',
+            compact('departments', 'selectedColumns', 'columnOptions'),
+            'nominatif-custom.pdf',
+            memoryBudget: count($selectedColumns) > 1 ? 1024 : 512,
         );
     }
 

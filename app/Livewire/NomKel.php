@@ -2,19 +2,21 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\DownloadsReportPdf;
+
 use App\Models\Religions;
 use App\Models\Department;
 use App\Models\Branch;
 use App\Models\Level;
 use App\Models\Rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
-use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Livewire\Component;
 use App\Exports\NominatifKel;
 use Maatwebsite\Excel\Facades\Excel;
 
 class NomKel extends Component
 {
+    use DownloadsReportPdf;
 
     public $keywordNrp = '';
     public $keywordName = '';
@@ -99,13 +101,7 @@ class NomKel extends Component
             });
         });
 
-        $pdf = Pdf::loadView('pdf.nomkel_pdf', compact('departments'))
-            ->setPaper('a4', 'landscape');
-
-        return response()->streamDownload(
-            fn() => print($pdf->output()),
-            "nominatif-Keluarga.pdf"
-        );
+        return $this->downloadReportPdf('pdf.nomkel_pdf', compact('departments'), 'nominatif-Keluarga.pdf');
     }
 
         public function exportExcel()

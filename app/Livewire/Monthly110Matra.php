@@ -2,16 +2,18 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\DownloadsReportPdf;
+
 use App\Models\Rank;
 use App\Models\Personel;
 use App\Models\Branch;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Barryvdh\Snappy\Facades\SnappyPdf;
 
 class Monthly110Matra extends Component
 {
+    use DownloadsReportPdf;
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-112.1',
     ])]
@@ -268,19 +270,12 @@ class Monthly110Matra extends Component
     ];
 
 
-        $pdf = SnappyPdf::loadView('pdf.monthly110matra_pdf', [
+        return $this->downloadReportPdf('pdf.monthly110matra_pdf', [
         'rekapBranches'     => $branches,       // <-- nama ini dipakai di Blade
         'grandTotal'        => $grandTotal,     // <-- dipakai di Blade
         'totalKeseluruhan'  => $grandTotal,     // <-- atau $this->getTotalKeseluruhan() kalau mau terpisah
         'headSlot'          => 'Bentuk Pers-112.1',
-        ]);
-
-        // (opsional) set orientasi landscape / ukuran kertas
-        $pdf->setPaper('a4')->setOrientation('landscape');
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'rekap_pers_110.pdf');
+        ], 'rekap_pers_110.pdf');
     }
 
     public function render()
@@ -303,7 +298,7 @@ class Monthly110Matra extends Component
         'anak' => 0,
     ];
 
-    return view('livewire.monthly112', [
+    return view('livewire.monthly110matra', [
         'rekapBranches'     => $branches,       // <-- nama ini dipakai di Blade
         'grandTotal'        => $grandTotal,     // <-- dipakai di Blade
         'totalKeseluruhan'  => $grandTotal,     // <-- atau $this->getTotalKeseluruhan() kalau mau terpisah

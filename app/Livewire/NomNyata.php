@@ -2,20 +2,21 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\DownloadsReportPdf;
+
 use App\Models\Religions;
 use App\Models\Department;
 use App\Models\Branch;
 use App\Models\Level;
 use App\Models\Rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
-//use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
-use Barryvdh\Snappy\Facades\SnappyPdf;
 use Livewire\Component;
 use App\Exports\NominatifNyataExport;
 use Maatwebsite\Excel\Facades\Excel;
 
 class NomNyata extends Component
 {
+    use DownloadsReportPdf;
 
 public $keywordDepartmentActualId = '';
 public $keywordReligion = '';
@@ -102,30 +103,14 @@ private function baseQuery()
     {
     
 
-        $pdf = SnappyPdf::loadView('pdf.nom-nyata_pdf', [
+        return $this->downloadReportPdf('pdf.nom-nyata_pdf', [
              'headSlot' => 'Nominatif Nyata',
             'departments' => $this->baseQuery()->get(),
             'actualDepartments' => Department::all(),
             'religions' => Religions::all(),
             'ranks' => Rank::all(),
             'branches' => Branch::all(),
-        ]);
-
-        // (opsional) set orientasi landscape / ukuran kertas
-        $pdf->setPaper('a4')
-            ->setOption('margin-top', 10)
-            ->setOption('margin-bottom', 10)
-            ->setOption('encoding', 'UTF-8')
-            ->setOption('footer-right', "Halaman [page] dari [toPage]")
-            ->setOption('footer-font-size', 8)
-            ->setOrientation('landscape')
-            ->setOption('disable-smart-shrinking', true)
-            ->setOption('no-stop-slow-scripts', true)
-            ->setOption('enable-local-file-access', true); // 🔥 WAJIB
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'Nominatif Nyata.pdf');
+        ], 'Nominatif Nyata.pdf', pageNumbers: true);
     }
 
     /**

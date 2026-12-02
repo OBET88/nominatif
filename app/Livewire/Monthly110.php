@@ -2,17 +2,19 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\DownloadsReportPdf;
+
 use App\Models\Rank;
 use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Barryvdh\Snappy\Facades\SnappyPdf;
 use App\Exports\Monthly110Export;
 use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly110 extends Component
 {
+    use DownloadsReportPdf;
     use FiltersReportStrengthTypes;
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-110.1',
@@ -165,19 +167,12 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             $rekapRanks = $this->buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren);
             $grandTotals = $this->getGrandTotals($rekapRanks);
 
-        $pdf = SnappyPdf::loadView('pdf.monthly110_pdf', [
+        return $this->downloadReportPdf('pdf.monthly110_pdf', [
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
             'headSlot'   => 'Bentuk Pers-110.1',
             'filterLabel' => $this->filterLabel(),
-        ]);
-
-        // (opsional) set orientasi landscape / ukuran kertas
-        $pdf->setPaper('a4')->setOrientation('landscape');
-
-        return response()->streamDownload(function () use ($pdf) {
-            echo $pdf->output();
-        }, 'rekap_pers_110.pdf');
+        ], 'rekap_pers_110.pdf');
     }
 
 

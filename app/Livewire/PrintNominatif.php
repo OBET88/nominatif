@@ -2,13 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\DownloadsReportPdf;
 use App\Models\Religions;
 use App\Models\Department;
 use App\Models\Branch;
 use App\Models\Level;
 use App\Models\Rank;
-// use Barryvdh\DomPDF\Facade\Pdf;
-use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
 use Livewire\Component;
 use App\Exports\NominatifExport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -16,6 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class PrintNominatif extends Component
 {
+    use DownloadsReportPdf;
 
     public $keywordNrp = '';
     public $keywordName = '';
@@ -100,13 +100,7 @@ class PrintNominatif extends Component
             });
         });
 
-        $pdf = Pdf::loadView('pdf.print-nominatif', compact('departments'))
-            ->setPaper('a4', 'landscape');
-
-        return response()->streamDownload(
-            fn() => print($pdf->output()),
-            "nominatif.pdf"
-        );
+        return $this->downloadReportPdf('pdf.print-nominatif', compact('departments'), 'nominatif.pdf');
     }
 
         public function exportExcel()
