@@ -36,12 +36,23 @@
         @endforeach
         @include('livewire.partials.rekap-rutin-pmpp-row', ['row' => $militaryTotal, 'rowClass' => 'table-danger'])
         <tr class="bg-light"><th colspan="14" scope="rowgroup" class="text-left">Pegawai Sipil</th></tr>
-        @foreach ($civilRows as $row)
-            @include('livewire.partials.rekap-rutin-pmpp-row', [
-                'row' => $row + ['dspRows' => $loop->first ? $civilRows->count() : 0],
-                'number' => $rowNumber++,
-            ])
-        @endforeach
+        @if ($civilSections->isNotEmpty())
+            @foreach ($civilSections as $section)
+                <tr class="bg-light"><th colspan="14" scope="rowgroup" class="text-left">{{ $section['label'] }}</th></tr>
+                @foreach ($section['rows'] as $row)
+                    @include('livewire.partials.rekap-rutin-pmpp-row', ['row' => $row, 'number' => $rowNumber++])
+                @endforeach
+                @include('livewire.partials.rekap-rutin-pmpp-row', ['row' => $section['subtotal'], 'rowClass' => 'bg-light'])
+            @endforeach
+        @else
+            @foreach ($civilRows as $row)
+                @include('livewire.partials.rekap-rutin-pmpp-row', [
+                    'row' => $row + ['dspRows' => $loop->first ? $civilRows->count() : 0],
+                    'number' => $rowNumber++,
+                ])
+            @endforeach
+        @endif
+        @include('livewire.partials.rekap-rutin-pmpp-row', ['row' => $civilTotal, 'rowClass' => 'table-warning'])
         @include('livewire.partials.rekap-rutin-pmpp-row', ['row' => $grandTotal, 'rowClass' => 'table-success'])
     </tbody>
 </table>

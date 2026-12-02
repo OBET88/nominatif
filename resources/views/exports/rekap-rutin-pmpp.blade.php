@@ -1,5 +1,5 @@
 <table>
-    <tr><th colspan="14">Rekapitulasi Kekuatan Prajurit Satker PMPP TNI</th></tr>
+    <tr><th colspan="14">Rekapitulasi Kekuatan Prajurit Satker PMPP TNI{{ $civilSections->isNotEmpty() ? " (Pangkat)" : "" }}</th></tr>
     <tr><td colspan="14">Dihitung: {{ $filterLabel }}</td></tr>
 </table>
 @include('livewire.partials.rekap-rutin-pmpp-table')

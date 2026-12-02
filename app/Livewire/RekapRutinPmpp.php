@@ -17,6 +17,12 @@ class RekapRutinPmpp extends Component
 {
     use DownloadsReportPdf, FiltersReportStrengthTypes;
 
+    protected const TITLE = 'Rekap Rutin PMPP';
+
+    protected const FILE_BASENAME = 'rekap-rutin-pmpp';
+
+    protected const SHOW_CIVIL_RANKS = false;
+
     private const CIVIL_BRANCHES = ['PNS', 'CPNS', 'PPPK'];
 
     public function render()
@@ -29,7 +35,7 @@ class RekapRutinPmpp extends Component
         return $this->downloadReportPdf(
             'pdf.rekap-rutin-pmpp',
             $this->reportData() + ['filterLabel' => $this->filterLabel()],
-            'rekap-rutin-pmpp.pdf',
+            static::FILE_BASENAME . '.pdf',
         );
     }
 
@@ -37,7 +43,7 @@ class RekapRutinPmpp extends Component
     {
         return Excel::download(
             new RekapRutinPmppExport($this->reportData() + ['filterLabel' => $this->filterLabel()]),
-            'rekap-rutin-pmpp.xlsx',
+            static::FILE_BASENAME . '.xlsx',
         );
     }
 
@@ -79,7 +85,8 @@ class RekapRutinPmpp extends Component
         }
 
         $civilCounts = $counts->whereIn('branch_id', $civilBranches->values())->groupBy('branch_id');
-        $civilDsp = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->sum('dsp_pns');
+        $civilRanks = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->orderBy('id')->get();
+        $civilDsp = $civilRanks->sum('dsp_pns');
         $civilRows = collect(self::CIVIL_BRANCHES)->map(fn ($branch, $index) => $this->summarize(
             $civilCounts->get($civilBranches->get($branch), collect()),
             $branch,
@@ -97,10 +104,45 @@ class RekapRutinPmpp extends Component
                 'subtotal' => $this->total($rows, "Jumlah $group"),
             ]),
             'officerTotal' => $this->total($militaryRows->whereIn('group', ['Pati', 'Pamen', 'Pama']), 'Jumlah PA'),
+            'reportTitle' => static::TITLE,
             'civilRows' => $civilRows,
+            'civilSections' => static::SHOW_CIVIL_RANKS
+                ? $this->civilRankSections($civilRanks, $civilBranches, $civilCounts, $civilRows)
+                : collect(),
+            'civilTotal' => $this->total($civilRows, 'Jumlah Pegawai Sipil'),
             'militaryTotal' => $this->total($militaryRows, 'Jumlah TNI'),
             'grandTotal' => $this->total($militaryRows->concat($civilRows), 'Jumlah Besar'),
         ];
+    }
+
+    private function civilRankSections(
+        Collection $ranks,
+        Collection $branches,
+        Collection $counts,
+        Collection $subtotals,
+    ): Collection {
+        return $subtotals->map(function (array $subtotal) use ($ranks, $branches, $counts) {
+            $branch = $subtotal['label'];
+            $branchCounts = $counts->get($branches->get($branch), collect());
+            $rankCounts = $branchCounts->groupBy('rank_id');
+
+            $rows = $ranks->map(fn (Rank $rank) => $this->summarize(
+                $rankCounts->get($rank->id, collect()),
+                $rank->name,
+                $branch === 'PNS' ? (int) $rank->dsp_pns : 0,
+            ));
+
+            $unclassified = $branchCounts->whereNotIn('rank_id', $ranks->modelKeys());
+            if ($unclassified->isNotEmpty()) {
+                $rows->push($this->summarize($unclassified, 'Pangkat belum sesuai'));
+            }
+
+            return [
+                'label' => $branch,
+                'rows' => $rows,
+                'subtotal' => ['label' => "Jumlah $branch"] + $subtotal,
+            ];
+        });
     }
 
     private function militaryRankRows(string $rank, string $group, Collection $counts, int $dsp): array

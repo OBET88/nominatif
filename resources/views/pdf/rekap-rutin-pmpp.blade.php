@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Rekap Rutin PMPP</title>
+    <title>{{ $reportTitle }}</title>
     <style>
         @page { margin: 11mm; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 8pt; }
@@ -20,7 +20,7 @@
     </style>
 </head>
 <body>
-    <h1>Rekapitulasi Kekuatan Prajurit Satker PMPP TNI</h1>
+    <h1>Rekapitulasi Kekuatan Prajurit Satker PMPP TNI{{ $civilSections->isNotEmpty() ? " (Pangkat)" : "" }}</h1>
     <p>Dihitung: {{ $filterLabel }}</p>
     @include('livewire.partials.rekap-rutin-pmpp-table')
     <p>* Jumlah anak mengikuti data personel. Status penerima tunjangan belum tercatat.</p>
