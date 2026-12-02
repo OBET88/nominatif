@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Rank;
 use App\Livewire\Concerns\FiltersReportStrengthTypes;
-use Barryvdh\Snappy\Facades\SnappyPdf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -172,19 +172,18 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
     $rekapRanks = $this->buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren);
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
-        $pdf = SnappyPdf::loadView('pdf.monthly210_pdf', [
+        $pdf = Pdf::loadView('pdf.monthly210_pdf', [
             'filterLabel' => $this->filterLabel(),
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
             'headSlot'   => 'Bentuk Pers-210',
         ]);
 
-        // (opsional) set orientasi landscape / ukuran kertas
-        $pdf->setPaper('a4')->setOrientation('landscape');
+        $pdf->setPaper('a4', 'landscape')->setOption('isFontSubsettingEnabled', true);
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'rekap_pers_210.pdf');
+        }, 'rekap_pers_210.pdf', ['Content-Type' => 'application/pdf']);
     }
 
 

@@ -8,7 +8,7 @@ use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Barryvdh\Snappy\Facades\SnappyPdf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\RekapPangkatMatraExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -694,19 +694,18 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
 
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
-        $pdf = SnappyPdf::loadView('pdf.rekap_pangkat_matra_pdf', [
+        $pdf = Pdf::loadView('pdf.rekap_pangkat_matra_pdf', [
             'filterLabel' => $this->filterLabel(),
              'rekapRanks' => $rekapRanks,
             'headSlot'   => 'Bentuk Pers-212',
             'grandTotals' => $grandTotals, // ✅ total keseluruhan
         ]);
 
-        // (opsional) set orientasi landscape / ukuran kertas
-        $pdf->setPaper('a4')->setOrientation('landscape');
+        $pdf->setPaper('a4', 'landscape')->setOption('isFontSubsettingEnabled', true);
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'rekap_pangkat_matra.pdf');
+        }, 'rekap_pangkat_matra.pdf', ['Content-Type' => 'application/pdf']);
     }
 
 

@@ -8,7 +8,7 @@ use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use Barryvdh\Snappy\Facades\SnappyPdf;
+use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\MonthlyRekapExport;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -56,7 +56,7 @@ $ranksPNS = Rank::where('category_id', 1)
     $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();   // branch < 3
     $branchPNS   = Branch::where('id', '>', 3)->orderBy('id')->get();  // branch >= 3
 
-        $pdf = SnappyPdf::loadView('pdf.monthlyRekap_pdf', [
+        $pdf = Pdf::loadView('pdf.monthlyRekap_pdf', [
             'filterLabel' => $this->filterLabel(),
             'ranksTNI'   => $ranksTNI,
             'ranksPNS'   => $ranksPNS,
@@ -66,12 +66,11 @@ $ranksPNS = Rank::where('category_id', 1)
             'headSlot'     => 'Rekap Bulanan',
         ]);
 
-        // (opsional) set orientasi landscape / ukuran kertas
-        $pdf->setPaper('a4')->setOrientation('landscape');
+        $pdf->setPaper('a4', 'landscape')->setOption('isFontSubsettingEnabled', true);
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->output();
-        }, 'monthlyRekap.pdf');
+        }, 'monthlyRekap.pdf', ['Content-Type' => 'application/pdf']);
     }
 
  
