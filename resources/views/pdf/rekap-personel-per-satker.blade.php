@@ -22,6 +22,7 @@
     @foreach ($departmentPages as $pageDepartments)
         <h1>{{ $reportHeading }}</h1>
         <p>Definitif · {{ $period }} · Kelompok satker {{ $loop->iteration }} dari {{ $loop->count }}</p>
+        <p>Dihitung: {{ $filterLabel }}</p>
         @include('livewire.partials.rekap-per-satker-table', ['selectedDepartments' => $pageDepartments])
         @unless ($loop->last)
             <div class="page-break"></div>

@@ -22,6 +22,7 @@
 <body>
     <h1>{{ $heading }}</h1>
     <p>Definitif · {{ $period }}</p>
+    <p>Dihitung: {{ $filterLabel }}</p>
     @include('livewire.partials.rekap-per-matra-table')
     <p>Angka pegawai sipil ditampilkan pada blok kolom pertama sesuai format rekap.</p>
 </body>

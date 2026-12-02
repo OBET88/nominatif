@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Exports\RekapPersonelPerMatraExport;
 use App\Livewire\Concerns\DownloadsReportPdf;
-use App\Models\Personel;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use App\Models\Rank;
 use App\Support\RekapDsp;
 use Illuminate\Support\Collection;
@@ -15,7 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 #[Layout('components.layouts.app', ['title' => 'Rekap Personel per Matra'])]
 class RekapPersonelPerMatra extends Component
 {
-    use DownloadsReportPdf;
+    use DownloadsReportPdf, FiltersReportStrengthTypes;
 
     protected const TITLE = 'Rekap Personel per Matra';
     protected const FILE_BASENAME = 'rekap-personel-per-matra';
@@ -31,17 +31,24 @@ class RekapPersonelPerMatra extends Component
 
     public function render()
     {
-        return view('livewire.rekap-personel-per-matra', $this->report());
+        return view('livewire.rekap-personel-per-matra', $this->report() + $this->strengthFilterData());
     }
 
     public function download()
     {
-        return $this->downloadReportPdf('pdf.rekap-personel-per-matra', $this->report(), static::FILE_BASENAME . '.pdf');
+        return $this->downloadReportPdf(
+            'pdf.rekap-personel-per-matra',
+            $this->report() + ['filterLabel' => $this->filterLabel()],
+            static::FILE_BASENAME . '.pdf',
+        );
     }
 
     public function exportExcel()
     {
-        return Excel::download(new RekapPersonelPerMatraExport($this->report()), static::FILE_BASENAME . '.xlsx');
+        return Excel::download(
+            new RekapPersonelPerMatraExport($this->report() + ['filterLabel' => $this->filterLabel()]),
+            static::FILE_BASENAME . '.xlsx',
+        );
     }
 
     private function report(): array
@@ -53,9 +60,8 @@ class RekapPersonelPerMatra extends Component
                 ? 4 - (int) $match[1]
                 : 4)->values();
         $civilRanks = $ranks->filter(fn (Rank $rank) => $rank->category->name === 'PNS');
-        $counts = Personel::query()
+        $counts = $this->countedPersonel(includePppk: true)
             ->join('branches', 'branches.id', '=', 'personels.branch_id')
-            ->where('personels.is_status', 'active')
             ->whereIn('branches.name', [...array_keys(self::MATRA), ...self::CIVIL])
             ->select('branches.name as branch', 'personels.rank_id')
             ->selectRaw('COUNT(*) AS actual, SUM(CASE WHEN personels.gender_id = 1 THEN 1 ELSE 0 END) AS male, SUM(CASE WHEN personels.gender_id = 2 THEN 1 ELSE 0 END) AS female')

@@ -12,9 +12,10 @@
             <div class="card-body">
                 <h4 class="card-title text-center">{{ $heading }}{{ $civilSections->isNotEmpty() ? " (Pangkat)" : "" }}</h4>
                 <p class="text-muted">Definitif · {{ $period }}</p>
+                @include('livewire.partials.report-strength-filter')
                 <div class="mb-3">
                     <button type="button" class="btn btn-danger" wire:click="download"
-                            wire:loading.attr="disabled" wire:target="download,exportExcel">
+                            wire:loading.attr="disabled" wire:target="download,exportExcel,strengthTypes">
                         <span wire:loading.remove wire:target="download">
                             <i class="fa fa-file-pdf-o mr-1" aria-hidden="true"></i> Download PDF
                         </span>
@@ -23,7 +24,7 @@
                         </span>
                     </button>
                     <button type="button" class="btn btn-success" wire:click="exportExcel"
-                            wire:loading.attr="disabled" wire:target="download,exportExcel">
+                            wire:loading.attr="disabled" wire:target="download,exportExcel,strengthTypes">
                         <span wire:loading.remove wire:target="exportExcel">
                             <i class="fa fa-file-excel-o mr-1" aria-hidden="true"></i> Export Excel
                         </span>

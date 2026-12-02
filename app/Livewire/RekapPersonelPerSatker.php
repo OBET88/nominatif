@@ -4,8 +4,8 @@ namespace App\Livewire;
 
 use App\Exports\RekapPersonelPerSatkerExport;
 use App\Livewire\Concerns\DownloadsReportPdf;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use App\Models\Department;
-use App\Models\Personel;
 use App\Models\Rank;
 use App\Support\RekapDsp;
 use Illuminate\Support\Collection;
@@ -16,7 +16,7 @@ use Maatwebsite\Excel\Facades\Excel;
 #[Layout('components.layouts.app', ['title' => 'Rekap Personel per Satker'])]
 class RekapPersonelPerSatker extends Component
 {
-    use DownloadsReportPdf;
+    use DownloadsReportPdf, FiltersReportStrengthTypes;
 
     protected const TITLE = 'Rekap Personel per Satker';
 
@@ -64,7 +64,7 @@ class RekapPersonelPerSatker extends Component
 
     public function render()
     {
-        return view('livewire.rekap-personel-per-satker', $this->reportData());
+        return view('livewire.rekap-personel-per-satker', $this->reportData() + $this->strengthFilterData());
     }
 
     public function download()
@@ -76,7 +76,10 @@ class RekapPersonelPerSatker extends Component
 
         return $this->downloadReportPdf(
             'pdf.rekap-personel-per-satker',
-            $report + ['departmentPages' => $report['selectedDepartments']->chunk(3)],
+            $report + [
+                'departmentPages' => $report['selectedDepartments']->chunk(3),
+                'filterLabel' => $this->filterLabel(),
+            ],
             static::FILE_BASENAME . '.pdf',
             renderTime: 120,
         );
@@ -89,7 +92,7 @@ class RekapPersonelPerSatker extends Component
             return;
         }
 
-        return Excel::download(new RekapPersonelPerSatkerExport($report), static::FILE_BASENAME . '.xlsx');
+        return Excel::download(new RekapPersonelPerSatkerExport($report + ['filterLabel' => $this->filterLabel()]), static::FILE_BASENAME . '.xlsx');
     }
 
     private function reportData(): array
@@ -106,10 +109,9 @@ class RekapPersonelPerSatker extends Component
             ->orderBy('id')->get();
         $pnsRanks = $civilRanks->reject(fn (Rank $rank) => str_starts_with($rank->code, 'PPPK-'));
 
-        $counts = Personel::query()
+        $counts = $this->countedPersonel(includePppk: true)
             ->join('positions', 'positions.id', '=', 'personels.position_id')
             ->join('branches', 'branches.id', '=', 'personels.branch_id')
-            ->where('personels.is_status', 'active')
             ->whereIn('positions.department_id', $selectedDepartments->modelKeys())
             ->whereIn('branches.name', [...self::MILITARY_BRANCHES, ...self::CIVIL_BRANCHES])
             ->select('positions.department_id', 'branches.name as branch_name', 'personels.rank_id')

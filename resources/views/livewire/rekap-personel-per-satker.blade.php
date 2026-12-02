@@ -13,6 +13,7 @@
             <div class="card-body">
                 <h4 class="card-title">{{ $reportHeading }}</h4>
                 <p class="text-muted">Definitif · {{ $period }}</p>
+                @include('livewire.partials.report-strength-filter')
                 <fieldset class="mb-3">
                     <legend class="h6">Departemen yang ditampilkan</legend>
                     <div class="mb-2">
@@ -32,7 +33,7 @@
                         @endforeach
                     </div>
                 </fieldset>
-                <div wire:loading wire:target="departmentIds,selectAllDepartments,clearDepartments" class="small text-muted mb-2" role="status">
+                <div wire:loading wire:target="strengthTypes,departmentIds,selectAllDepartments,clearDepartments" class="small text-muted mb-2" role="status">
                     Memuat rekap…
                 </div>
 
@@ -41,7 +42,7 @@
                 @else
                     <div class="mb-3">
                         <button type="button" class="btn btn-danger" wire:click="download"
-                                wire:loading.attr="disabled" wire:target="download,exportExcel,departmentIds,selectAllDepartments,clearDepartments">
+                                wire:loading.attr="disabled" wire:target="download,exportExcel,strengthTypes,departmentIds,selectAllDepartments,clearDepartments">
                             <span wire:loading.remove wire:target="download">
                                 <i class="fa fa-file-pdf-o mr-1" aria-hidden="true"></i> Download PDF
                             </span>
@@ -50,7 +51,7 @@
                             </span>
                         </button>
                         <button type="button" class="btn btn-success" wire:click="exportExcel"
-                                wire:loading.attr="disabled" wire:target="download,exportExcel,departmentIds,selectAllDepartments,clearDepartments">
+                                wire:loading.attr="disabled" wire:target="download,exportExcel,strengthTypes,departmentIds,selectAllDepartments,clearDepartments">
                             <span wire:loading.remove wire:target="exportExcel">
                                 <i class="fa fa-file-excel-o mr-1" aria-hidden="true"></i> Export Excel
                             </span>
