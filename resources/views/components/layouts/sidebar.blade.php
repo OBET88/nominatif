@@ -185,19 +185,31 @@
                     </li>
                     @endif
 
-                    @if($hasPerm('view-rekap-rutin-pmpp'))
+                    @if($hasPerm('view-rekap-rutin-pmpp|view-rekap-rutin-pmpp-pangkat|view-rekap-personel-per-satker|view-rekap-personel-per-satker-pangkat|view-rekap-personel-per-matra|view-rekap-personel-per-matra-pangkat'))
                     <li class="nav-label">Rekapitulasi</li>
                     <li>
                         <a class="has-arrow" href="javascript:void()" aria-expanded="false">
                             <i class="icon-speedometer menu-icon"></i><span class="nav-text">Rekap</span>
                         </a>
                         <ul aria-expanded="false">
+                            @if($hasPerm('view-rekap-rutin-pmpp'))
                             <li><a href="{{ route('rekap-rutin-pmpp') }}">Rekap Rutin PMPP</a></li>
+                            @endif
+                            @if($hasPerm('view-rekap-rutin-pmpp-pangkat'))
                             <li><a href="{{ route('rekap-rutin-pmpp-pangkat') }}">Rekap Rutin PMPP (Pangkat)</a></li>
+                            @endif
+                            @if($hasPerm('view-rekap-personel-per-satker'))
                             <li><a href="{{ route('rekap-personel-per-satker') }}">Rekap Personel per Satker</a></li>
+                            @endif
+                            @if($hasPerm('view-rekap-personel-per-satker-pangkat'))
                             <li><a href="{{ route('rekap-personel-per-satker-pangkat') }}">Rekap Personel per Satker (Pangkat)</a></li>
+                            @endif
+                            @if($hasPerm('view-rekap-personel-per-matra'))
                             <li><a href="{{ route('rekap-personel-per-matra') }}">Rekap Personel per Matra</a></li>
+                            @endif
+                            @if($hasPerm('view-rekap-personel-per-matra-pangkat'))
                             <li><a href="{{ route('rekap-personel-per-matra-pangkat') }}">Rekap Personel per Matra (Pangkat)</a></li>
+                            @endif
                         </ul>
                     </li>
                     @endif

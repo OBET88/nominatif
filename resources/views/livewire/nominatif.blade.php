@@ -101,6 +101,14 @@
                                         
                                     </button>
 
+                                <details class="mt-3">
+                                    <summary class="font-weight-bold"><i class="fa fa-qrcode" aria-hidden="true"></i> QR Unduh Nominatif Terisi</summary>
+                                    <p class="small text-muted mt-2 mb-2">Pindai untuk mengunduh PDF atau Excel terbaru. Login dan izin Nominatif diperlukan.</p>
+                                    <div id="nominatif-filled-qr" wire:ignore data-url="{{ route('nominatif.download-filled') }}"
+                                         role="img" aria-label="QR unduh nominatif terisi"></div>
+                                    <a class="d-inline-block mt-2" href="{{ route('nominatif.download-filled') }}">{{ route('nominatif.download-filled') }}</a>
+                                </details>
+
 
                                 
 
@@ -223,4 +231,15 @@
         th { background: #f0f0f0; }
         .department-row { background: #ddd; font-weight: bold; }
     </style>  
+@pushOnce('scripts')
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const target = document.getElementById('nominatif-filled-qr');
+        if (target && window.QRCode) {
+            new window.QRCode(target, { text: target.dataset.url, width: 180, height: 180 });
+        }
+    });
+</script>
+@endPushOnce
 </div>

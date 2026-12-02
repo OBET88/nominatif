@@ -24,6 +24,11 @@ class RekapPersonelPerMatra extends Component
     private const MATRA = ['TNI AD' => 'dsp_ad', 'TNI AL' => 'dsp_al', 'TNI AU' => 'dsp_au'];
     private const CIVIL = ['PNS', 'CPNS', 'PPPK'];
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('view-' . static::FILE_BASENAME), 403);
+    }
+
     public function render()
     {
         return view('livewire.rekap-personel-per-matra', $this->report());

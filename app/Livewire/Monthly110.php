@@ -210,11 +210,25 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
     $rekapRanks = $this->buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren);
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
+        $maritalCounts = $rekapMarital
+            ->whereIn('rank_id', $ranks->modelKeys())
+            ->whereIn('gender_id', [1, 2])
+            ->groupBy('marital_status_id');
+        $maritalLabels = [1 => 'Belum menikah', 2 => 'Menikah', 3 => 'Cerai hidup', 4 => 'Cerai mati'];
+        $maritalDistribution = collect($maritalLabels)->mapWithKeys(
+            fn ($label, $id) => [$label => $maritalCounts->get($id, collect())->sum('total')]
+        );
+        $classifiedMarital = $maritalDistribution->sum();
+        if ($classifiedMarital < $grandTotals->total_all) {
+            $maritalDistribution->put('Status belum diisi', $grandTotals->total_all - $classifiedMarital);
+        }
+
         return view('livewire.monthly110', [
             ...$this->strengthFilterData(),
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
             'headSlot'   => 'Bentuk Pers-110.1',
+            'maritalDistribution' => $maritalDistribution,
         ]);
     }
 }

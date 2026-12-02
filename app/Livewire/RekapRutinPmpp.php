@@ -26,6 +26,11 @@ class RekapRutinPmpp extends Component
 
     private const CIVIL_BRANCHES = ['PNS', 'CPNS', 'PPPK'];
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('view-' . static::FILE_BASENAME), 403);
+    }
+
     public function render()
     {
         return view('livewire.rekap-rutin-pmpp', $this->reportData() + $this->strengthFilterData());

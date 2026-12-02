@@ -147,7 +147,7 @@ class RoleMenuManager extends Component
             'Laporan (Report)' => [
                 'view-report-nominatif-nik'    => 'Nominatif NIK',
                 'view-report-nominatif-custom' => 'Nominatif Custom',
-                'view-report-nominatif'        => 'Nominatif Rutin',
+                'view-report-nominatif'        => 'Nominatif Rutin dan QR Unduh Terisi',
                 'view-report-keluarga'         => 'Nominatif Keluarga',
                 'view-report-nomnyata'         => 'Nominatif Nyata Personel',
                 'edit-reports'                 => 'Edit / Export Laporan',
@@ -162,6 +162,11 @@ class RoleMenuManager extends Component
              ],
             'Rekapitulasi' => [
                 'view-rekap-rutin-pmpp' => 'Rekap Rutin PMPP',
+                'view-rekap-rutin-pmpp-pangkat' => 'Rekap Rutin PMPP (Pangkat)',
+                'view-rekap-personel-per-satker' => 'Rekap Personel per Satker',
+                'view-rekap-personel-per-satker-pangkat' => 'Rekap Personel per Satker (Pangkat)',
+                'view-rekap-personel-per-matra' => 'Rekap Personel per Matra',
+                'view-rekap-personel-per-matra-pangkat' => 'Rekap Personel per Matra (Pangkat)',
             ],
             'Admin' => [
                 'manage-users'            => 'Menu Users',

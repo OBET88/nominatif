@@ -97,7 +97,7 @@ class Login extends Component
 
         Auth::user()->update(['last_login_at' => now()]); // optional: track last login
 
-        return redirect()->route('dashboard');
+        return redirect()->intended(route('dashboard'));
     }
 
 

@@ -57,6 +57,11 @@ class RekapPersonelPerSatker extends Component
         $this->departmentIds = [];
     }
 
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('view-' . static::FILE_BASENAME), 403);
+    }
+
     public function render()
     {
         return view('livewire.rekap-personel-per-satker', $this->reportData());

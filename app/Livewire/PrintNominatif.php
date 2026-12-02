@@ -17,6 +17,8 @@ class PrintNominatif extends Component
 {
     use DownloadsReportPdf;
 
+    protected const FILLED_ONLY = false;
+
     public $keywordNrp = '';
     public $keywordName = '';
     public $keywordReligion = '';
@@ -28,6 +30,12 @@ class PrintNominatif extends Component
 
     private function baseQuery()
     {
+        if (static::FILLED_ONLY) {
+            return Department::whereHas('position.personel')->with([
+                'position' => fn ($query) => $query->whereHas('personel')->with(['personel.branch', 'personel.rank.category']),
+            ]);
+        }
+
         return Department::with([
             'position' => function ($q) {
                 if ($this->keywordFilter === 'filled') {

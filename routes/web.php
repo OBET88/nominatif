@@ -122,6 +122,8 @@ Route::middleware(['auth'])->group(function () {
     // Laporan (report + monthly) — izin granular per menu
     Route::prefix('report')->group(function () {
         Route::get('/nominatif', PrintNominatif::class)->middleware('permission:view-report-nominatif')->name('nominatif');
+        Route::get('/nominatif/unduh-terisi', \App\Livewire\PrintNominatifFilled::class)
+            ->middleware('permission:view-report-nominatif')->name('nominatif.download-filled');
         Route::get('/nominatif-nik', NominatifNik::class)->middleware('permission:view-report-nominatif-nik')->name('nominatifnik');
         Route::get('/nominatif-custom', NominatifCustom::class)->middleware('permission:view-report-nominatif-custom')->name('nominatifcustom');
         Route::get('/keluarga', NomKel::class)->middleware('permission:view-report-keluarga')->name('nomkel');
@@ -132,19 +134,19 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-rutin-pmpp');
 
     Route::get('/rekapitulasi/rutin-pmpp-pangkat', \App\Livewire\RekapRutinPmppPangkat::class)
-        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-rutin-pmpp-pangkat');
+        ->middleware('permission:view-rekap-rutin-pmpp-pangkat')->name('rekap-rutin-pmpp-pangkat');
 
     Route::get('/rekapitulasi/personel-per-satker', \App\Livewire\RekapPersonelPerSatker::class)
-        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-satker');
+        ->middleware('permission:view-rekap-personel-per-satker')->name('rekap-personel-per-satker');
 
     Route::get('/rekapitulasi/personel-per-satker-pangkat', \App\Livewire\RekapPersonelPerSatkerPangkat::class)
-        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-satker-pangkat');
+        ->middleware('permission:view-rekap-personel-per-satker-pangkat')->name('rekap-personel-per-satker-pangkat');
 
     Route::get('/rekapitulasi/personel-per-matra', \App\Livewire\RekapPersonelPerMatra::class)
-        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-matra');
+        ->middleware('permission:view-rekap-personel-per-matra')->name('rekap-personel-per-matra');
 
     Route::get('/rekapitulasi/personel-per-matra-pangkat', \App\Livewire\RekapPersonelPerMatraPangkat::class)
-        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-matra-pangkat');
+        ->middleware('permission:view-rekap-personel-per-matra-pangkat')->name('rekap-personel-per-matra-pangkat');
 
     Route::prefix('monthly')->group(function () {
         Route::get('/110', Monthly110::class)->middleware('permission:view-monthly-110')->name('monthly110');
