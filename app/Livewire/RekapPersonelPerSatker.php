@@ -16,6 +16,14 @@ class RekapPersonelPerSatker extends Component
 
     private const CIVIL_BRANCHES = ['PNS', 'CPNS', 'PPPK'];
 
+    private const DSP_RANK_GROUPS = [
+        ['lettu', 'letda'],
+        ['peltu', 'pelda', 'serma'],
+        ['serka', 'sertu', 'serda'],
+        ['kopka', 'koptu', 'kopda'],
+        ['praka', 'pratu', 'prada'],
+    ];
+
     private const METRICS = ['male', 'female', 'wives', 'husbands', 'without_spouse', 'children', 'actual'];
 
     public array $departmentIds = [];
@@ -98,13 +106,37 @@ class RekapPersonelPerSatker extends Component
         return view('livewire.rekap-personel-per-satker', [
             'departments' => $departments,
             'selectedDepartments' => $selectedDepartments,
-            'militaryRows' => $militaryRows,
+            'militaryRows' => $this->groupMilitaryDsp($militaryRows),
             'civilRows' => $civilRows,
             'militaryTotal' => $this->row('Jumlah TNI', $militaryRows->sum('dsp'), $militaryCounts),
             'grandTotal' => $this->row('Jumlah Besar', $militaryRows->sum('dsp') + $civilRows->sum('dsp'), $counts),
             'metrics' => self::METRICS,
             'period' => now('Asia/Jakarta')->locale('id')->translatedFormat('F Y'),
         ]);
+    }
+
+    private function groupMilitaryDsp(Collection $rows): Collection
+    {
+        $groupByRank = [];
+        foreach (self::DSP_RANK_GROUPS as $group => $ranks) {
+            foreach ($ranks as $rank) {
+                $groupByRank[$rank] = $group;
+            }
+        }
+
+        return $rows->chunkWhile(function (array $row, $key, Collection $chunk) use ($groupByRank) {
+            $rank = strtolower(trim($row['label']));
+            $previousRank = strtolower(trim($chunk->last()['label']));
+
+            return isset($groupByRank[$rank]) && $groupByRank[$rank] === ($groupByRank[$previousRank] ?? null);
+        })->flatMap(function (Collection $group) {
+            $dsp = $group->sum('dsp');
+
+            return $group->values()->map(fn (array $row, int $index) => $row + [
+                'dspSpan' => $index === 0 ? $group->count() : 0,
+                'groupDsp' => $dsp,
+            ]);
+        });
     }
 
     private function civilGroup(string $rank): string
