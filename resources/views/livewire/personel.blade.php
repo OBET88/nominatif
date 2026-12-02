@@ -92,6 +92,7 @@
                                 <th class="fw-semibold">NRP</th>
                                 <th class="fw-semibold">Nama</th>
                                 <th class="fw-semibold">Branch</th>
+                                <th class="fw-semibold">Kekuatan</th>
                                 <th class="fw-semibold">Pangkat</th>
                                 <th class="fw-semibold">Jabatan</th>
                                 <th class="fw-semibold">Dept. Jabatan</th>
@@ -111,6 +112,7 @@
                                     <td><code class="small">{{ $personel->nrp }}</code></td>
                                     <td><strong>{{ $personel->name }}</strong></td>
                                     <td>{{ $personel->branch->name ?? '-' }}</td>
+                                    <td>{{ $personel->strengthTypeLabel() }}</td>
                                     <td>{{ $personel->rank->name ?? '-' }}</td>
                                     <td>{{ $personel->position->name ?? '-' }}</td>
                                     <td>{{ $positionDepartmentLabel ?? '-' }}</td>
@@ -416,6 +418,16 @@
                                             </select>
                                             @error('branch_id') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold">Jenis Kekuatan <span class="text-danger">*</span></label>
+                                            <select class="form-control" wire:model="strength_type">
+                                                <option value="">Pilih Jenis Kekuatan</option>
+                                                @foreach ($strengthOptions as $value => $label)
+                                                    <option value="{{ $value }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('strength_type') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
                                         <div class="col-sm-6 form-group">
                                             <label class="form-label small fw-semibold">Korps / Divisi</label>
                                             <input type="text" class="form-control"
@@ -666,6 +678,7 @@
                                 <h6 class="text-primary fw-bold border-bottom pb-1 mb-2">Data Organisasi &amp; Keluarga</h6>
                                 <table class="table table-sm table-borderless small mb-3">
                                     <tr><th width="42%">Branch / Matra</th><td>{{ $viewingPersonel->branch?->name ?? '-' }}</td></tr>
+                                    <tr><th>Jenis Kekuatan</th><td>{{ $viewingPersonel->strengthTypeLabel() }}</td></tr>
                                     <tr><th>Jabatan</th><td>{{ $viewingPersonel->position?->name ?? '-' }}</td></tr>
                                     <tr><th>Dept. Aktual</th><td>{{ $viewingPersonel->actual_department?->name ?? '-' }}</td></tr>
                                     <tr><th>Tgl Bergabung</th><td>{{ $viewingPersonel->date_of_joining ? \Illuminate\Support\Carbon::parse($viewingPersonel->date_of_joining)->format('d-m-Y') : '-' }}</td></tr>

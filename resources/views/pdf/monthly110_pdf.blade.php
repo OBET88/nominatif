@@ -4,6 +4,9 @@
             <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title">{{ $headSlot }}</h4>
+                                @if (!empty($filterLabel))
+                                    <p>Dihitung: {{ $filterLabel }}</p>
+                                @endif
                                 <div class="basic-form">
                                             <table>
     <thead>

@@ -6,7 +6,7 @@
         <div class="nk-sidebar">
             <div class="nk-nav-scroll">
                 <ul class="metismenu" id="menu">
-                    @if($hasPerm('manage-religions|manage-marital-status|manage-departments|manage-positions|view-master-rank|manage-campaign'))
+                    @if($hasPerm('manage-religions|manage-marital-status|manage-departments|manage-positions|view-master-rank|manage-strength-types|manage-campaign'))
                         <li class="nav-label">Menu</li>
                         @if($hasPerm('manage-religions'))
                         <li>
@@ -49,6 +49,15 @@
                             <a href="{{ route('rank-menu') }}">
                                 <i class="icon-badge menu-icon"></i>
                                 <span class="nav-text">Master Rank</span>
+                            </a>
+                        </li>
+                        @endif
+
+                        @if($hasPerm('manage-strength-types'))
+                        <li>
+                            <a href="{{ route('strength-types') }}">
+                                <i class="icon-badge menu-icon"></i>
+                                <span class="nav-text">Master Jenis Kekuatan</span>
                             </a>
                         </li>
                         @endif

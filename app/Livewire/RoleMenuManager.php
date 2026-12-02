@@ -136,6 +136,7 @@ class RoleMenuManager extends Component
                 'manage-departments'    => 'Menu Departments',
                 'manage-positions'      => 'Menu Positions',
                 'view-master-rank'      => 'Menu Master Rank',
+                'manage-strength-types'      => 'Menu Master Jenis Kekuatan',
                 'export-master-rank'    => 'Export Master Rank',
                 'manage-campaign'       => 'Menu QR Registrasi',
             ],

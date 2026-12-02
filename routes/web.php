@@ -83,6 +83,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/position', Position::class)->middleware('permission:manage-positions')->name('position');
         Route::get('/rank-menu', \App\Livewire\MasterRankMenu::class)->middleware('permission:view-master-rank')->name('rank-menu');
 
+        Route::get('/strength-types', \App\Livewire\StrengthTypeManager::class)->middleware('permission:manage-strength-types')->name('strength-types');
+
         // User Management
         Route::get('/users', Users::class)->middleware('permission:manage-users')->name('users');
         Route::get('/roles-permissions', RolePermissionManager::class)->middleware('permission:manage-role-permission')->name('roles-permissions');

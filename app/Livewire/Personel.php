@@ -13,6 +13,8 @@ use App\Models\Religions;
 use App\Models\Rank;
 use App\Models\Branch;
 use App\Models\Gender;
+use App\Models\StrengthType;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -62,6 +64,7 @@ class Personel extends Component
     public $npwp;
     public $no_bpjs;
     public $branch_id; // Branch ID for the personel
+    public $strength_type;
     public $korps; // Corps or Division
     public const DOCUMENT_PRESETS = [
         'Riwayat Hidup',
@@ -159,6 +162,9 @@ class Personel extends Component
 
     public function save()
     {
+        $currentStrengthType = $this->isEdit && $this->personelId
+            ? ModelsPersonel::find($this->personelId)?->strength_type
+            : null;
 
         $rules = [
             'nrp' => 'required|unique:personels,nrp',
@@ -177,6 +183,13 @@ class Personel extends Component
             'npwp' => 'nullable|string|max:30',
             'no_bpjs' => 'nullable|string|max:30',
             'branch_id' => 'required|integer|exists:branches,id',
+            'strength_type' => [
+                'required',
+                'string',
+                Rule::exists('strength_types', 'code')->where(function ($query) use ($currentStrengthType) {
+                    $query->where(fn ($eligible) => $eligible->where('is_active', true)->orWhere('code', $currentStrengthType));
+                }),
+            ],
             'gender_id' => 'required|integer|exists:genders,id',
             'blood_type' => 'nullable|string|max:10',
             'spouse_name' => 'nullable|string|max:255',
@@ -246,6 +259,8 @@ class Personel extends Component
             'npwp.max' => 'No. NPWP maksimal 30 karakter!',
             'no_bpjs.max' => 'No. BPJS maksimal 30 karakter!',
             'branch_id.required' => 'Branch wajib diisi!',
+            'strength_type.required' => 'Jenis kekuatan wajib diisi!',
+            'strength_type.exists' => 'Jenis kekuatan tidak valid!',
             'gender_id.required' => 'Jenis kelamin wajib diisi!',
             'blood_type.max' => 'Golongan darah maksimal 10 karakter!',
             'spouse_name.max' => 'Nama istri maksimal 255 karakter!',
@@ -311,6 +326,7 @@ class Personel extends Component
                     'npwp' => $this->npwp ?: null,
                     'no_bpjs' => $this->no_bpjs ?: null,
                     'branch_id' => $this->branch_id,
+                    'strength_type' => $this->strength_type,
                     'korps' => $this->korps,
                     'gender_id' =>$this->gender_id,
                     'blood_type' => $this->blood_type ?: null,
@@ -361,6 +377,7 @@ class Personel extends Component
                 'npwp' => $this->npwp ?: null,
                 'no_bpjs' => $this->no_bpjs ?: null,
                 'branch_id' => $this->branch_id,
+                'strength_type' => $this->strength_type,
                 'korps' => $this->korps,
                 'gender_id' =>$this->gender_id,
                 'blood_type' => $this->blood_type ?: null,
@@ -467,6 +484,7 @@ class Personel extends Component
             $this->npwp = $personel->npwp;
             $this->no_bpjs = $personel->no_bpjs;
             $this->branch_id = $personel->branch_id;
+            $this->strength_type = $personel->strength_type;
             $this->korps = $personel->korps;
             $this->gender_id = $personel->gender_id;
             $this->blood_type = $personel->blood_type;
@@ -572,6 +590,7 @@ class Personel extends Component
             'npwp',
             'no_bpjs',
             'branch_id',
+            'strength_type',
             'korps',
             'gender_id',
             'blood_type',
@@ -594,6 +613,7 @@ class Personel extends Component
         'nrp',
         'name',
         'branch_id',
+        'strength_type',
         'rank_id',
         'position_id',
         'religion_id',
@@ -609,6 +629,7 @@ class Personel extends Component
             // 'actual_department'
 
         'branch:id,name',
+        'strengthType:code,name',
         'rank:id,name',
         'religion:id,name',
         'maritalStatus:id,status',
@@ -678,6 +699,7 @@ class Personel extends Component
 
         $savedDocuments = collect();
         $legacyDocuments = [];
+        $editingPersonel = null;
         if ($this->isEdit && $this->personelId) {
             $savedDocuments = PersonelDocument::where('personel_id', $this->personelId)
                 ->latest()
@@ -698,7 +720,7 @@ class Personel extends Component
         }
 
         $viewingPersonel = $this->viewPersonelId
-            ? ModelsPersonel::with(['branch', 'rank.category', 'position.department', 'actual_department', 'religion', 'maritalStatus', 'gender', 'documents'])
+            ? ModelsPersonel::with(['branch', 'strengthType', 'rank.category', 'position.department', 'actual_department', 'religion', 'maritalStatus', 'gender', 'documents'])
                 ->find($this->viewPersonelId)
             : null;
 
@@ -717,6 +739,7 @@ class Personel extends Component
             'branches' => Branch::all(), // Assuming you have a Branch model and table
             'availablePositions' => $positions,
             'genders' => Gender::all(), // Assuming you have
+            'strengthOptions' => StrengthType::options($editingPersonel?->strength_type),
             'documentPresets' => self::DOCUMENT_PRESETS,
             'savedDocuments' => $savedDocuments,
             'legacyDocuments' => $legacyDocuments,

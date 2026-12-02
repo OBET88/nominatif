@@ -36,6 +36,7 @@ class Personel extends Model
         'npwp',
         'no_bpjs',
         'branch_id',
+        'strength_type',
         'korps',
         'gender_id',
         'blood_type',
@@ -78,6 +79,35 @@ class Personel extends Model
     public function branch()
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    public function strengthType()
+    {
+        return $this->belongsTo(StrengthType::class, 'strength_type', 'code');
+    }
+
+    public function strengthTypeLabel(): string
+    {
+        return $this->strengthType?->name ?? 'Belum diisi';
+    }
+
+    public function scopeCountedInReport($query, array $strengthTypes, bool $includePppk)
+    {
+        $query->where('is_status', 'active');
+
+        if ($strengthTypes === []) {
+            return $query->whereRaw('0 = 1');
+        }
+
+        $query->whereIn('strength_type', StrengthType::active()->select('code')->whereIn('code', $strengthTypes));
+
+        if (! $includePppk) {
+            $query->whereDoesntHave('branch', function ($branch) {
+                $branch->where('name', 'PPPK');
+            });
+        }
+
+        return $query;
     }
 
     public function gender()
