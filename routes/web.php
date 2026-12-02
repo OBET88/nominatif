@@ -140,6 +140,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/rekapitulasi/personel-per-satker-pangkat', \App\Livewire\RekapPersonelPerSatkerPangkat::class)
         ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-satker-pangkat');
 
+    Route::get('/rekapitulasi/personel-per-matra', \App\Livewire\RekapPersonelPerMatra::class)
+        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-matra');
+
+    Route::get('/rekapitulasi/personel-per-matra-pangkat', \App\Livewire\RekapPersonelPerMatraPangkat::class)
+        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-personel-per-matra-pangkat');
+
     Route::prefix('monthly')->group(function () {
         Route::get('/110', Monthly110::class)->middleware('permission:view-monthly-110')->name('monthly110');
         Route::get('/110-matra', Monthly110Matra::class)->middleware('permission:view-monthly-110')->name('monthly110matra');
