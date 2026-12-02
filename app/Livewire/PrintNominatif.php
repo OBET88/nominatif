@@ -2,40 +2,29 @@
 
 namespace App\Livewire;
 
-use App\Livewire\Concerns\DownloadsReportPdf;
 use App\Models\Religions;
 use App\Models\Department;
 use App\Models\Branch;
-use App\Models\Level;
 use App\Models\Rank;
 use Livewire\Component;
-use App\Exports\NominatifExport;
-use Maatwebsite\Excel\Facades\Excel;
+use App\Models\NominatifDownloadLink;
+use App\Services\NominatifReportDownload;
 
 
 class PrintNominatif extends Component
 {
-    use DownloadsReportPdf;
-
-    protected const FILLED_ONLY = false;
-
     public $keywordNrp = '';
     public $keywordName = '';
     public $keywordReligion = '';
     public $keywordRankId = '';
     public $keywordBranchId = '';
     public $keywordFilter = '';
+    public $downloadDurationMinutes = 60;
 
 
 
     private function baseQuery()
     {
-        if (static::FILLED_ONLY) {
-            return Department::whereHas('position.personel')->with([
-                'position' => fn ($query) => $query->whereHas('personel')->with(['personel.branch', 'personel.rank.category']),
-            ]);
-        }
-
         return Department::with([
             'position' => function ($q) {
                 if ($this->keywordFilter === 'filled') {
@@ -87,59 +76,54 @@ class PrintNominatif extends Component
 
     public function download()
     {
-        $departments = $this->baseQuery()->get();
-
-        // sanitasi UTF-8
-        $departments->each(function ($department) {
-            $department->position->each(function ($position) {
-                if ($position->personel) {
-                    $personel = $position->personel;
-                    $personel->name = $this->cleanUtf8($personel->name);
-                    $personel->nrp = $this->cleanUtf8($personel->nrp);
-                    $personel->date_of_joining = $this->cleanUtf8($personel->date_of_joining);
-
-                    if ($personel->branch) {
-                        $personel->branch->name = $this->cleanUtf8($personel->branch->name);
-                    }
-                    if ($personel->rank && $personel->rank->category) {
-                        $personel->rank->category->name = $this->cleanUtf8($personel->rank->category->name);
-                    }
-                }
-            });
-        });
-
-        return $this->downloadReportPdf('pdf.print-nominatif', compact('departments'), 'nominatif.pdf');
+        return app(NominatifReportDownload::class)->pdf($this->baseQuery());
     }
 
-        public function exportExcel()
-        {
-            $query = $this->baseQuery(); // pakai query yang sama
-            return Excel::download(new NominatifExport($query), 'nominatif.xlsx');
-        }
-
-
-    /**
-     * Membersihkan string agar valid UTF-8
-     */
-    private function cleanUtf8($string)
+    public function exportExcel()
     {
-        if (!$string) return $string;
-
-        // Hilangkan karakter non UTF-8
-        $string = mb_convert_encoding($string, 'UTF-8', 'UTF-8');
-
-        // Hapus karakter kontrol yang aneh
-        $string = preg_replace('/[\x00-\x1F\x7F]/u', '', $string);
-
-        return $string;
+        return app(NominatifReportDownload::class)->excel($this->baseQuery());
     }
 
+    public function activateDownloadLink(): void
+    {
+        $this->authorizeDownloadSettings();
+        $this->validate(['downloadDurationMinutes' => 'required|integer|min:1|max:525600']);
 
+        NominatifDownloadLink::updateOrCreate(
+            ['id' => NominatifDownloadLink::CURRENT_ID],
+            [
+                'token' => bin2hex(random_bytes(32)),
+                'expires_at' => now()->addMinutes((int) $this->downloadDurationMinutes),
+            ],
+        );
+    }
 
+    public function revokeDownloadLink(): void
+    {
+        $this->authorizeDownloadSettings();
+        NominatifDownloadLink::whereKey(NominatifDownloadLink::CURRENT_ID)->update(['expires_at' => null]);
+    }
+
+    private function authorizeDownloadSettings(): void
+    {
+        abort_unless($this->canManageDownloadSettings(), 403);
+    }
+
+    private function canManageDownloadSettings(): bool
+    {
+        $user = auth()->user();
+
+        return $user?->hasPermission('view-report-nominatif') && $user->hasPermission('edit-reports');
+    }
 
     public function render()
     {
+        $canManageDownload = $this->canManageDownloadSettings();
+        $link = $canManageDownload ? NominatifDownloadLink::find(NominatifDownloadLink::CURRENT_ID) : null;
+
         return view('livewire.nominatif', [
+            'canManageDownload' => $canManageDownload,
+            'activeDownloadLink' => $link?->isActive() ? $link : null,
             'headSlot' => 'Departments',
             'departments' => $this->baseQuery()->get(),
             'actualDepartments' => Department::all(),

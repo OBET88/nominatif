@@ -10,8 +10,11 @@ class Personel extends Model
     /** @use HasFactory<\Database\Factories\PersonelFactory> */
     use HasFactory;
 
+    protected $hidden = ['notes'];
+
     protected $fillable = [
         'nrp',
+        'notes',
         'name',
         'email',
         'phone',

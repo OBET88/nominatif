@@ -70,6 +70,10 @@ Route::get('/email/verify/{id}/{hash}', VerifyEmail::class)
     ->name('verification.verify')
     ->middleware('signed');
 
+Route::get('/report/nominatif/download/{format?}', \App\Http\Controllers\NominatifPublicDownloadController::class)
+    ->whereIn('format', ['pdf', 'excel'])
+    ->name('nominatif.download');
+
 // PROTECTED AREA (require authenticated)
 Route::middleware(['auth'])->group(function () {
 
@@ -122,8 +126,6 @@ Route::middleware(['auth'])->group(function () {
     // Laporan (report + monthly) — izin granular per menu
     Route::prefix('report')->group(function () {
         Route::get('/nominatif', PrintNominatif::class)->middleware('permission:view-report-nominatif')->name('nominatif');
-        Route::get('/nominatif/unduh-terisi', \App\Livewire\PrintNominatifFilled::class)
-            ->middleware('permission:view-report-nominatif')->name('nominatif.download-filled');
         Route::get('/nominatif-nik', NominatifNik::class)->middleware('permission:view-report-nominatif-nik')->name('nominatifnik');
         Route::get('/nominatif-custom', NominatifCustom::class)->middleware('permission:view-report-nominatif-custom')->name('nominatifcustom');
         Route::get('/keluarga', NomKel::class)->middleware('permission:view-report-keluarga')->name('nomkel');

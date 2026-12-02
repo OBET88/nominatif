@@ -101,13 +101,40 @@
                                         
                                     </button>
 
-                                <details class="mt-3">
-                                    <summary class="font-weight-bold"><i class="fa fa-qrcode" aria-hidden="true"></i> QR Unduh Nominatif Terisi</summary>
-                                    <p class="small text-muted mt-2 mb-2">Pindai untuk mengunduh PDF atau Excel terbaru. Login dan izin Nominatif diperlukan.</p>
-                                    <div id="nominatif-filled-qr" wire:ignore data-url="{{ route('nominatif.download-filled') }}"
-                                         role="img" aria-label="QR unduh nominatif terisi"></div>
-                                    <a class="d-inline-block mt-2" href="{{ route('nominatif.download-filled') }}">{{ route('nominatif.download-filled') }}</a>
-                                </details>
+                                @if ($canManageDownload)
+                                    <details class="mt-3" wire:key="nominatif-download-settings">
+                                        <summary class="font-weight-bold"><i class="fa fa-qrcode" aria-hidden="true"></i> QR Unduh Nominatif</summary>
+                                        <p class="small text-muted mt-2 mb-2">Siapa pun yang memiliki tautan aktif bisa mengunduh PDF atau Excel Nominatif Terisi tanpa login.</p>
+                                        <form class="form-inline mb-2" wire:submit="activateDownloadLink">
+                                            <label for="nominatif-download-duration" class="mr-2">Masa aktif (menit)</label>
+                                            <input id="nominatif-download-duration" type="number" min="1" max="525600" required
+                                                   class="form-control form-control-sm mr-2" wire:model="downloadDurationMinutes">
+                                            <button type="submit" class="btn btn-sm btn-primary"
+                                                    wire:loading.attr="disabled" wire:target="activateDownloadLink,revokeDownloadLink">
+                                                {{ $activeDownloadLink ? 'Ganti QR' : 'Aktifkan QR' }}
+                                            </button>
+                                        </form>
+                                        @error('downloadDurationMinutes') <p class="small text-danger">{{ $message }}</p> @enderror
+                                        @if ($activeDownloadLink)
+                                            @php
+                                                $downloadUrl = route('nominatif.download', ['token' => $activeDownloadLink->token]);
+                                            @endphp
+                                            <p class="small mb-2">Aktif sampai {{ $activeDownloadLink->expires_at->setTimezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB. Mengganti QR menutup tautan sebelumnya.</p>
+                                            <div id="nominatif-download-qr" data-url="{{ $downloadUrl }}" role="img" aria-label="QR unduh nominatif">
+                                                <div wire:ignore></div>
+                                            </div>
+                                            <a class="d-inline-block my-2 text-break" href="{{ $downloadUrl }}" referrerpolicy="no-referrer">{{ $downloadUrl }}</a>
+                                            <div>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" wire:click="revokeDownloadLink"
+                                                        wire:loading.attr="disabled" wire:target="activateDownloadLink,revokeDownloadLink">
+                                                    Nonaktifkan QR
+                                                </button>
+                                            </div>
+                                        @else
+                                            <p class="small text-muted mb-0">Belum ada tautan aktif.</p>
+                                        @endif
+                                    </details>
+                                @endif
 
 
                                 
@@ -231,15 +258,25 @@
         th { background: #f0f0f0; }
         .department-row { background: #ddd; font-weight: bold; }
     </style>  
-@pushOnce('scripts')
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const target = document.getElementById('nominatif-filled-qr');
-        if (target && window.QRCode) {
-            new window.QRCode(target, { text: target.dataset.url, width: 180, height: 180 });
+@if ($canManageDownload)
+    @pushOnce('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        function renderNominatifDownloadQr() {
+            const wrapper = document.getElementById('nominatif-download-qr');
+            const target = wrapper?.firstElementChild;
+            if (target && window.QRCode && target.dataset.renderedUrl !== wrapper.dataset.url) {
+                target.replaceChildren();
+                new window.QRCode(target, { text: wrapper.dataset.url, width: 180, height: 180 });
+                target.dataset.renderedUrl = wrapper.dataset.url;
+            }
         }
-    });
-</script>
-@endPushOnce
+
+        document.addEventListener('DOMContentLoaded', renderNominatifDownloadQr);
+        document.addEventListener('livewire:init', () => {
+            Livewire.hook('morphed', renderNominatifDownloadQr);
+        });
+    </script>
+    @endpushOnce
+@endif
 </div>

@@ -553,7 +553,11 @@ class PublicRegister extends Component
                     $fail('Pangkat atau golongan tidak sesuai dengan Branch yang dipilih.');
                 }
             }],
-            'position' => 'required|integer|exists:positions,id',
+            'position' => ['bail', 'required', 'integer', function ($attribute, $value, $fail) {
+                if (! Position::availableFor($this->existingPersonel?->id)->whereKey($value)->exists()) {
+                    $fail('Jabatan sudah digunakan. Pilih jabatan lain.');
+                }
+            }],
             'actual_department' => 'required|integer|exists:departments,id',
             'date_of_joining' => 'required|date',
         ];
@@ -729,6 +733,17 @@ class PublicRegister extends Component
                 return;
             }
 
+            $position = Position::lockForUpdate()->find($sessionData['position'] ?? null);
+            if (! $position || ! Position::availableFor($this->existingPersonel?->id)->whereKey($position->id)->exists()) {
+                DB::rollBack();
+                $this->step = 3;
+                $this->position = '';
+                Session::forget($this->sessionKey . '.position');
+                $this->addError('position', 'Jabatan sudah digunakan. Pilih jabatan lain.');
+                return;
+            }
+
+            $oldPositionId = $this->existingPersonel?->position_id;
             $photoPath = Session::get($this->sessionKey . '_photo');
             $docPaths = Session::get($this->sessionKey . '_documents', []);
 
@@ -800,6 +815,11 @@ class PublicRegister extends Component
                 // Increment campaign counter DI DALAM transaksi agar konsisten
                 $campaign->increment('current_registrations');
             }
+
+            if ($oldPositionId && $oldPositionId != $position->id) {
+                Position::availableFor()->whereKey($oldPositionId)->update(['taken' => 'N']);
+            }
+            $position->update(['taken' => 'Y']);
 
             // Simpan dokumen fleksibel tambahan ke tabel personel_documents
             $extraDocs = Session::get($this->sessionKey . '_extra_documents', []);
@@ -953,13 +973,9 @@ class PublicRegister extends Component
         $branch = $branches->find($this->branch_id);
         $ranks = $this->registrationRanks($branch)->orderBy('id')->get();
 
-        // Filter positions based on selected branch
-        $positions = Position::where('taken', 'N');
-        if ($this->branch_id) {
-            $positions->where('branch_id', $this->branch_id);
-        }
-        $positions = $positions->get();
-        
+        $positions = Position::availableFor($this->existingPersonel?->id)
+            ->with(['level', 'department'])->orderBy('name')->get();
+
         $existingSavedDocuments = ($this->nrpExists && $this->existingPersonel)
             ? PersonelDocument::where('personel_id', $this->existingPersonel->id)->latest()->get()
             : collect();

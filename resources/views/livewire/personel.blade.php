@@ -473,6 +473,12 @@
                                 </div>
                             </div>
 
+                            <div class="col-12 form-group">
+                                <label class="font-weight-bold text-primary" for="personel-notes">Catatan</label>
+                                <textarea id="personel-notes" class="form-control" rows="3" maxlength="10000" wire:model="notes"></textarea>
+                                @error('notes') <span class="text-danger small">{{ $message }}</span> @enderror
+                            </div>
+
                             {{-- ── Baris Penuh: Dokumen Pendukung (Multi-upload) ── --}}
                             <div class="col-12 mt-2">
                                 <hr class="mt-0 mb-3">
@@ -678,6 +684,11 @@
                                     <tr><th>Nama Ibu</th><td>{{ $viewingPersonel->mother_name ?: '-' }}</td></tr>
                                 </table>
                             </div>
+                        </div>
+
+                        <div class="border-top pt-3 mb-3">
+                            <h6 class="text-primary fw-bold">Catatan</h6>
+                            <div class="text-break" style="white-space: pre-wrap;">{{ $viewingPersonel->notes ?: '—' }}</div>
                         </div>
 
                         <div class="border-top pt-3 mb-2">

@@ -14,7 +14,9 @@ use App\Models\Rank;
 use App\Models\Branch;
 use App\Models\Gender;
 use App\Models\StrengthType;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -53,6 +55,7 @@ class Personel extends Component
     public $position;
     public $rank;
     public $actual_department;
+    public $notes;
     public $photo;     // untuk file upload baru
     public $oldPhoto;  // untuk path foto lama
     // public $photo;
@@ -177,6 +180,7 @@ class Personel extends Component
                 }
             }],
             'actual_department' => 'required|integer|exists:departments,id',
+            'notes' => 'nullable|string|max:10000',
             'nik' => 'required|unique:personels,nik|size:16',
             'npwp' => 'nullable|string|max:30',
             'no_bpjs' => 'nullable|string|max:30',
@@ -285,21 +289,79 @@ class Personel extends Component
 
         $this->validate($rules, $messages);
 
-        // Handle upload foto
-        if ($this->photo && is_object($this->photo)) {
-            $photoPath = $this->photo->store('photos', 'public');
-            $this->photo = $photoPath;
-        } elseif (!$this->photo || $this->photo === '') {
-            // Jika tidak upload, set default
-            $this->photo = 'photos/default.png'; // pastikan file ini ada di storage/app/public/photos/default.png
-        }
-        if ($this->isEdit && $this->personelId) {
-            // Update
-            $personel = ModelsPersonel::find($this->personelId);
-            if ($personel) {
+        DB::transaction(function () use ($savedPersonel) {
+            $position = Position::lockForUpdate()->find($this->position);
+            if (! $position || ! Position::availableFor($savedPersonel?->id)->whereKey($position->id)->exists()) {
+                throw ValidationException::withMessages(['position' => 'Jabatan sudah digunakan. Pilih jabatan lain.']);
+            }
 
-                $oldPositionId = $personel->position_id; // simpan posisi lama
-                $personel->update([
+            // Handle upload foto
+            if ($this->photo && is_object($this->photo)) {
+                $photoPath = $this->photo->store('photos', 'public');
+                $this->photo = $photoPath;
+            } elseif (!$this->photo || $this->photo === '') {
+                // Jika tidak upload, set default
+                $this->photo = 'photos/default.png'; // pastikan file ini ada di storage/app/public/photos/default.png
+            }
+            if ($this->isEdit && $this->personelId) {
+                // Update
+                $personel = ModelsPersonel::lockForUpdate()->find($this->personelId);
+                if ($personel) {
+
+                    $oldPositionId = $personel->position_id; // simpan posisi lama
+                    $personel->update([
+                        'nrp' => $this->nrp,
+                        'name' => $this->name,
+                        'email' => $this->email,
+                        'phone' => $this->phone,
+                        'address' => $this->address,
+                        'place_of_birth' => $this->place_of_birth,
+                        'date_of_birth' => $this->date_of_birth,
+                        'religion_id' => $this->religion_id,
+                        'marital_status_id' => $this->marital_status,
+                        'photo' => $this->photo,
+                        'rank_id' => $this->rank,
+                        'position_id' => $this->position,
+                        'actual_department_id' => $this->actual_department,
+                        'notes' => $this->notes,
+                        'is_status' => 'active', // Set status to active when updating
+                        'nik' => $this->nik,
+                        'npwp' => $this->npwp ?: null,
+                        'no_bpjs' => $this->no_bpjs ?: null,
+                        'branch_id' => $this->branch_id,
+                        'strength_type' => $this->strength_type,
+                        'korps' => $this->korps,
+                        'gender_id' =>$this->gender_id,
+                        'blood_type' => $this->blood_type ?: null,
+                        'children' =>$this->children,
+                        'spouse_name' => $this->spouse_name ?: null,
+                        'marriage_certificate_number' => $this->marriage_certificate_number ?: null,
+                        'father_name' => $this->father_name ?: null,
+                        'mother_name' => $this->mother_name ?: null,
+                        'date_of_joining' =>$this->date_of_joining,
+                    ]);
+
+                    // kosongkan posisi lama kalau pindah
+                    if ($oldPositionId && $oldPositionId != $this->position) {
+                        Position::where('id', $oldPositionId)->update(['taken' => 'N']);
+                    }
+
+                    // tandai posisi baru jadi terisi
+                    if ($this->position) {
+                        Position::where('id', $this->position)->update(['taken' => 'Y']);
+                    }
+
+                    $this->storeUploadedDocuments($personel);
+
+                    session()->flash('message', 'Data personel berhasil diperbarui.');
+                    //  $this->resetForm();
+                } else {
+                    session()->flash('message', 'Data personel tidak ditemukan.');
+                    //  $this->resetForm();
+                }
+            } else {
+                // Create
+                $newPersonel = ModelsPersonel::create([
                     'nrp' => $this->nrp,
                     'name' => $this->name,
                     'email' => $this->email,
@@ -313,7 +375,8 @@ class Personel extends Component
                     'rank_id' => $this->rank,
                     'position_id' => $this->position,
                     'actual_department_id' => $this->actual_department,
-                    'is_status' => 'active', // Set status to active when updating
+                    'notes' => $this->notes,
+                    'is_status' => 'active', // Set default status to active when creating
                     'nik' => $this->nik,
                     'npwp' => $this->npwp ?: null,
                     'no_bpjs' => $this->no_bpjs ?: null,
@@ -329,63 +392,14 @@ class Personel extends Component
                     'mother_name' => $this->mother_name ?: null,
                     'date_of_joining' =>$this->date_of_joining,
                 ]);
-
-                // kosongkan posisi lama kalau pindah
-                if ($oldPositionId && $oldPositionId != $this->position) {
-                    Position::where('id', $oldPositionId)->update(['taken' => 'N']);
-                }
-
-                // tandai posisi baru jadi terisi
                 if ($this->position) {
                     Position::where('id', $this->position)->update(['taken' => 'Y']);
                 }
-
-                $this->storeUploadedDocuments($personel);
-
-                session()->flash('message', 'Data personel berhasil diperbarui.');
-                //  $this->resetForm();
-            } else {
-                session()->flash('message', 'Data personel tidak ditemukan.');
-                //  $this->resetForm();
+                $this->storeUploadedDocuments($newPersonel);
+                session()->flash('message', 'Data personel berhasil disimpan.');
             }
-        } else {
-            // Create
-            $newPersonel = ModelsPersonel::create([
-                'nrp' => $this->nrp,
-                'name' => $this->name,
-                'email' => $this->email,
-                'phone' => $this->phone,
-                'address' => $this->address,
-                'place_of_birth' => $this->place_of_birth,
-                'date_of_birth' => $this->date_of_birth,
-                'religion_id' => $this->religion_id,
-                'marital_status_id' => $this->marital_status,
-                'photo' => $this->photo,
-                'rank_id' => $this->rank,
-                'position_id' => $this->position,
-                'actual_department_id' => $this->actual_department,
-                'is_status' => 'active', // Set default status to active when creating
-                'nik' => $this->nik,
-                'npwp' => $this->npwp ?: null,
-                'no_bpjs' => $this->no_bpjs ?: null,
-                'branch_id' => $this->branch_id,
-                'strength_type' => $this->strength_type,
-                'korps' => $this->korps,
-                'gender_id' =>$this->gender_id,
-                'blood_type' => $this->blood_type ?: null,
-                'children' =>$this->children,
-                'spouse_name' => $this->spouse_name ?: null,
-                'marriage_certificate_number' => $this->marriage_certificate_number ?: null,
-                'father_name' => $this->father_name ?: null,
-                'mother_name' => $this->mother_name ?: null,
-                'date_of_joining' =>$this->date_of_joining,
-            ]);
-            if ($this->position) {
-                Position::where('id', $this->position)->update(['taken' => 'Y']);
-            }
-            $this->storeUploadedDocuments($newPersonel);
-            session()->flash('message', 'Data personel berhasil disimpan.');
-        }
+        });
+
         // Reset fields
         $this->resetForm();
     }
@@ -472,6 +486,7 @@ class Personel extends Component
                 ->whereKey($personel->rank_id)->value('id');
             $this->position = $personel->position_id;
             $this->actual_department = $personel->actual_department_id;
+            $this->notes = $personel->notes;
             // $this->is_status = $personel->is_status;
             $this->nik = $personel->nik;
             $this->npwp = $personel->npwp;
@@ -583,6 +598,7 @@ class Personel extends Component
             'photo',
             'position',
             'actual_department',
+            'notes',
             'is_status',
             'isEdit',
             'oldPhoto', // Reset old photo path
@@ -663,19 +679,6 @@ class Personel extends Component
             });
 
 
-        // default ambil posisi kosong
-        $positions = Position::where('taken', 'N')->get();
-
-        // kalau lagi edit, tambahkan posisi lama meskipun taken=Y
-        if ($this->isEdit && $this->position) {
-            $currentPosition = Position::find($this->position);
-            if ($currentPosition) {
-                $positions->push($currentPosition);
-            }
-        }
-
-
-
         $savedDocuments = collect();
         $legacyDocuments = [];
         $editingPersonel = null;
@@ -720,13 +723,12 @@ class Personel extends Component
                 ->paginate(6),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
-            'positions' => Position::with('department')->get(),
+            'positions' => Position::availableFor($editingPersonel?->id)->with('department')->orderBy('name')->get(),
             'ranks' => $ranks,
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table
             'branches' => $branches,
             'branchHasCategory' => (bool) $selectedBranch?->category_id,
-            'availablePositions' => $positions,
             'genders' => Gender::all(), // Assuming you have
             'strengthOptions' => StrengthType::options($editingPersonel?->strength_type),
             'documentPresets' => self::DOCUMENT_PRESETS,

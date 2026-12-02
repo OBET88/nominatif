@@ -35,7 +35,7 @@
                     <select class="form-control select2-searchable @error('position') is-invalid @enderror" id="position" wire:model="position">
                         <option value="">Pilih</option>
                         @foreach ($positions as $pos)
-                            <option value="{{ $pos->id }}">{{ $pos->name }}{{ $pos->level ? ' (' . $pos->level->name . ')' : '' }}</option>
+                            <option value="{{ $pos->id }}">{{ $pos->name }}{{ $pos->department ? ' — ' . $pos->department->name : '' }}{{ $pos->level ? ' (' . $pos->level->name . ')' : '' }}</option>
                         @endforeach
                     </select>
                     @error('position') <div class="invalid-feedback">{{ $message }}</div> @enderror

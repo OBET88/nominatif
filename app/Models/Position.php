@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,6 +20,15 @@ class Position extends Model
         'status', // P for Promosi, M for Mantap
         'taken', // Y for Yes, N for No available
     ];
+    public function scopeAvailableFor(Builder $query, ?int $personelId = null): Builder
+    {
+        return $query->whereDoesntHave('personels', function (Builder $owners) use ($personelId) {
+            if ($personelId !== null) {
+                $owners->where('personels.id', '!=', $personelId);
+            }
+        });
+    }
+
     public function department()
     {
         return $this->belongsTo(Department::class, 'department_id', 'id');
