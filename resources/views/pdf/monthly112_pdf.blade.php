@@ -5,6 +5,7 @@
             <div class="card">
                             <div class="card-body">
                                 <h4 class="card-title">{{ $headSlot }}</h4>
+                                <p>Dihitung: {{ $filterLabel }}</p>
                                 <div class="basic-form">
                                            {{-- looping per branch --}}
                                             {{-- looping per branch --}}

@@ -9,6 +9,7 @@
         <div class="card mb-4">
             <div class="card-body">
                 <h4 class="card-title">Rekap Branch TNI</h4>
+                <p>Dihitung: {{ $filterLabel }}</p>
                @include('partials/_rekap-tabel', [
                     'title' => 'Rekap TNI',
                     'branches' => $branchTNI,

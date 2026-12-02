@@ -3,8 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Rank;
-use App\Models\Personel;
-use App\Models\StrengthType;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -14,30 +13,10 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly110 extends Component
 {
+    use FiltersReportStrengthTypes;
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-110.1',
     ])]
-
-    public array $strengthTypes = [];
-
-    public function mount(): void
-    {
-        $this->strengthTypes = StrengthType::active()->ordered()->where('included_by_default', true)
-            ->pluck('code')
-            ->all();
-    }
-
-    private function countedPersonel()
-    {
-        return Personel::query()->countedInReport($this->strengthTypes, false);
-    }
-
-    public function filterLabel(): string
-    {
-        $labels = StrengthType::options()->only($this->strengthTypes);
-
-        return $labels->isEmpty() ? 'tidak ada jenis kekuatan' : $labels->join(', ');
-    }
 
 // Method untuk mendapatkan data rekap personel berdasarkan pangkat dan jenis kelamin
 public function getRanks()
@@ -231,12 +210,10 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
         return view('livewire.monthly110', [
+            ...$this->strengthFilterData(),
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
             'headSlot'   => 'Bentuk Pers-110.1',
-            'filterLabel' => $this->filterLabel(),
-            'unclassifiedCount' => Personel::where('is_status', 'active')->whereNull('strength_type')->count(),
-            'strengthOptions' => StrengthType::options(),
         ]);
     }
 }

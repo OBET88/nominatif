@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Rank;
-use App\Models\Personel;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -13,6 +13,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly212 extends Component
 {
+    use FiltersReportStrengthTypes;
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-212',
     ])]
@@ -30,12 +31,11 @@ public function getRanks()
 // Method untuk mendapatkan rekap personel berdasarkan pangkat dan jenis kelamin untuk cabang tertentu
 public function getRekapPersonel($branchId)
 {
-    return Personel::select(
+    return $this->countedPersonel()->select(
             'rank_id',
             'gender_id',
             DB::raw('COUNT(*) as total')
         )
-        ->where('is_status', 'active')
         ->where('branch_id', $branchId)
         ->groupBy('rank_id', 'gender_id')
         ->get();
@@ -98,6 +98,7 @@ public function getRekapPersonel($branchId)
         $grandTotals = $this->getGrandTotals($rekapRanks);
 
         $pdf = SnappyPdf::loadView('pdf.monthly212_pdf', [
+            'filterLabel' => $this->filterLabel(),
             'rekapRanks' => $rekapRanks,
             'headSlot'   => 'Bentuk Pers-212',
             'grandTotals' => $grandTotals, // ✅ total keseluruhan
@@ -142,6 +143,7 @@ public function render()
 
         $grandTotals = $this->getGrandTotals($rekapRanks);
         return view('livewire.monthly212', [
+            ...$this->strengthFilterData(),
             'rekapRanks' => $rekapRanks,
             'headSlot'   => 'Bentuk Pers-212',
             'grandTotals' => $grandTotals, // ✅ total keseluruhan

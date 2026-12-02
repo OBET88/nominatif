@@ -15,6 +15,8 @@
     <div class="col-lg-12">
         <div class="card mb-3">
             <div class="card-body">
+                @include('livewire.partials.report-strength-filter')
+
                 <button 
                     wire:click="download"
                     class="btn btn-danger"

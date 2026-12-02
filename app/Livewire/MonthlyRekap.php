@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Branch;
 use App\Models\Rank;
-use App\Models\Personel;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -15,6 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class MonthlyRekap extends Component
 {
+    use FiltersReportStrengthTypes;
     #[Layout('components.layouts.app', [
         'title' => 'Rekap Bulanan',
     ])]
@@ -23,13 +24,12 @@ class MonthlyRekap extends Component
 
     public function getRekap()
     {
-        return Personel::select(
+        return $this->countedPersonel()->select(
                 'branch_id',
                 'rank_id',
                 'gender_id',
                 DB::raw('COUNT(*) as total')
             )
-            ->where('is_status', 'active') // kalau perlu filter hanya yg aktif
             ->groupBy('branch_id', 'rank_id','gender_id')
             ->get();
     }
@@ -50,21 +50,14 @@ $ranksPNS = Rank::where('category_id', 1)
 
 
     // Rekap semua branch
-    $rekap = Personel::select(
-                'branch_id',
-                'rank_id',
-                'gender_id',
-                DB::raw('COUNT(*) as total')
-            )
-            ->where('is_status', 'active')
-            ->groupBy('branch_id', 'rank_id', 'gender_id')
-            ->get();
+    $rekap = $this->getRekap();
 
     // Pisahkan branch berdasarkan id
     $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();   // branch < 3
     $branchPNS   = Branch::where('id', '>', 3)->orderBy('id')->get();  // branch >= 3
 
-        $pdf = SnappyPdf::loadView('pdf.monthlyrekap_pdf', [
+        $pdf = SnappyPdf::loadView('pdf.monthlyRekap_pdf', [
+            'filterLabel' => $this->filterLabel(),
             'ranksTNI'   => $ranksTNI,
             'ranksPNS'   => $ranksPNS,
             'rekap'        => $rekap,
@@ -97,15 +90,7 @@ public function exportExcel()
         ->get();
 
     // Rekap semua branch
-    $rekap = Personel::select(
-            'branch_id',
-            'rank_id',
-            'gender_id',
-            DB::raw('COUNT(*) as total')
-        )
-        ->where('is_status', 'active')
-        ->groupBy('branch_id', 'rank_id', 'gender_id')
-        ->get();
+    $rekap = $this->getRekap();
 
     // Branch
     $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();
@@ -140,21 +125,14 @@ $ranksPNS = Rank::where('category_id', 1)
 
 
     // Rekap semua branch
-    $rekap = Personel::select(
-                'branch_id',
-                'rank_id',
-                'gender_id',
-                DB::raw('COUNT(*) as total')
-            )
-            ->where('is_status', 'active')
-            ->groupBy('branch_id', 'rank_id', 'gender_id')
-            ->get();
+    $rekap = $this->getRekap();
 
     // Pisahkan branch berdasarkan id
     $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();   // branch < 3
     $branchPNS   = Branch::where('id', '>', 3)->orderBy('id')->get();  // branch >= 3
 
     return view('livewire.monthly-rekap', [
+        ...$this->strengthFilterData(),
         'ranksTNI'   => $ranksTNI,
         'ranksPNS'   => $ranksPNS,
         'rekap'        => $rekap,

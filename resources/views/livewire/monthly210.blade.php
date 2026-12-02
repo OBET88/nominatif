@@ -37,6 +37,8 @@
                                        
                                     </form>
                                 </div> --}}
+                                @include('livewire.partials.report-strength-filter')
+
                                 <button 
                                     wire:click="download" 
                                     class="btn btn-danger" 

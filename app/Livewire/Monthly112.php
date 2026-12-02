@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Rank;
-use App\Models\Personel;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use App\Models\Branch;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -14,13 +14,14 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly112 extends Component
 {
+    use FiltersReportStrengthTypes;
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-112.1',
     ])]
 
     public function getRekapRankMP()
 {
-    $agg = Personel::select(
+    $agg = $this->countedPersonel()->select(
             'personels.branch_id',
             'personels.rank_id',
             'positions.status',
@@ -152,6 +153,7 @@ class Monthly112 extends Component
         $rekap = $this->getRekapRankMP();
 
         $pdf = SnappyPdf::loadView('pdf.monthly112_pdf', [
+            'filterLabel' => $this->filterLabel(),
             'rekapBranches' => $rekap['branches'],
             'grandTotal'    => $rekap['grandTotal'],
             'headSlot'      => 'Bentuk Pers-112.1',
@@ -196,6 +198,7 @@ public function exportExcel()
         $rekap = $this->getRekapRankMP();
 
         return view('livewire.monthly112', [
+            ...$this->strengthFilterData(),
             'rekapBranches' => $rekap['branches'],
             'grandTotal'    => $rekap['grandTotal'],
             'headSlot'      => 'Bentuk Pers-112.1',

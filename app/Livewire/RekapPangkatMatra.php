@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Category;
 use App\Models\Rank;
-use App\Models\Personel;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class RekapPangkatMatra extends Component
 {
+    use FiltersReportStrengthTypes;
 
     //  public $rekapRanks;
     // public $grandTotals;
@@ -37,13 +38,12 @@ public function getRanks()
 // Method untuk mendapatkan rekap personel berdasarkan pangkat dan jenis kelamin untuk cabang tertentu
 public function getRekapPersonel()
 {
-    return Personel::select(
+    return $this->countedPersonel()->select(
             'rank_id',
             'gender_id',
             'branch_id',
             DB::raw('COUNT(*) as total')
         )
-        ->where('is_status', 'active')
         ->groupBy('rank_id', 'gender_id', 'branch_id')
         ->get();
 }
@@ -689,14 +689,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
     {
     $ranks  = $this->getRanks();
     $rekap  = $this->getRekapPersonel();
-    $rekap2  = $this->getRekapPersonel(2);
-    $rekap3  = $this->getRekapPersonel(3);
 
-    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2, $rekap3);
+    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap, $rekap);
 
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
         $pdf = SnappyPdf::loadView('pdf.rekap_pangkat_matra_pdf', [
+            'filterLabel' => $this->filterLabel(),
              'rekapRanks' => $rekapRanks,
             'headSlot'   => 'Bentuk Pers-212',
             'grandTotals' => $grandTotals, // ✅ total keseluruhan
@@ -717,10 +716,8 @@ public function exportExcel()
 {
     $ranks   = $this->getRanks();
     $rekap   = $this->getRekapPersonel();
-    $rekap2  = $this->getRekapPersonel(2);
-    $rekap3  = $this->getRekapPersonel(3);
 
-    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2, $rekap3);
+    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap, $rekap);
 
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
@@ -740,16 +737,15 @@ public function render()
      
     $ranks  = $this->getRanks();
     $rekap  = $this->getRekapPersonel();
-    $rekap2  = $this->getRekapPersonel(2);
-    $rekap3  = $this->getRekapPersonel(3);
 
-    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap2, $rekap3);
+    $rekapRanks = $this->buildRekap($ranks, $rekap, $rekap, $rekap);
 
     $grandTotals = $this->getGrandTotals($rekapRanks);
         
 
         $grandTotals = $this->getGrandTotals($rekapRanks);
         return view('livewire.rekap-pangkat-matra', [
+            ...$this->strengthFilterData(),
             'rekapRanks' => $rekapRanks,
             'headSlot'   => 'Rekap Pangkat Matra',
             'grandTotals' => $grandTotals, // ✅ total keseluruhan

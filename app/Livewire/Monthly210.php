@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Rank;
-use App\Models\Personel;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Barryvdh\Snappy\Facades\SnappyPdf;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class Monthly210 extends Component
 {
+    use FiltersReportStrengthTypes;
     #[Layout('components.layouts.app', [
         'title' => 'Bentuk Pers-210',
     ])]
@@ -31,13 +32,12 @@ public function getRanks()
 // Total per gender
 public function getRekapPersonelGender()
 {
-    return Personel::select(
+    return $this->countedPersonel()->select(
             'rank_id',
             'gender_id',
             'marital_status_id',
             DB::raw('COUNT(*) as total')
         )
-        ->where('is_status', 'active')
         ->groupBy('rank_id', 'gender_id', 'marital_status_id')
         ->get();
 }
@@ -45,13 +45,12 @@ public function getRekapPersonelGender()
 // Total per marital status
 public function getRekapPersonelMarital()
 {
-    return Personel::select(
+    return $this->countedPersonel()->select(
             'rank_id',
             'gender_id',
             'marital_status_id',
             DB::raw('COUNT(*) as total')
         )
-        ->where('is_status', 'active')
         ->groupBy('rank_id', 'marital_status_id', 'gender_id')
         ->get();
 }
@@ -59,11 +58,10 @@ public function getRekapPersonelMarital()
 // Total anak per rank
 public function getRekapPersonelChildren()
 {
-    return Personel::select(
+    return $this->countedPersonel()->select(
             'rank_id',
             DB::raw('SUM(children) as total_children')
         )
-        ->where('is_status', 'active')
         ->groupBy('rank_id')
         ->get();
 }
@@ -175,6 +173,7 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
         $pdf = SnappyPdf::loadView('pdf.monthly210_pdf', [
+            'filterLabel' => $this->filterLabel(),
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
             'headSlot'   => 'Bentuk Pers-210',
@@ -221,6 +220,7 @@ public function exportExcel()
 
 
         return view('livewire.monthly210', [
+            ...$this->strengthFilterData(),
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
             'headSlot'   => 'Bentuk Pers-110.1',
