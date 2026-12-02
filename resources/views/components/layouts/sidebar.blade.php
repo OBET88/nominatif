@@ -194,6 +194,7 @@
                         <ul aria-expanded="false">
                             <li><a href="{{ route('rekap-rutin-pmpp') }}">Rekap Rutin PMPP</a></li>
                             <li><a href="{{ route('rekap-rutin-pmpp-pangkat') }}">Rekap Rutin PMPP (Pangkat)</a></li>
+                            <li><a href="{{ route('rekap-personel-per-satker') }}">Rekap Personel per Satker</a></li>
                         </ul>
                     </li>
                     @endif
