@@ -19,9 +19,9 @@ trait FiltersReportStrengthTypes
             ->all();
     }
 
-    private function countedPersonel(): Builder
+    private function countedPersonel(bool $includePppk = false): Builder
     {
-        return Personel::query()->countedInReport($this->strengthTypes, false);
+        return Personel::query()->countedInReport($this->strengthTypes, $includePppk);
     }
 
     private function strengthFilterData(): array

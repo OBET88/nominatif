@@ -2,19 +2,46 @@
 
 namespace App\Livewire;
 
+use App\Exports\RekapRutinPmppExport;
+use App\Livewire\Concerns\DownloadsReportPdf;
+use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use App\Models\Branch;
-use App\Models\Personel;
 use App\Models\Rank;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Maatwebsite\Excel\Facades\Excel;
 
 #[Layout('components.layouts.app', ['title' => 'Rekap Rutin PMPP'])]
 class RekapRutinPmpp extends Component
 {
+    use DownloadsReportPdf, FiltersReportStrengthTypes;
+
     private const CIVIL_BRANCHES = ['PNS', 'CPNS', 'PPPK'];
 
     public function render()
+    {
+        return view('livewire.rekap-rutin-pmpp', $this->reportData() + $this->strengthFilterData());
+    }
+
+    public function download()
+    {
+        return $this->downloadReportPdf(
+            'pdf.rekap-rutin-pmpp',
+            $this->reportData() + ['filterLabel' => $this->filterLabel()],
+            'rekap-rutin-pmpp.pdf',
+        );
+    }
+
+    public function exportExcel()
+    {
+        return Excel::download(
+            new RekapRutinPmppExport($this->reportData() + ['filterLabel' => $this->filterLabel()]),
+            'rekap-rutin-pmpp.xlsx',
+        );
+    }
+
+    private function reportData(): array
     {
         $ranks = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI'))
             ->orderBy('id')->get()
@@ -27,9 +54,8 @@ class RekapRutinPmpp extends Component
         $militaryBranches = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))
             ->whereNotIn('name', self::CIVIL_BRANCHES)->pluck('id');
 
-        $counts = Personel::query()
+        $counts = $this->countedPersonel(includePppk: true)
             ->leftJoin('positions', 'positions.id', '=', 'personels.position_id')
-            ->where('personels.is_status', 'active')
             ->whereIn('personels.branch_id', $militaryBranches->concat($civilBranches->values()))
             ->select('personels.branch_id', 'personels.rank_id', 'personels.gender_id', 'personels.marital_status_id', 'positions.status')
             ->selectRaw('COUNT(*) AS total, SUM(personels.children) AS children')
@@ -65,7 +91,7 @@ class RekapRutinPmpp extends Component
             ->filter(fn ($group) => $groups->has($group))
             ->mapWithKeys(fn ($group) => [$group => $groups->get($group)]);
 
-        return view('livewire.rekap-rutin-pmpp', [
+        return [
             'militarySections' => $sections->map(fn ($rows, $group) => [
                 'rows' => $rows,
                 'subtotal' => $this->total($rows, "Jumlah $group"),
@@ -74,11 +100,15 @@ class RekapRutinPmpp extends Component
             'civilRows' => $civilRows,
             'militaryTotal' => $this->total($militaryRows, 'Jumlah TNI'),
             'grandTotal' => $this->total($militaryRows->concat($civilRows), 'Jumlah Besar'),
-        ]);
+        ];
     }
 
     private function militaryRankRows(string $rank, string $group, Collection $counts, int $dsp): array
     {
+        if (! in_array(strtolower(trim($rank)), ['bintang 2', 'bintang 1', 'kolonel', 'letkol'], true)) {
+            return [$this->summarize($counts, $rank, $dsp) + ['group' => $group]];
+        }
+
         $rows = [
             $this->summarize($counts->where('status', 'M'), "$rank (M)", $dsp) + ['group' => $group],
             $this->summarize($counts->where('status', 'P'), "$rank (P)") + ['group' => $group],
