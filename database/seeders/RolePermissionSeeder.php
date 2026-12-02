@@ -41,6 +41,7 @@ class RolePermissionSeeder extends Seeder
             'view-monthly-210',
             'view-monthly-212',
             'view-monthly-rekap',
+            'view-rekap-rutin-pmpp',
             'view-monthly-rekap-pangkat-matra',
             'view-master-rank',
             'manage-strength-types',

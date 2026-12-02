@@ -251,6 +251,7 @@
                                             'view-monthly-112'                => 'Monthly: Report 112.1',
                                             'view-monthly-210'                => 'Monthly: Report 210 PNS',
                                             'view-monthly-212'                => 'Monthly: Report 212',
+                                            'view-rekap-rutin-pmpp'             => 'Rekapitulasi: Rekap Rutin PMPP',
                                             'view-monthly-rekap'              => 'Monthly: Report Rekap',
                                             'view-monthly-rekap-pangkat-matra'=> 'Monthly: Rekap Pangkat Matra',
                                             'view-master-rank'                => 'Menu: Master Rank',

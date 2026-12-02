@@ -128,6 +128,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/nomnyata', NomNyata::class)->middleware('permission:view-report-nomnyata')->name('nomnyata');
     });
 
+    Route::get('/rekapitulasi/rutin-pmpp', \App\Livewire\RekapRutinPmpp::class)
+        ->middleware('permission:view-rekap-rutin-pmpp')->name('rekap-rutin-pmpp');
+
     Route::prefix('monthly')->group(function () {
         Route::get('/110', Monthly110::class)->middleware('permission:view-monthly-110')->name('monthly110');
         Route::get('/110-matra', Monthly110Matra::class)->middleware('permission:view-monthly-110')->name('monthly110matra');

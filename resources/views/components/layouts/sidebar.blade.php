@@ -185,6 +185,18 @@
                     </li>
                     @endif
 
+                    @if($hasPerm('view-rekap-rutin-pmpp'))
+                    <li class="nav-label">Rekapitulasi</li>
+                    <li>
+                        <a class="has-arrow" href="javascript:void()" aria-expanded="false">
+                            <i class="icon-speedometer menu-icon"></i><span class="nav-text">Rekap</span>
+                        </a>
+                        <ul aria-expanded="false">
+                            <li><a href="{{ route('rekap-rutin-pmpp') }}">Rekap Rutin PMPP</a></li>
+                        </ul>
+                    </li>
+                    @endif
+
                     <li class="nav-label">Logout</li>
                     <li>
                         <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
