@@ -102,6 +102,28 @@
                                 
                             </div>
 
+                                @if ($selectedPersonel)
+                                    <form class="border rounded p-3 mb-3" wire:submit="activate" wire:key="activation-form-{{ $selectedPersonel->id }}">
+                                        <h5>Jabatan resmi untuk {{ $selectedPersonel->name }}</h5>
+                                        @if ($selectedPersonel->temporary_position)
+                                            <p class="mb-2">Jabatan sementara dari QR <strong>{{ $selectedPersonel->temporary_position }}</strong></p>
+                                        @endif
+                                        <div class="form-group">
+                                            <label for="activation-position">Jabatan resmi</label>
+                                            <select id="activation-position" class="form-control" wire:model="positionId" required>
+                                                <option value="">Pilih jabatan yang tersedia</option>
+                                                @foreach ($positions as $position)
+                                                    <option value="{{ $position->id }}">{{ $position->name }}{{ $position->department ? ' — ' . $position->department->name : '' }}</option>
+                                                @endforeach
+                                            </select>
+                                            @error('positionId') <div class="text-danger small">{{ $message }}</div> @enderror
+                                        </div>
+                                        <button type="submit" class="btn btn-primary" wire:loading.attr="disabled" wire:target="activate">
+                                            {{ $selectedPersonel->is_status === 'active' ? 'Simpan Jabatan' : 'Simpan dan Aktifkan' }}
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" wire:click="resetForm">Batal</button>
+                                    </form>
+                                @endif
                                 <div class="table-responsive">
                                     <table class="table header-border">
                                         <thead>
@@ -113,6 +135,7 @@
                                                 <th>POSITION</th>
                                                 <th>DEPARTMENT</th>
                                                 <th>ACTUAL DEPARTMENT</th>
+                                                <th>Catatan</th>
                                                 <th>STATUS</th>
                                             </tr>
                                         </thead>
@@ -128,60 +151,31 @@
                                                 <td>{{ $personel->position->department->name ?? '-'}}</td>
                                                
                                                 <td>{{ $personel->actual_department->name ??'-' }}</td>
-                                                <td> 
-
-
-                                               {{-- @if ($personel->is_status == 'active')
-                                                    <button class="btn btn-success btn-sm btn-rounded" wire:click="deactivate({{ $personel->id }})">
-                                                        <i class="fa fa-check"></i> Active
-                                                    </button>
-                                                @elseif ($personel->is_status == 'inactive')
-                                                    <button class="btn btn-danger btn-sm btn-rounded" wire:click="activate({{ $personel->id }})">
-                                                        <i class="fa fa-times"></i> Inactive
-                                                    </button>
-                                                @else
-                                                    <button class="btn btn-warning btn-sm btn-rounded">
-                                                        <i class="fa fa-question"></i> Unknown
-                                                    </button>
-                                                @endif --}}
-
-
-                                             {{-- Tombol Deactivate --}}
-@if ($personel->is_status == 'active')
-    <button class="btn btn-success btn-sm btn-rounded"
-            wire:key="deactivate-{{ $personel->id }}"
-            wire:click="deactivate({{ $personel->id }})"
-            wire:loading.attr="disabled">
-
-        <span wire:loading.remove wire:target="deactivate({{ $personel->id, $personel->position_id }})">
-            <i class="fa fa-check"></i> Active
-        </span>
-
-        <span wire:loading wire:target="deactivate({{ $personel->id, $personel->position_id }})">
-            <i class="fa fa-spinner fa-spin"></i> Processing...
-        </span>
-    </button>
-
-{{-- Tombol Activate --}}
-@elseif ($personel->is_status == 'inactive')
-    <button class="btn btn-danger btn-sm btn-rounded"
-            wire:key="activate-{{ $personel->id }}"
-            wire:click="activate({{ $personel->id }})"
-            wire:loading.attr="disabled">
-
-        <span wire:loading.remove wire:target="activate({{ $personel->id }})">
-            <i class="fa fa-times"></i> Inactive
-        </span>
-
-        <span wire:loading wire:target="activate({{ $personel->id }})">
-            <i class="fa fa-spinner fa-spin"></i> Processing...
-        </span>
-    </button>
-@endif
-
-
-
-
+                                                <td class="text-break">
+                                                    @if ($personel->temporary_position)
+                                                        <strong>Jabatan sementara (QR)</strong>
+                                                        <div>{{ $personel->temporary_position }}</div>
+                                                    @endif
+                                                    @if ($personel->notes)
+                                                        <div style="white-space: pre-wrap;">{{ $personel->notes }}</div>
+                                                    @elseif (!$personel->temporary_position)
+                                                        —
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if ($personel->is_status === 'active')
+                                                        <button type="button" class="btn btn-success btn-sm" wire:click="deactivate({{ $personel->id }})"
+                                                                wire:loading.attr="disabled" wire:target="deactivate">
+                                                            <i class="fa fa-check" aria-hidden="true"></i> Active
+                                                        </button>
+                                                        @if ($personel->temporary_position)
+                                                            <button type="button" class="btn btn-outline-primary btn-sm mt-1"
+                                                                    wire:click="selectActivation({{ $personel->id }})">Sesuaikan Jabatan</button>
+                                                        @endif
+                                                    @elseif ($personel->is_status === 'inactive')
+                                                        <button type="button" class="btn btn-danger btn-sm"
+                                                                wire:click="selectActivation({{ $personel->id }})">Aktifkan</button>
+                                                    @endif
                                                 </td>
                                             </tr>
 

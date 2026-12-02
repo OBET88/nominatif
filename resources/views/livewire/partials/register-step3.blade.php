@@ -30,15 +30,12 @@
         </div>
         <div class="col-md-6">
             <div class="form-group row">
-                <label class="col-form-label col-md-5" for="position">Jabatan <span class="text-danger">*</span></label>
+                <label class="col-form-label col-md-5" for="temporary-position">Jabatan sementara <span class="text-danger">*</span></label>
                 <div class="col-md-7">
-                    <select class="form-control select2-searchable @error('position') is-invalid @enderror" id="position" wire:model="position">
-                        <option value="">Pilih</option>
-                        @foreach ($positions as $pos)
-                            <option value="{{ $pos->id }}">{{ $pos->name }}{{ $pos->department ? ' — ' . $pos->department->name : '' }}{{ $pos->level ? ' (' . $pos->level->name . ')' : '' }}</option>
-                        @endforeach
-                    </select>
-                    @error('position') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <input type="text" class="form-control @error('temporaryPosition') is-invalid @enderror"
+                           id="temporary-position" wire:model="temporaryPosition" maxlength="255" required>
+                    <small class="form-text text-muted">Ketik jabatan Anda. Admin akan menetapkan jabatan resmi.</small>
+                    @error('temporaryPosition') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
             </div>
         </div>

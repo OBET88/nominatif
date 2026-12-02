@@ -13,7 +13,6 @@ use App\Models\Rank;
 use App\Models\Branch;
 use App\Models\Gender;
 use App\Models\Level;
-use App\Models\Position;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
@@ -67,8 +66,7 @@ class PublicRegister extends Component
     // Organizational Data
     public $rank = '';
     public $rank_search = '';
-    public $position = '';
-    public $position_search = '';
+    public $temporaryPosition = '';
     public $actual_department = '';
     public $date_of_joining = '';
     
@@ -118,7 +116,7 @@ class PublicRegister extends Component
         'gender_id.required' => 'Jenis kelamin wajib diisi!',
         'branch_id.required' => 'Cabang wajib diisi!',
         'rank.required' => 'Pangkat wajib diisi!',
-        'position.required' => 'Jabatan wajib diisi!',
+        'temporaryPosition.required' => 'Jabatan sementara wajib diisi!',
         'actual_department.required' => 'Departemen aktual wajib diisi!',
         'date_of_joining.required' => 'Tanggal bergabung wajib diisi!',
     ];
@@ -261,7 +259,7 @@ class PublicRegister extends Component
             'korps' => $this->korps,
             'branch_id' => $this->branch_id,
             'rank' => $this->rank,
-            'position' => $this->position,
+            'temporary_position' => $this->temporaryPosition,
             'actual_department' => $this->actual_department,
             'date_of_joining' => $this->date_of_joining,
             'canEditExisting' => $this->canEditExisting,
@@ -286,7 +284,7 @@ class PublicRegister extends Component
             'nrp', 'nrpExists', 'existingPersonel', 'canEditExisting', 'editInfoMessage',
             'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth',
             'religion_id', 'marital_status', 'gender_id', 'children', 'nik', 'npwp', 'no_bpjs', 'korps', 'branch_id',
-            'rank', 'position', 'actual_department', 'date_of_joining',
+            'rank', 'temporaryPosition', 'actual_department', 'date_of_joining',
             'photo', 'documents', 'npwp_doc', 'extraDocumentsFromSession', 'error', 'success'
         ]);
         $this->initExtraDocuments();
@@ -369,7 +367,7 @@ class PublicRegister extends Component
             $this->korps = $existing->korps;
             $this->branch_id = $existing->branch_id;
             $this->rank = $existing->rank_id;
-            $this->position = $existing->position_id;
+            $this->temporaryPosition = $existing->temporary_position ?? $existing->position?->name ?? '';
             $this->actual_department = $existing->actual_department_id;
             $this->date_of_joining = $existing->date_of_joining;
             
@@ -411,7 +409,6 @@ class PublicRegister extends Component
             $this->rank = '';
         }
         $this->rank_search = '';
-        $this->position_search = '';
     }
 
     private function registrationRanks(?Branch $branch)
@@ -459,12 +456,6 @@ class PublicRegister extends Component
     {
         $this->rank = $rankId;
         $this->rank_search = '';
-    }
-
-    public function selectPosition($positionId)
-    {
-        $this->position = $positionId;
-        $this->position_search = '';
     }
 
     public function selectBranch($branchId)
@@ -541,11 +532,11 @@ class PublicRegister extends Component
         \Log::info('saveOrganizational called', [
             'step_before' => $this->step,
             'rank' => $this->rank,
-            'position' => $this->position,
             'actual_department' => $this->actual_department,
             'date_of_joining' => $this->date_of_joining,
         ]);
         
+        $this->temporaryPosition = is_string($this->temporaryPosition) ? trim($this->temporaryPosition) : $this->temporaryPosition;
         $branch = $this->branch_id ? Branch::find($this->branch_id) : null;
         $rules = [
             'rank' => ['bail', 'required', 'integer', function ($attribute, $value, $fail) use ($branch) {
@@ -553,11 +544,7 @@ class PublicRegister extends Component
                     $fail('Pangkat atau golongan tidak sesuai dengan Branch yang dipilih.');
                 }
             }],
-            'position' => ['bail', 'required', 'integer', function ($attribute, $value, $fail) {
-                if (! Position::availableFor($this->existingPersonel?->id)->whereKey($value)->exists()) {
-                    $fail('Jabatan sudah digunakan. Pilih jabatan lain.');
-                }
-            }],
+            'temporaryPosition' => 'required|string|max:255',
             'actual_department' => 'required|integer|exists:departments,id',
             'date_of_joining' => 'required|date',
         ];
@@ -733,24 +720,23 @@ class PublicRegister extends Component
                 return;
             }
 
-            $position = Position::lockForUpdate()->find($sessionData['position'] ?? null);
-            if (! $position || ! Position::availableFor($this->existingPersonel?->id)->whereKey($position->id)->exists()) {
+            $temporaryPosition = $sessionData['temporary_position'] ?? null;
+            if (! is_string($temporaryPosition) || trim($temporaryPosition) === '' || mb_strlen($temporaryPosition) > 255) {
                 DB::rollBack();
                 $this->step = 3;
-                $this->position = '';
-                Session::forget($this->sessionKey . '.position');
-                $this->addError('position', 'Jabatan sudah digunakan. Pilih jabatan lain.');
+                $this->addError('temporaryPosition', 'Isi jabatan sementara sebelum mengirim registrasi.');
                 return;
             }
 
-            $oldPositionId = $this->existingPersonel?->position_id;
+            // Draf lama bisa memuat ID jabatan. Hanya admin yang menetapkan jabatan resmi.
+            unset($sessionData['position'], $sessionData['position_id'], $sessionData['notes']);
+
             $photoPath = Session::get($this->sessionKey . '_photo');
             $docPaths = Session::get($this->sessionKey . '_documents', []);
 
             // Mapping session key → DB column
             $sessionToDb = [
                 'rank' => 'rank_id',
-                'position' => 'position_id',
                 'actual_department' => 'actual_department_id',
                 'marital_status' => 'marital_status_id',
             ];
@@ -815,11 +801,6 @@ class PublicRegister extends Component
                 // Increment campaign counter DI DALAM transaksi agar konsisten
                 $campaign->increment('current_registrations');
             }
-
-            if ($oldPositionId && $oldPositionId != $position->id) {
-                Position::availableFor()->whereKey($oldPositionId)->update(['taken' => 'N']);
-            }
-            $position->update(['taken' => 'Y']);
 
             // Simpan dokumen fleksibel tambahan ke tabel personel_documents
             $extraDocs = Session::get($this->sessionKey . '_extra_documents', []);
@@ -945,7 +926,7 @@ class PublicRegister extends Component
                 'korps'               => 'korps',
                 'branch_id'           => 'branch_id',
                 'rank'                => 'rank',
-                'position'            => 'position',
+                'temporary_position'  => 'temporaryPosition',
                 'actual_department'   => 'actual_department',
                 'date_of_joining'     => 'date_of_joining',
                 'canEditExisting'     => 'canEditExisting',
@@ -973,9 +954,6 @@ class PublicRegister extends Component
         $branch = $branches->find($this->branch_id);
         $ranks = $this->registrationRanks($branch)->orderBy('id')->get();
 
-        $positions = Position::availableFor($this->existingPersonel?->id)
-            ->with(['level', 'department'])->orderBy('name')->get();
-
         $existingSavedDocuments = ($this->nrpExists && $this->existingPersonel)
             ? PersonelDocument::where('personel_id', $this->existingPersonel->id)->latest()->get()
             : collect();
@@ -988,7 +966,6 @@ class PublicRegister extends Component
             'genders' => Gender::all(),
             'branches' => $branches,
             'ranks' => $ranks,
-            'positions' => $positions,
             'departments' => Department::all(),
             'documentPresets' => \App\Livewire\Personel::DOCUMENT_PRESETS,
             'existingSavedDocuments' => $existingSavedDocuments,

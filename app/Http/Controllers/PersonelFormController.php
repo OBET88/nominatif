@@ -3,16 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Personel;
+use App\Models\Position;
 use App\Models\QrCampaign;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Session;
 
 class PersonelFormController extends Controller
 {
-    /**
-     * Download PDF "Formulir Inti" untuk personel berdasarkan NRP + campaign token.
-     * Dipanggil dari halaman registrasi publik (guest).
-     * Cari Personel di DB; jika belum ada, generate dari form data di session.
-     */
     /**
      * Allow-list field session yang boleh di-hydrate ke model Personel.
      * property_exists() di Eloquent selalu true (magic __get), jadi
@@ -25,6 +22,7 @@ class PersonelFormController extends Controller
         'address' => 'address',
         'place_of_birth' => 'place_of_birth',
         'date_of_birth' => 'date_of_birth',
+        'religion_id' => 'religion_id',
         'marital_status_id' => 'marital_status_id',
         'gender_id' => 'gender_id',
         'blood_type' => 'blood_type',
@@ -52,40 +50,7 @@ class PersonelFormController extends Controller
             abort(404, 'Kampanye ini tidak aktif.');
         }
 
-        // Cari di DB dulu
-        $personel = Personel::where('nrp', $nrp)
-            ->with(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch'])
-            ->first();
-
-        // Jika belum submit, generate dari session form data
-        if (!$personel) {
-            $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
-            $sessionData = \Illuminate\Support\Facades\Session::get($sessionKey, []);
-
-            if (empty($sessionData)) {
-                abort(404, 'Data formulir tidak ditemukan. Lengkapi form terlebih dahulu.');
-            }
-
-            $personel = new Personel();
-            foreach ($this->sessionFieldMap as $sessionKey => $modelField) {
-                if (array_key_exists($sessionKey, $sessionData)) {
-                    $personel->{$modelField} = $sessionData[$sessionKey];
-                }
-            }
-            $personel->nrp = $nrp;
-
-            $personel->setRelation('religion', \App\Models\Religions::find($sessionData['religion_id'] ?? null));
-            $personel->setRelation('maritalStatus', \App\Models\MaritalStatus::find($sessionData['marital_status_id'] ?? null));
-            $personel->setRelation('rank', \App\Models\Rank::find($sessionData['rank'] ?? null));
-            $personel->setRelation('position', \App\Models\Position::find($sessionData['position'] ?? null));
-            $personel->setRelation('actualDepartment', \App\Models\Department::find($sessionData['actual_department'] ?? null));
-            $personel->setRelation('branch', \App\Models\Branch::find($sessionData['branch_id'] ?? null));
-
-            $sessionPhoto = \Illuminate\Support\Facades\Session::get($sessionKey . '_photo');
-            if ($sessionPhoto) {
-                $personel->photo = $sessionPhoto;
-            }
-        }
+        $personel = $this->resolvePersonel($token, $nrp);
 
         $pdf = $this->buildPdf($personel, $campaign);
 
@@ -135,39 +100,34 @@ class PersonelFormController extends Controller
     /**
      * Resolve Personel dari DB atau session (untuk form registrasi publik).
      */
-    protected function resolvePersonel(string $token, string $nrp, ?QrCampaign $campaign = null): Personel
+    protected function resolvePersonel(string $token, string $nrp): Personel
     {
+        $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
+        abort_unless((string) Session::get($sessionKey . '_nrp') === $nrp, 404, 'Data formulir tidak ditemukan.');
+
+        $draft = Session::get($sessionKey, []);
         $personel = Personel::where('nrp', $nrp)
             ->with(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch'])
             ->first();
 
-        if ($personel) {
-            return $personel;
-        }
+        if (! $personel) {
+            abort_if(empty($draft), 404, 'Data formulir tidak ditemukan. Lengkapi form terlebih dahulu.');
 
-        $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
-        $sessionData = \Illuminate\Support\Facades\Session::get($sessionKey, []);
-
-        if (empty($sessionData)) {
-            abort(404, 'Data formulir tidak ditemukan. Lengkapi form terlebih dahulu.');
-        }
-
-        $personel = new Personel();
-        foreach ($this->sessionFieldMap as $sk => $modelField) {
-            if (array_key_exists($sk, $sessionData)) {
-                $personel->{$modelField} = $sessionData[$sk];
+            $personel = new Personel(['nrp' => $nrp]);
+            foreach ($this->sessionFieldMap as $sessionField => $modelField) {
+                if (array_key_exists($sessionField, $draft)) {
+                    $personel->{$modelField} = $draft[$sessionField];
+                }
             }
+            $personel->load(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch']);
         }
-        $personel->nrp = $nrp;
 
-        $personel->setRelation('religion', \App\Models\Religions::find($sessionData['religion_id'] ?? null));
-        $personel->setRelation('maritalStatus', \App\Models\MaritalStatus::find($sessionData['marital_status_id'] ?? $sessionData['marital_status'] ?? null));
-        $personel->setRelation('rank', \App\Models\Rank::find($sessionData['rank'] ?? null));
-        $personel->setRelation('position', \App\Models\Position::find($sessionData['position'] ?? null));
-        $personel->setRelation('actualDepartment', \App\Models\Department::find($sessionData['actual_department'] ?? null));
-        $personel->setRelation('branch', \App\Models\Branch::find($sessionData['branch_id'] ?? null));
+        $temporaryPosition = $draft['temporary_position'] ?? $personel->temporary_position;
+        if (is_string($temporaryPosition) && trim($temporaryPosition) !== '') {
+            $personel->setRelation('position', new Position(['name' => trim($temporaryPosition)]));
+        }
 
-        $sessionPhoto = \Illuminate\Support\Facades\Session::get($sessionKey . '_photo');
+        $sessionPhoto = Session::get($sessionKey . '_photo');
         if ($sessionPhoto) {
             $personel->photo = $sessionPhoto;
         }
@@ -185,7 +145,7 @@ class PersonelFormController extends Controller
             abort(404, 'Kampanye tidak aktif.');
         }
 
-        $personel = $this->resolvePersonel($token, $nrp, $campaign);
+        $personel = $this->resolvePersonel($token, $nrp);
 
         // Nama istri dari model atau session
         $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
@@ -211,7 +171,7 @@ class PersonelFormController extends Controller
             abort(404, 'Kampanye tidak aktif.');
         }
 
-        $personel = $this->resolvePersonel($token, $nrp, $campaign);
+        $personel = $this->resolvePersonel($token, $nrp);
 
         $pdf = Pdf::loadView('pdfs.ktp-tni', [
             'personel' => $personel,
@@ -231,7 +191,7 @@ class PersonelFormController extends Controller
             abort(404, 'Kampanye tidak aktif.');
         }
 
-        $personel = $this->resolvePersonel($token, $nrp, $campaign);
+        $personel = $this->resolvePersonel($token, $nrp);
 
         return Pdf::loadView('pdfs.form-ronda', [
             'personel' => $personel,
@@ -249,7 +209,7 @@ class PersonelFormController extends Controller
             abort(404, 'Kampanye tidak aktif.');
         }
 
-        $personel = $this->resolvePersonel($token, $nrp, $campaign);
+        $personel = $this->resolvePersonel($token, $nrp);
 
         return Pdf::loadView('pdfs.fakta-integritas', [
             'personel' => $personel,

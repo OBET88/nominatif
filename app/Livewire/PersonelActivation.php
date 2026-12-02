@@ -11,7 +11,10 @@ use App\Models\Personel as ModelsPersonel;
 use App\Models\Religions;
 use App\Models\Rank;
 use App\Models\RegistrationLog;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -34,40 +37,73 @@ class PersonelActivation extends Component
     public $keywordLevelId = '';
     public $keywordDepartment = '';
     public $keywordStatus = 'inactive';
+    #[Locked]
     public $personelId;
     public $positionId;
 
+
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('manage-activation'), 403);
+    }
 
     public function mount()
     {
         $nrp = request()->query('nrp');
         if ($nrp) {
             $this->keywordNrp = $nrp;
+            if (ModelsPersonel::where('nrp', $nrp)->whereNotNull('temporary_position')->exists()) {
+                $this->keywordStatus = '';
+            }
         }
     }
 
 
-    public function activate($personelId)
+    public function selectActivation(int $personelId): void
     {
-        $this->personelId = $personelId;
-        $personel = ModelsPersonel::Find($this->personelId);
-        if ($personel) {
-            $personel->is_status = 'active';
-            $personel->save();
+        $personel = ModelsPersonel::findOrFail($personelId);
+        $this->personelId = $personel->id;
+        $this->positionId = $personel->position_id;
+        $this->resetValidation();
+    }
+
+    public function activate(): void
+    {
+        abort_if(! $this->personelId, 404);
+        $this->validate(['positionId' => 'required|integer'], [
+            'positionId.required' => 'Pilih jabatan resmi.',
+        ]);
+
+        $personel = DB::transaction(function () {
+            $position = Position::lockForUpdate()->find($this->positionId);
+            $personel = ModelsPersonel::lockForUpdate()->findOrFail($this->personelId);
+
+            if (! $position || ! Position::availableFor($personel->id)->whereKey($position->id)->exists()) {
+                throw ValidationException::withMessages(['positionId' => 'Jabatan sudah digunakan. Pilih jabatan lain.']);
+            }
+
+            $oldPositionId = $personel->position_id;
+            $personel->update([
+                'position_id' => $position->id,
+                'actual_department_id' => $personel->actual_department_id ?? $position->department_id,
+                'temporary_position' => null,
+                'is_status' => 'active',
+            ]);
+            $position->update(['taken' => 'Y']);
+
+            if ($oldPositionId && $oldPositionId !== $position->id) {
+                Position::availableFor()->whereKey($oldPositionId)->update(['taken' => 'N']);
+            }
 
             RegistrationLog::where('nrp', $personel->nrp)
                 ->whereNull('verified_at')
-                ->update([
-                    'verified_at' => now(),
-                    'verified_by' => auth()->id(),
-                ]);
+                ->update(['verified_at' => now(), 'verified_by' => auth()->id()]);
 
-            session()->flash('message', 'Personel ' . $personel->name . ' berhasil diaktifkan.');
-            session()->flash('alert-type', 'success');
-        } else {
-            session()->flash('message', 'Personel tidak ditemukan.');
-            session()->flash('alert-type', 'danger');
-        }
+            return $personel;
+        });
+
+        session()->flash('message', 'Jabatan resmi ' . $personel->name . ' berhasil disimpan.');
+        session()->flash('alert-type', 'success');
         $this->resetForm();
     }
 
@@ -108,7 +144,7 @@ class PersonelActivation extends Component
     {
         $this->reset([
             'personelId',
-
+            'positionId',
         ]);
         $this->resetValidation();
         $this->dispatch('close-modal');
@@ -154,12 +190,17 @@ class PersonelActivation extends Component
                     $query->where('is_status', $this->keywordStatus);
                 }
             });
+        $selectedPersonel = $this->personelId ? ModelsPersonel::find($this->personelId) : null;
+
         return view('livewire.personel-activation', [
+            'selectedPersonel' => $selectedPersonel,
             'headSlot' => 'Activation',
             'personels' => $query->orderBy('updated_at', 'desc')->paginate(5),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
-            'positions' => Position::where('taken', 'N')->get(),
+            'positions' => $selectedPersonel
+                ? Position::availableFor($selectedPersonel->id)->with('department')->orderBy('name')->get()
+                : collect(),
             'ranks' => Rank::where('active', 'Y')->get(),
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table

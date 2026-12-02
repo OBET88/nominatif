@@ -45,7 +45,7 @@
                 <div class="card-body">
                     <table class="table table-sm table-borderless mb-0">
                         <tr><th width="35%">Pangkat</th><td>{{ $ranks->firstWhere('id', $rank)?->name ?? '-' }}</td></tr>
-                        <tr><th>Jabatan</th><td>{{ $positions->firstWhere('id', $position)?->name ?? '-' }}</td></tr>
+                        <tr><th>Jabatan sementara</th><td>{{ $temporaryPosition ?: '—' }}</td></tr>
                         <tr><th>Departemen</th><td>{{ $departments->firstWhere('id', $actual_department)?->name ?? '-' }}</td></tr>
                         <tr><th>Cabang</th><td>{{ $branches->firstWhere('id', $branch_id)?->name ?? '-' }}</td></tr>
                         <tr><th>Korps</th><td>{{ $korps ?? '-' }}</td></tr>
