@@ -82,11 +82,20 @@ class PersonelActivation extends Component
                 throw ValidationException::withMessages(['positionId' => 'Jabatan sudah digunakan. Pilih jabatan lain.']);
             }
 
+            $notes = $personel->notes;
+            if (filled($personel->temporary_position)) {
+                $date = now('Asia/Jakarta')->format('d/m/Y H:i');
+                $entry = "[$date WIB] Jabatan sementara (QR): {$personel->temporary_position}\n"
+                    . "Jabatan resmi: {$position->name}";
+                $notes = filled($notes) ? $notes . "\n\n" . $entry : $entry;
+            }
+
             $oldPositionId = $personel->position_id;
             $personel->update([
                 'position_id' => $position->id,
                 'actual_department_id' => $personel->actual_department_id ?? $position->department_id,
                 'temporary_position' => null,
+                'notes' => $notes,
                 'is_status' => 'active',
             ]);
             $position->update(['taken' => 'Y']);
