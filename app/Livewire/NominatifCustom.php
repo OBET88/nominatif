@@ -351,6 +351,7 @@ class NominatifCustom extends Component
             compact('departments', 'selectedColumns', 'columnOptions'),
             'nominatif-custom.pdf',
             memoryBudget: count($selectedColumns) > 1 ? 1024 : 512,
+            renderTime: 120,
         );
     }
 

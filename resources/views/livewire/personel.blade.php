@@ -419,6 +419,23 @@
                                             @error('branch_id') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold">Pangkat <span class="text-danger">*</span></label>
+                                            <select class="form-control"
+                                                    wire:key="rank-select-{{ $personelId ?? 'new' }}-{{ $branch_id ?: 'none' }}"
+                                                    wire:model="rank"
+                                                    @disabled(!$branchHasCategory || $ranks->isEmpty())
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="branch_id">
+                                                <option value="">{{ !$branch_id ? 'Pilih Branch dahulu' : (!$branchHasCategory ? 'Branch belum punya kategori' : ($ranks->isEmpty() ? 'Belum ada pangkat aktif' : 'Pilih Pangkat')) }}</option>
+                                                @foreach ($ranks as $rankItem)
+                                                    <option value="{{ $rankItem->id }}" @selected((string) $rank === (string) $rankItem->id)>
+                                                        {{ $rankItem->name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('rank') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Jenis Kekuatan <span class="text-danger">*</span></label>
                                             <select class="form-control" wire:model="strength_type">
                                                 <option value="">Pilih Jenis Kekuatan</option>
@@ -432,22 +449,6 @@
                                             <label class="form-label small fw-semibold">Korps / Divisi</label>
                                             <input type="text" class="form-control"
                                                    wire:model="korps" placeholder="Korps / Divisi">
-                                        </div>
-                                        <div class="col-sm-6 form-group mb-2">
-                                            <label class="form-label small fw-semibold">Pangkat <span class="text-danger">*</span></label>
-                                            <select class="form-control"
-                                                    wire:key="rank-select-{{ $personelId ?? 'new' }}-{{ $branch_id ?: 'none' }}"
-                                                    wire:model="rank"
-                                                    wire:loading.attr="disabled"
-                                                    wire:target="branch_id">
-                                                <option value="">{{ $branch_id ? 'Pilih Pangkat' : 'Pilih Branch dahulu' }}</option>
-                                                @foreach ($ranks as $rankItem)
-                                                    <option value="{{ $rankItem->id }}" @selected((string) $rank === (string) $rankItem->id)>
-                                                        {{ $rankItem->name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('rank') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Jabatan <span class="text-danger">*</span></label>

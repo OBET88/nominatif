@@ -33,7 +33,7 @@ class PersonelActivation extends Component
     public $keywordReligion = '';
     public $keywordLevelId = '';
     public $keywordDepartment = '';
-    public $keywordStatus = '';
+    public $keywordStatus = 'inactive';
     public $personelId;
     public $positionId;
 
@@ -114,6 +114,13 @@ class PersonelActivation extends Component
         $this->dispatch('close-modal');
     }
 
+    public function updating(string $property): void
+    {
+        if (in_array($property, ['keywordNrp', 'keywordName', 'keywordReligion', 'keywordLevelId', 'keywordDepartment', 'keywordStatus'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function render()
     {
         $query = ModelsPersonel::with(['religion', 'maritalStatus', 'position', 'actual_department'])
@@ -125,11 +132,11 @@ class PersonelActivation extends Component
                     $query->where('name', 'like', '%' . $this->keywordName . '%');
                 }
                 if ($this->keywordReligion) {
-                    $query->where('religion_id', 'like', '%' . $this->keywordReligion . '%');
+                    $query->where('religion_id', $this->keywordReligion);
                 }
                 if ($this->keywordLevelId) {
-                    $query->whereHas('position.level', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
-                        $q->where('id', 'like', '%' . $this->keywordLevelId . '%');
+                    $query->whereHas('position.level', function ($q) {
+                        $q->whereKey($this->keywordLevelId);
                     });
                 }
                 // if ($this->keywordDepartment) {

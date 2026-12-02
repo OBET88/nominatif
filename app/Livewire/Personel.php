@@ -127,23 +127,22 @@ class Personel extends Component
 
 
 
-    public function updatedBranchId($value)
+    public function updatedBranchId($value): void
     {
-        if (!$value) {
-            $this->rank = '';
-            return;
-        }
+        $categoryId = $value ? Branch::find($value)?->category_id : null;
 
-        $branch = Branch::find($value);
-        if ($branch && $branch->category_id && $this->rank) {
-            $isValidRank = Rank::where('id', $this->rank)
-                ->where('active', 'Y')
-                ->where('category_id', $branch->category_id)
-                ->exists();
-            if (!$isValidRank) {
-                $this->rank = '';
-            }
+        if ($this->rank && ! $this->ranksForBranchCategory($categoryId)->whereKey($this->rank)->exists()) {
+            $this->reset('rank');
         }
+        $this->resetValidation('rank');
+    }
+
+    private function ranksForBranchCategory(?int $categoryId, ?int $savedRankId = null)
+    {
+        return Rank::query()
+            ->where('category_id', $categoryId)
+            ->whereNotNull('category_id')
+            ->where(fn ($query) => $query->where('active', 'Y')->orWhere('id', $savedRankId));
     }
 
     public function importExcel()
@@ -162,8 +161,11 @@ class Personel extends Component
 
     public function save()
     {
-        $currentStrengthType = $this->isEdit && $this->personelId
-            ? ModelsPersonel::find($this->personelId)?->strength_type
+        $savedPersonel = $this->isEdit && $this->personelId ? ModelsPersonel::find($this->personelId) : null;
+        $currentStrengthType = $savedPersonel?->strength_type;
+        $categoryId = $this->branch_id ? Branch::find($this->branch_id)?->category_id : null;
+        $savedRankId = (string) $savedPersonel?->branch_id === (string) $this->branch_id
+            ? $savedPersonel?->rank_id
             : null;
 
         $rules = [
@@ -177,7 +179,11 @@ class Personel extends Component
             'date_of_birth' => 'required|date',
             'marital_status' => 'required|integer|exists:marital_statuses,id',
             'position' => 'required|integer|exists:positions,id|unique:personels,position_id',
-            'rank' => 'required|integer|exists:ranks,id',
+            'rank' => ['required', 'integer', function ($attribute, $value, $fail) use ($categoryId, $savedRankId) {
+                if (! $this->ranksForBranchCategory($categoryId, $savedRankId)->whereKey($value)->exists()) {
+                    $fail('Pangkat tidak sesuai dengan kategori Branch yang dipilih.');
+                }
+            }],
             'actual_department' => 'required|integer|exists:departments,id',
             'nik' => 'required|unique:personels,nik|size:16',
             'npwp' => 'nullable|string|max:30',
@@ -223,11 +229,6 @@ class Personel extends Component
             // $rules['position_id'] = 'required|unique:personels,position_id,' . $this->position;
         }
 
-        $selectedBranch = $this->branch_id ? Branch::find($this->branch_id) : null;
-        if ($selectedBranch && $selectedBranch->category_id) {
-            $rules['rank'] = 'required|integer|exists:ranks,id,category_id,' . $selectedBranch->category_id;
-        }
-
         $messages = [
             'nrp.required' => 'NRP wajib diisi!',
             'nrp.unique' => 'NRP sudah terdaftar!',
@@ -248,7 +249,6 @@ class Personel extends Component
             'position.required' => 'Posisi wajib diisi!',
             'position.unique' => 'Posisi sudah terdaftar untuk personel lain!',
             'rank.required' => 'Pangkat wajib diisi!',
-            'rank.exists' => 'Pangkat tidak sesuai dengan kategori branch yang dipilih!',
             'actual_department.required' => 'Departemen aktual wajib diisi!',
             // 'photo.required' => 'Foto wajib diupload!',
             'photo.mimes' => 'Foto harus berupa file gambar (jpg, jpeg, png, gif, webp)!',
@@ -476,7 +476,9 @@ class Personel extends Component
             $this->religion_id = $personel->religion_id;
             $this->marital_status = $personel->marital_status_id;
             $this->photo = $personel->photo;
-            $this->rank = $personel->rank_id;
+            $categoryId = $personel->branch?->category_id;
+            $this->rank = $this->ranksForBranchCategory($categoryId, $personel->rank_id)
+                ->whereKey($personel->rank_id)->value('id');
             $this->position = $personel->position_id;
             $this->actual_department = $personel->actual_department_id;
             // $this->is_status = $personel->is_status;
@@ -509,6 +511,13 @@ class Personel extends Component
         $this->viewPersonelId = $personelId;
     }
 
+    public function updating(string $property): void
+    {
+        if (in_array($property, ['keywordNrp', 'keywordName', 'keywordReligion', 'keywordLevelId', 'keywordDepartment'], true)) {
+            $this->resetPage();
+        }
+    }
+
     public function resetSearch()
     {
         $this->keywordNrp = '';
@@ -516,6 +525,7 @@ class Personel extends Component
         $this->keywordReligion = '';
         $this->keywordLevelId = '';
         $this->keywordDepartment = '';
+        $this->resetPage();
     }
 
     public function confirmDelete($personelId)
@@ -647,16 +657,16 @@ class Personel extends Component
                     $query->where('name', 'like', '%' . $this->keywordName . '%');
                 }
                 if ($this->keywordReligion) {
-                    $query->where('religion_id', 'like', '%' . $this->keywordReligion . '%');
+                    $query->where('religion_id', $this->keywordReligion);
                 }
                 if ($this->keywordLevelId) {
-                    $query->whereHas('position.level', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
-                        $q->where('id', 'like', '%' . $this->keywordLevelId . '%');
+                    $query->whereHas('position.level', function ($q) {
+                        $q->whereKey($this->keywordLevelId);
                     });
                 }
                 if ($this->keywordDepartment) {
-                    $query->whereHas('position.department', function ($q) { //akan melakukan join ke tabel positions lalu ke levels sesuai relasi di model.
-                        $q->where('id', 'like', '%' . $this->keywordDepartment . '%');
+                    $query->whereHas('position.department', function ($q) {
+                        $q->whereKey($this->keywordDepartment);
                     });
                 }
             });
@@ -674,28 +684,6 @@ class Personel extends Component
         }
 
 
-
-        // Filter pangkat sesuai kategori branch yang dipilih
-        if ($this->branch_id) {
-            $ranksQuery = Rank::where('active', 'Y');
-            $selectedBranch = Branch::find($this->branch_id);
-            if ($selectedBranch && $selectedBranch->category_id) {
-                $ranksQuery->where('category_id', $selectedBranch->category_id);
-            }
-            $ranks = $ranksQuery->get();
-
-            // Saat edit, pastikan pangkat lama tetap ada di daftar jika belum termasuk
-            if ($this->isEdit && $this->rank && !$ranks->contains('id', (int) $this->rank)) {
-                $currentRank = Rank::find($this->rank);
-                if ($currentRank) {
-                    $ranks->push($currentRank);
-                }
-            }
-        } elseif ($this->isEdit && $this->rank) {
-            $ranks = Rank::where('id', $this->rank)->get();
-        } else {
-            $ranks = collect();
-        }
 
         $savedDocuments = collect();
         $legacyDocuments = [];
@@ -719,6 +707,15 @@ class Personel extends Component
             }
         }
 
+        $branches = Branch::all();
+        $selectedBranch = $branches->find($this->branch_id);
+        $savedRankId = (string) $editingPersonel?->branch_id === (string) $this->branch_id
+            ? $editingPersonel?->rank_id
+            : null;
+        $ranks = $selectedBranch?->category_id
+            ? $this->ranksForBranchCategory($selectedBranch->category_id, $savedRankId)->orderBy('id')->get()
+            : collect();
+
         $viewingPersonel = $this->viewPersonelId
             ? ModelsPersonel::with(['branch', 'strengthType', 'rank.category', 'position.department', 'actual_department', 'religion', 'maritalStatus', 'gender', 'documents'])
                 ->find($this->viewPersonelId)
@@ -736,7 +733,8 @@ class Personel extends Component
             'ranks' => $ranks,
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table
-            'branches' => Branch::all(), // Assuming you have a Branch model and table
+            'branches' => $branches,
+            'branchHasCategory' => (bool) $selectedBranch?->category_id,
             'availablePositions' => $positions,
             'genders' => Gender::all(), // Assuming you have
             'strengthOptions' => StrengthType::options($editingPersonel?->strength_type),
