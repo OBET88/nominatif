@@ -8,7 +8,7 @@ use App\Models\Branch;
 use App\Models\Level;
 use App\Models\Rank;
 // use Barryvdh\DomPDF\Facade\Pdf;
-use Barryvdh\Snappy\Facades\SnappyPdf as PDF;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Livewire\Component;
 use App\Exports\NominatifNikExport;
 use Maatwebsite\Excel\Facades\Excel;
