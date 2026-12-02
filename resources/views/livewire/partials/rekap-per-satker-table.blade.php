@@ -5,18 +5,14 @@
             <th rowspan="2" scope="col" class="text-left">Pangkat</th>
             <th rowspan="2" scope="col">DSP</th>
             @foreach ($selectedDepartments as $department)
-                <th colspan="7" scope="colgroup">{{ $department->name }}</th>
+                <th colspan="{{ count($metrics) }}" scope="colgroup">{{ $department->name }}</th>
             @endforeach
         </tr>
         <tr>
             @foreach ($selectedDepartments as $department)
-                <th scope="col">Pria</th>
-                <th scope="col">Wanita</th>
-                <th scope="col">Istri</th>
-                <th scope="col">Suami</th>
-                <th scope="col" class="text-nowrap">Bujangan / Duda / Janda</th>
-                <th scope="col">Anak</th>
-                <th scope="col">Nyata</th>
+                @foreach ($metrics as $label)
+                    <th scope="col">{{ $label }}</th>
+                @endforeach
             @endforeach
         </tr>
     </thead>
@@ -29,7 +25,7 @@
         @if ($civilSections->isNotEmpty())
             @foreach ($civilSections as $branch => $section)
                 <tr class="bg-light">
-                    <th colspan="{{ 3 + 7 * $selectedDepartments->count() }}" class="text-left">{{ $branch }}</th>
+                    <th colspan="{{ 3 + count($metrics) * $selectedDepartments->count() }}" class="text-left">{{ $branch }}</th>
                 </tr>
                 @foreach ($section['rows'] as $row)
                     @include('livewire.partials.rekap-per-satker-row', ['number' => $rowNumber++])

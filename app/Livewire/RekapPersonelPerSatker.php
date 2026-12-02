@@ -28,7 +28,17 @@ class RekapPersonelPerSatker extends Component
 
     private const CIVIL_BRANCHES = ['PNS', 'CPNS', 'PPPK'];
 
-    private const METRICS = ['male', 'female', 'wives', 'husbands', 'without_spouse', 'children', 'actual'];
+    private const METRICS = [
+        'male' => 'Pria',
+        'female' => 'Wanita',
+        'wives' => 'Istri',
+        'husbands' => 'Suami',
+        'single' => 'Bujangan / Single',
+        'widowers' => 'Duda',
+        'widows' => 'Janda',
+        'children' => 'Anak',
+        'actual' => 'Nyata',
+    ];
 
     public array $departmentIds = [];
 
@@ -103,7 +113,9 @@ class RekapPersonelPerSatker extends Component
                 SUM(CASE WHEN personels.gender_id = 2 THEN 1 ELSE 0 END) AS female,
                 SUM(CASE WHEN personels.marital_status_id = 2 AND personels.gender_id = 1 THEN 1 ELSE 0 END) AS wives,
                 SUM(CASE WHEN personels.marital_status_id = 2 AND personels.gender_id = 2 THEN 1 ELSE 0 END) AS husbands,
-                SUM(CASE WHEN personels.marital_status_id IN (1, 3, 4) THEN 1 ELSE 0 END) AS without_spouse,
+                SUM(CASE WHEN personels.marital_status_id = 1 THEN 1 ELSE 0 END) AS single,
+                SUM(CASE WHEN personels.marital_status_id IN (3, 4) AND personels.gender_id = 1 THEN 1 ELSE 0 END) AS widowers,
+                SUM(CASE WHEN personels.marital_status_id IN (3, 4) AND personels.gender_id = 2 THEN 1 ELSE 0 END) AS widows,
                 SUM(COALESCE(personels.children, 0)) AS children,
                 COUNT(*) AS actual
             ')
@@ -193,7 +205,7 @@ class RekapPersonelPerSatker extends Component
             'label' => $label,
             'dsp' => $dsp,
             'departments' => $counts->groupBy('department_id')->map(function (Collection $department) {
-                return collect(self::METRICS)->mapWithKeys(fn (string $metric) => [$metric => (int) $department->sum($metric)])->all();
+                return collect(array_keys(self::METRICS))->mapWithKeys(fn (string $metric) => [$metric => (int) $department->sum($metric)])->all();
             }),
         ];
     }

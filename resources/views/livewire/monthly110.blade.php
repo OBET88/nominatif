@@ -81,25 +81,25 @@
                                             <table>
     <thead>
         <tr>
-            <th rowspan="3" style="text-align: center">NO</th>
-            <th rowspan="3" style="text-align: center">PANGKAT</th>
-            <th rowspan="3" style="text-align: center">DSP</th>
+            <th rowspan="2" style="text-align: center">NO</th>
+            <th rowspan="2" style="text-align: center">PANGKAT</th>
+            <th rowspan="2" style="text-align: center">DSP</th>
             <th colspan="3" style="text-align: center">NYATA</th>
             <th colspan="3" style="text-align: center">WARAKAWURI</th>
-            <th rowspan="3" style="text-align: center">SUAMI</th>
-            <th rowspan="3" style="text-align: center">ISTRI</th>
-            <th rowspan="3" style="text-align: center">JUMLAH</th>
-            <th rowspan="3" style="text-align: center">
+            <th rowspan="2" style="text-align: center">SUAMI</th>
+            <th rowspan="2" style="text-align: center">ISTRI</th>
+            <th rowspan="2" style="text-align: center">JUMLAH</th>
+            <th rowspan="2" style="text-align: center">
                 ANAK MENDAPAT <br> TUNJANGAN
             </th>
         </tr>
         <tr>
-            <th rowspan="2" style="text-align: center">PRIA</th>
-            <th rowspan="2" style="text-align: center">WANITA</th>
-            <th rowspan="2" style="text-align: center">JUMLAH</th>
-            <th rowspan="2" style="text-align: center">JANDA</th>
-            <th rowspan="2" style="text-align: center">DUDA</th>
-            <th rowspan="2" style="text-align: center">JUMLAH</th>
+            <th style="text-align: center">PRIA</th>
+            <th style="text-align: center">WANITA</th>
+            <th style="text-align: center">JUMLAH</th>
+            <th style="text-align: center">JANDA</th>
+            <th style="text-align: center">DUDA</th>
+            <th style="text-align: center">JUMLAH</th>
         </tr>
     </thead>
 
@@ -110,7 +110,7 @@
             <tr>
                 <td style="text-align: center">{{ $no++ }}</td>
                 <td>{{ $rank->name }}</td>
-                <td style="text-align: center">333</td>
+                @include('livewire.partials.rekap-dsp-cell', ['row' => (array) $rank])
                 <td style="text-align: center">{{ $rank->male}}</td>
                 <td style="text-align: center">{{ $rank->female}}</td>
                 <td style="text-align: center">{{ $rank->total_all}}</td>
@@ -124,13 +124,12 @@
             </tr>
         @empty
             <tr>
-                <td colspan="12" style="text-align: center">(Belum ada data rank)</td>
+                <td colspan="13" style="text-align: center">(Belum ada data rank)</td>
             </tr>
         @endforelse
         <tr style="font-weight: bold; background-color: #f0f0f0;">
                 <td colspan="2" style="text-align: center"><b>Total</b></td>
-                <td></td>
-                
+                <td style="text-align: center">{{ $totalKeseluruhan->dsp }}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->male}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->female}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total_all}}</td>

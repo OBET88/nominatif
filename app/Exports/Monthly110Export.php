@@ -5,6 +5,7 @@ namespace App\Exports;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -12,7 +13,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use Carbon\Carbon;
 
-class Monthly110Export implements FromCollection, WithHeadings, WithStyles, ShouldAutoSize
+class Monthly110Export implements FromCollection, WithHeadings, WithStyles, WithStrictNullComparison, ShouldAutoSize
 {
     protected $rekapRanks;
     protected $totalKeseluruhan;
@@ -32,7 +33,7 @@ class Monthly110Export implements FromCollection, WithHeadings, WithStyles, Shou
             $rows->push([
                 $no++,
                 $rank->name,
-                333,
+                ($rank->dspRows ?? 1) > 0 ? ($rank->groupDsp ?? $rank->dsp) : null,
                 $rank->male,
                 $rank->female,
                 $rank->total_all,
@@ -48,7 +49,7 @@ class Monthly110Export implements FromCollection, WithHeadings, WithStyles, Shou
 
         // Tambahkan total di baris akhir
         $rows->push([
-            '', 'Total', '',
+            '', 'Total', $this->totalKeseluruhan->dsp,
             $this->totalKeseluruhan->male,
             $this->totalKeseluruhan->female,
             $this->totalKeseluruhan->total_all,
@@ -123,6 +124,15 @@ class Monthly110Export implements FromCollection, WithHeadings, WithStyles, Shou
         $sheet->mergeCells('A4:M4');
         $sheet->setCellValue('A4', 'Dicetak pada: ' . Carbon::now()->format('d F Y'));
         $sheet->getStyle('A4')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+        $dataRow = 7;
+        foreach ($this->rekapRanks as $rank) {
+            $span = $rank->dspRows ?? 1;
+            if ($span > 1) {
+                $sheet->mergeCells('C' . $dataRow . ':C' . ($dataRow + $span - 1));
+            }
+            $dataRow++;
+        }
 
         // Gaya header tabel (mulai dari baris ke-5 dan ke-6)
         $sheet->getStyle('A5:M6')->getFont()->setBold(true);

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Livewire\Concerns\DownloadsReportPdf;
 
 use App\Models\Rank;
+use App\Support\RekapDsp;
 use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -68,7 +69,7 @@ public function getRekapPersonelChildren()
 
 public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
 {
-    return $ranks->map(function ($rank) use ($rekapGender, $rekapMarital, $rekapChildren) {
+    $rows = $ranks->map(function ($rank) use ($rekapGender, $rekapMarital, $rekapChildren) {
 
         // === Total berdasarkan gender ===
         $male = $rekapGender
@@ -112,8 +113,10 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             ->sum('total_children');
 
         // === Gabungkan hasilnya ===
-        return (object)[
+        return [
             'name'            => $rank->name,
+            'label'           => $rank->name,
+            'dsp'             => (int) $rank->dsp_ad + (int) $rank->dsp_al + (int) $rank->dsp_au,
             'male'            => $male,
             'female'          => $female,
             'total_all'       => $male + $female,
@@ -129,6 +132,8 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             'anak'        => $children,
         ];
     });
+
+    return RekapDsp::mergeRankCells($rows)->map(fn (array $row) => (object) $row);
 }
 
 
@@ -136,6 +141,7 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
     public function getGrandTotals($rekapRanks)
     {
         return (object)[
+            'dsp'    => $rekapRanks->sum('dsp'),
             'male'   => $rekapRanks->sum('male'),
             'female' => $rekapRanks->sum('female'),
             'total_all'  => $rekapRanks->sum('total_all'),
