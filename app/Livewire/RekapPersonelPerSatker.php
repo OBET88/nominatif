@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Department;
 use App\Models\Personel;
 use App\Models\Rank;
+use App\Support\RekapDsp;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -15,14 +16,6 @@ class RekapPersonelPerSatker extends Component
     private const MILITARY_BRANCHES = ['TNI AD', 'TNI AL', 'TNI AU'];
 
     private const CIVIL_BRANCHES = ['PNS', 'CPNS', 'PPPK'];
-
-    private const DSP_RANK_GROUPS = [
-        ['lettu', 'letda'],
-        ['peltu', 'pelda', 'serma'],
-        ['serka', 'sertu', 'serda'],
-        ['kopka', 'koptu', 'kopda'],
-        ['praka', 'pratu', 'prada'],
-    ];
 
     private const METRICS = ['male', 'female', 'wives', 'husbands', 'without_spouse', 'children', 'actual'];
 
@@ -55,8 +48,7 @@ class RekapPersonelPerSatker extends Component
             ->values();
         $civilRanks = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
             ->where('code', 'not like', 'PPPK-%')
-            ->get()->toBase()
-            ->groupBy(fn (Rank $rank) => $this->civilGroup($rank->name));
+            ->orderBy('id')->get();
 
         $counts = Personel::query()
             ->join('positions', 'positions.id', '=', 'personels.position_id')
@@ -91,57 +83,28 @@ class RekapPersonelPerSatker extends Component
 
         $civilCounts = $counts->whereIn('branch_name', self::CIVIL_BRANCHES);
         $pnsCounts = $civilCounts->whereIn('branch_name', ['PNS', 'CPNS']);
-        $civilRows = collect(['IV', 'III', 'II', 'I'])->map(function ($group) use ($civilRanks, $pnsCounts) {
-            $ranks = $civilRanks->get($group, collect());
-
-            return $this->row("PNS Gol. $group", (int) $ranks->sum('dsp_pns'), $pnsCounts->whereIn('rank_id', $ranks->pluck('id')));
-        });
-        $otherRanks = $civilRanks->except(['IV', 'III', 'II', 'I'])->collapse();
-        $unclassifiedCivil = $pnsCounts->whereNotIn('rank_id', $civilRanks->only(['IV', 'III', 'II', 'I'])->collapse()->pluck('id'));
-        if ($unclassifiedCivil->isNotEmpty() || $otherRanks->sum('dsp_pns') > 0) {
-            $civilRows->push($this->row('Golongan PNS belum sesuai', (int) $otherRanks->sum('dsp_pns'), $unclassifiedCivil));
+        $pnsCountsByRank = $pnsCounts->groupBy('rank_id');
+        $civilRows = $civilRanks->map(fn (Rank $rank) => $this->row(
+            $rank->name,
+            (int) $rank->dsp_pns,
+            $pnsCountsByRank->get($rank->id, collect()),
+        ));
+        $unclassifiedCivil = $pnsCounts->whereNotIn('rank_id', $civilRanks->modelKeys());
+        if ($unclassifiedCivil->isNotEmpty()) {
+            $civilRows->push($this->row('Golongan PNS belum sesuai', 0, $unclassifiedCivil));
         }
         $civilRows->push($this->row('PPPK', 0, $civilCounts->where('branch_name', 'PPPK')));
 
         return view('livewire.rekap-personel-per-satker', [
             'departments' => $departments,
             'selectedDepartments' => $selectedDepartments,
-            'militaryRows' => $this->groupMilitaryDsp($militaryRows),
-            'civilRows' => $civilRows,
+            'militaryRows' => RekapDsp::mergeRankCells($militaryRows),
+            'civilRows' => RekapDsp::mergeRankCells($civilRows),
             'militaryTotal' => $this->row('Jumlah TNI', $militaryRows->sum('dsp'), $militaryCounts),
             'grandTotal' => $this->row('Jumlah Besar', $militaryRows->sum('dsp') + $civilRows->sum('dsp'), $counts),
             'metrics' => self::METRICS,
             'period' => now('Asia/Jakarta')->locale('id')->translatedFormat('F Y'),
         ]);
-    }
-
-    private function groupMilitaryDsp(Collection $rows): Collection
-    {
-        $groupByRank = [];
-        foreach (self::DSP_RANK_GROUPS as $group => $ranks) {
-            foreach ($ranks as $rank) {
-                $groupByRank[$rank] = $group;
-            }
-        }
-
-        return $rows->chunkWhile(function (array $row, $key, Collection $chunk) use ($groupByRank) {
-            $rank = strtolower(trim($row['label']));
-            $previousRank = strtolower(trim($chunk->last()['label']));
-
-            return isset($groupByRank[$rank]) && $groupByRank[$rank] === ($groupByRank[$previousRank] ?? null);
-        })->flatMap(function (Collection $group) {
-            $dsp = $group->sum('dsp');
-
-            return $group->values()->map(fn (array $row, int $index) => $row + [
-                'dspSpan' => $index === 0 ? $group->count() : 0,
-                'groupDsp' => $dsp,
-            ]);
-        });
-    }
-
-    private function civilGroup(string $rank): string
-    {
-        return preg_match('/^(IV|III|II|I)\s*\//i', trim($rank), $matches) ? strtoupper($matches[1]) : '';
     }
 
     private function row(string $label, int $dsp, Collection $counts): array

@@ -7,6 +7,7 @@ use App\Livewire\Concerns\DownloadsReportPdf;
 use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use App\Models\Branch;
 use App\Models\Rank;
+use App\Support\RekapDsp;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -100,7 +101,7 @@ class RekapRutinPmpp extends Component
 
         return [
             'militarySections' => $sections->map(fn ($rows, $group) => [
-                'rows' => $rows,
+                'rows' => RekapDsp::mergeRankCells($rows),
                 'subtotal' => $this->total($rows, "Jumlah $group"),
             ]),
             'officerTotal' => $this->total($militaryRows->whereIn('group', ['Pati', 'Pamen', 'Pama']), 'Jumlah PA'),
@@ -149,7 +150,7 @@ class RekapRutinPmpp extends Component
 
             return [
                 'label' => $branch,
-                'rows' => $rows,
+                'rows' => $branch === 'PNS' ? RekapDsp::mergeRankCells($rows) : $rows,
                 'subtotal' => ['label' => "Jumlah $branch"] + $subtotal,
             ];
         });
