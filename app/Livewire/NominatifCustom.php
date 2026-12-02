@@ -51,14 +51,14 @@ class NominatifCustom extends Component
     public $keywordNik = '';
     public $keywordNpwp = '';
     public $keywordBpjs = '';
-    public $keywordDepartment = '';
+    public array $keywordDepartmentIds = [];
     public array $keywordBranchIds = [];
-    public $keywordRankId = '';
+    public array $keywordRankIds = [];
     public $keywordFilter = '';
 
     // Filter tambahan sesuai checklist
     public array $keywordReligionIds = [];
-    public $keywordMaritalStatus = '';
+    public array $keywordMaritalStatusIds = [];
     public $keywordGender = '';
     public $keywordBloodType = '';
     public $keywordAgeMin = '';
@@ -69,8 +69,9 @@ class NominatifCustom extends Component
 
     public function updatedKeywordBranchIds(): void
     {
-        if ($this->keywordRankId && ! $this->availableRanks()->whereKey($this->keywordRankId)->exists()) {
-            $this->keywordRankId = '';
+        if ($this->keywordRankIds) {
+            $validIds = $this->availableRanks()->whereKey($this->keywordRankIds)->pluck('id')->all();
+            $this->keywordRankIds = array_values(array_intersect($this->keywordRankIds, $validIds));
         }
     }
 
@@ -107,12 +108,12 @@ class NominatifCustom extends Component
             'keywordNik',
             'keywordNpwp',
             'keywordBpjs',
-            'keywordDepartment',
+            'keywordDepartmentIds',
             'keywordBranchIds',
-            'keywordRankId',
+            'keywordRankIds',
             'keywordFilter',
             'keywordReligionIds',
-            'keywordMaritalStatus',
+            'keywordMaritalStatusIds',
             'keywordGender',
             'keywordBloodType',
             'keywordAgeMin',
@@ -181,9 +182,9 @@ class NominatifCustom extends Component
             || $this->keywordNpwp
             || $this->keywordBpjs
             || $this->keywordReligionIds
-            || $this->keywordRankId
+            || $this->keywordRankIds
             || $this->keywordBranchIds
-            || $this->keywordMaritalStatus
+            || $this->keywordMaritalStatusIds
             || $this->keywordGender
             || $this->keywordBloodType
             || $this->keywordAgeMin !== ''
@@ -214,14 +215,14 @@ class NominatifCustom extends Component
         if ($this->keywordReligionIds) {
             $query->whereIn('religion_id', $this->keywordReligionIds);
         }
-        if ($this->keywordRankId) {
-            $query->where('rank_id', $this->keywordRankId);
+        if ($this->keywordRankIds) {
+            $query->whereIn('rank_id', $this->keywordRankIds);
         }
         if ($this->keywordBranchIds) {
             $query->whereIn('branch_id', $this->keywordBranchIds);
         }
-        if ($this->keywordMaritalStatus) {
-            $query->where('marital_status_id', $this->keywordMaritalStatus);
+        if ($this->keywordMaritalStatusIds) {
+            $query->whereIn('marital_status_id', $this->keywordMaritalStatusIds);
         }
         if ($this->keywordGender) {
             $query->where('gender_id', $this->keywordGender);
@@ -248,8 +249,29 @@ class NominatifCustom extends Component
         }
     }
 
+    private function clearHiddenFilters(): void
+    {
+        $filtersByColumn = [
+            'nik' => ['keywordNik'],
+            'npwp' => ['keywordNpwp'],
+            'no_bpjs' => ['keywordBpjs'],
+            'religion' => ['keywordReligionIds'],
+            'marital_status' => ['keywordMaritalStatusIds'],
+            'gender' => ['keywordGender'],
+            'age' => ['keywordAgeMin', 'keywordAgeMax'],
+            'date_of_birth' => ['keywordBirthMonth'],
+            'date_of_joining' => ['keywordJoinFrom', 'keywordJoinTo'],
+            'blood_type' => ['keywordBloodType'],
+        ];
+
+        foreach (array_diff_key($filtersByColumn, array_flip($this->orderedSelectedColumns())) as $filters) {
+            $this->reset($filters);
+        }
+    }
+
     private function baseQuery()
     {
+        $this->clearHiddenFilters();
         $hasPersonelFilter = $this->hasPersonelFilter();
 
         return Department::with([
@@ -272,7 +294,7 @@ class NominatifCustom extends Component
                 }]);
             },
         ])
-            ->when($this->keywordDepartment, fn ($q) => $q->where('id', $this->keywordDepartment))
+            ->when($this->keywordDepartmentIds, fn ($q) => $q->whereIn('id', $this->keywordDepartmentIds))
             ->when($hasPersonelFilter, function ($q) {
                 $q->whereHas('position.personel', fn ($p) => $this->applyPersonelFilters($p));
             })

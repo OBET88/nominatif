@@ -20,167 +20,6 @@
                     </button>
                 </div>
 
-                {{-- Filter Baris 1 --}}
-                <div class="form-row">
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">NRP / NIP</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="Cari NRP/NIP..."
-                               wire:model.live.debounce.400ms="keywordNrp">
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Nama</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="Cari nama..."
-                               wire:model.live.debounce.400ms="keywordName">
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">NIK</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="Cari NIK..."
-                               wire:model.live.debounce.400ms="keywordNik">
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Departemen</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordDepartment">
-                            <option value="">Semua</option>
-                            @foreach ($allDepartments as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group col-md-2">
-                        <details>
-                            <summary class="small font-weight-bold mb-2">
-                                Branch / Matra
-                                <span class="font-weight-normal text-muted">
-                                    {{ $keywordBranchIds ? count($keywordBranchIds) . ' dipilih' : 'Semua' }}
-                                </span>
-                            </summary>
-                            <div class="border rounded p-2">
-                                @foreach ($branches as $branch)
-                                    <div class="form-check">
-                                        <input id="custom-branch-{{ $branch->id }}" type="checkbox" class="form-check-input"
-                                               value="{{ $branch->id }}" wire:model.live="keywordBranchIds">
-                                        <label class="form-check-label small" for="custom-branch-{{ $branch->id }}">{{ $branch->name }}</label>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </details>
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Pangkat</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordRankId">
-                            <option value="">Semua</option>
-                            @foreach ($ranks as $rank)
-                                <option value="{{ $rank->id }}">{{ $rank->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                {{-- Filter Baris 2 --}}
-                <div class="form-row">
-                    <div class="form-group col-md-2">
-                        <details>
-                            <summary class="small font-weight-bold mb-2">
-                                Agama
-                                <span class="font-weight-normal text-muted">
-                                    {{ $keywordReligionIds ? count($keywordReligionIds) . ' dipilih' : 'Semua' }}
-                                </span>
-                            </summary>
-                            <div class="border rounded p-2">
-                                @foreach ($religions as $religion)
-                                    <div class="form-check">
-                                        <input id="custom-religion-{{ $religion->id }}" type="checkbox" class="form-check-input"
-                                               value="{{ $religion->id }}" wire:model.live="keywordReligionIds">
-                                        <label class="form-check-label small" for="custom-religion-{{ $religion->id }}">{{ $religion->name }}</label>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </details>
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Status Pernikahan</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordMaritalStatus">
-                            <option value="">Semua</option>
-                            @foreach ($maritalStatuses as $ms)
-                                <option value="{{ $ms->id }}">{{ $ms->status }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Jenis Kelamin</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordGender">
-                            <option value="">Semua</option>
-                            @foreach ($genders as $gender)
-                                <option value="{{ $gender->id }}">{{ $gender->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Umur (Thn)</label>
-                        <div class="input-group input-group-sm">
-                            <input type="number" min="0" class="form-control" placeholder="Min"
-                                   wire:model.live.debounce.400ms="keywordAgeMin">
-                            <input type="number" min="0" class="form-control" placeholder="Max"
-                                   wire:model.live.debounce.400ms="keywordAgeMax">
-                        </div>
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Bergabung Dari</label>
-                        <input type="date" class="form-control form-control-sm"
-                               wire:model.live="keywordJoinFrom">
-                    </div>
-                    <div class="form-group col-md-2">
-                        <label class="small font-weight-bold">Bergabung Sampai</label>
-                        <input type="date" class="form-control form-control-sm"
-                               wire:model.live="keywordJoinTo">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group col-md-2 mb-0">
-                        <label class="small font-weight-bold">No. NPWP</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="Cari NPWP..."
-                               wire:model.live.debounce.400ms="keywordNpwp">
-                    </div>
-                    <div class="form-group col-md-2 mb-0">
-                        <label class="small font-weight-bold">No. BPJS</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="Cari BPJS..."
-                               wire:model.live.debounce.400ms="keywordBpjs">
-                    </div>
-                    <div class="form-group col-md-2 mb-0">
-                        <label class="small font-weight-bold">Golongan Darah</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordBloodType">
-                            <option value="">Semua</option>
-                            @foreach (['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $bt)
-                                <option value="{{ $bt }}">{{ $bt }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group col-md-2 mb-0">
-                        <label class="small font-weight-bold">Bulan Ulang Tahun</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordBirthMonth">
-                            <option value="">Semua</option>
-                            @foreach ([
-                                1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                                5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                                9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
-                            ] as $monthNum => $monthName)
-                                <option value="{{ $monthNum }}">{{ $monthName }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="form-group col-md-2 mb-0">
-                        <label class="small font-weight-bold">Status Jabatan</label>
-                        <select class="form-control form-control-sm" wire:model.live="keywordFilter">
-                            <option value="">Semua</option>
-                            <option value="filled">Terisi</option>
-                            <option value="empty">Kosong</option>
-                        </select>
-                    </div>
-                </div>
-
-                <hr>
-
                 {{-- Checklist Kolom Tambahan --}}
                 <div class="mb-3">
                     <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
@@ -211,6 +50,169 @@
                                 </div>
                             </div>
                         @endforeach
+                    </div>
+                </div>
+
+                <hr>
+
+                {{-- Filter Baris 1 --}}
+                <div class="form-row">
+                    <div class="form-group col-md-2">
+                        <label class="small font-weight-bold">NRP / NIP</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Cari NRP/NIP..."
+                               wire:model.live.debounce.400ms="keywordNrp">
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label class="small font-weight-bold">Nama</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Cari nama..."
+                               wire:model.live.debounce.400ms="keywordName">
+                    </div>
+                    @if (in_array('nik', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-nik">
+                            <label class="small font-weight-bold">NIK</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="Cari NIK..."
+                                   wire:model.live.debounce.400ms="keywordNik">
+                        </div>
+                    @endif
+                    <div class="form-group col-md-2">
+                        @include('livewire.partials.nominatif-check-filter', [
+                            'label' => 'Departemen',
+                            'options' => $allDepartments,
+                            'model' => 'keywordDepartmentIds',
+                            'selected' => $keywordDepartmentIds,
+                            'field' => 'name',
+                        ])
+                    </div>
+                    <div class="form-group col-md-2">
+                        @include('livewire.partials.nominatif-check-filter', [
+                            'label' => 'Branch / Matra',
+                            'options' => $branches,
+                            'model' => 'keywordBranchIds',
+                            'selected' => $keywordBranchIds,
+                            'field' => 'name',
+                        ])
+                    </div>
+                    <div class="form-group col-md-2">
+                        @include('livewire.partials.nominatif-check-filter', [
+                            'label' => 'Pangkat',
+                            'options' => $ranks,
+                            'model' => 'keywordRankIds',
+                            'selected' => $keywordRankIds,
+                            'field' => 'name',
+                        ])
+                    </div>
+                </div>
+
+                {{-- Filter Baris 2 --}}
+                <div class="form-row">
+                    @if (in_array('religion', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-agama">
+                            @include('livewire.partials.nominatif-check-filter', [
+                                'label' => 'Agama',
+                                'options' => $religions,
+                                'model' => 'keywordReligionIds',
+                                'selected' => $keywordReligionIds,
+                                'field' => 'name',
+                            ])
+                        </div>
+                    @endif
+                    @if (in_array('marital_status', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-status-pernikahan">
+                            @include('livewire.partials.nominatif-check-filter', [
+                                'label' => 'Status Pernikahan',
+                                'options' => $maritalStatuses,
+                                'model' => 'keywordMaritalStatusIds',
+                                'selected' => $keywordMaritalStatusIds,
+                                'field' => 'status',
+                            ])
+                        </div>
+                    @endif
+                    @if (in_array('gender', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-jenis-kelamin">
+                            <label class="small font-weight-bold">Jenis Kelamin</label>
+                            <select class="form-control form-control-sm" wire:model.live="keywordGender">
+                                <option value="">Semua</option>
+                                @foreach ($genders as $gender)
+                                    <option value="{{ $gender->id }}">{{ $gender->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    @if (in_array('age', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-umur-thn">
+                            <label class="small font-weight-bold">Umur (Thn)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" min="0" class="form-control" placeholder="Min"
+                                       wire:model.live.debounce.400ms="keywordAgeMin">
+                                <input type="number" min="0" class="form-control" placeholder="Max"
+                                       wire:model.live.debounce.400ms="keywordAgeMax">
+                            </div>
+                        </div>
+                    @endif
+                    @if (in_array('date_of_joining', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-bergabung-dari">
+                            <label class="small font-weight-bold">Bergabung Dari</label>
+                            <input type="date" class="form-control form-control-sm"
+                                   wire:model.live="keywordJoinFrom">
+                        </div>
+                    @endif
+                    @if (in_array('date_of_joining', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2" wire:key="custom-filter-bergabung-sampai">
+                            <label class="small font-weight-bold">Bergabung Sampai</label>
+                            <input type="date" class="form-control form-control-sm"
+                                   wire:model.live="keywordJoinTo">
+                        </div>
+                    @endif
+                </div>
+
+                <div class="form-row">
+                    @if (in_array('npwp', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2 mb-0" wire:key="custom-filter-no-npwp">
+                            <label class="small font-weight-bold">No. NPWP</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="Cari NPWP..."
+                                   wire:model.live.debounce.400ms="keywordNpwp">
+                        </div>
+                    @endif
+                    @if (in_array('no_bpjs', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2 mb-0" wire:key="custom-filter-no-bpjs">
+                            <label class="small font-weight-bold">No. BPJS</label>
+                            <input type="text" class="form-control form-control-sm" placeholder="Cari BPJS..."
+                                   wire:model.live.debounce.400ms="keywordBpjs">
+                        </div>
+                    @endif
+                    @if (in_array('blood_type', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2 mb-0" wire:key="custom-filter-golongan-darah">
+                            <label class="small font-weight-bold">Golongan Darah</label>
+                            <select class="form-control form-control-sm" wire:model.live="keywordBloodType">
+                                <option value="">Semua</option>
+                                @foreach (['A', 'B', 'AB', 'O', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as $bt)
+                                    <option value="{{ $bt }}">{{ $bt }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    @if (in_array('date_of_birth', $orderedSelectedColumns, true))
+                        <div class="form-group col-md-2 mb-0" wire:key="custom-filter-bulan-ulang-tahun">
+                            <label class="small font-weight-bold">Bulan Ulang Tahun</label>
+                            <select class="form-control form-control-sm" wire:model.live="keywordBirthMonth">
+                                <option value="">Semua</option>
+                                @foreach ([
+                                    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                                    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                                    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+                                ] as $monthNum => $monthName)
+                                    <option value="{{ $monthNum }}">{{ $monthName }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
+                    <div class="form-group col-md-2 mb-0">
+                        <label class="small font-weight-bold">Status Jabatan</label>
+                        <select class="form-control form-control-sm" wire:model.live="keywordFilter">
+                            <option value="">Semua</option>
+                            <option value="filled">Terisi</option>
+                            <option value="empty">Kosong</option>
+                        </select>
                     </div>
                 </div>
 
