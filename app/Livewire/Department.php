@@ -54,9 +54,9 @@ class Department extends Component
         $rules = [
             'department' => 'required|string|max:60',
             'departmentcode' => 'required|string|max:50|unique:departments,code',
-            'alias1' => 'string|max:60',
-            'alias2' => 'string|max:60',
-            'alias3' => 'string|max:60',
+            'alias1' => 'max:60',
+            'alias2' => 'max:60',
+            'alias3' => 'max:60',
         ];
         if ($this->isEdit && $this->department_id) {
             $rules['departmentcode'] = 'required|string|max:50|unique:departments,code,' . $this->department_id;
