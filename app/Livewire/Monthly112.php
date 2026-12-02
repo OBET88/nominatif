@@ -5,7 +5,7 @@ namespace App\Livewire;
 use App\Models\Rank;
 use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use App\Models\Branch;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -20,133 +20,77 @@ class Monthly112 extends Component
     ])]
 
     public function getRekapRankMP()
-{
-    $agg = $this->countedPersonel()->select(
-            'personels.branch_id',
-            'personels.rank_id',
-            'positions.status',
-            'personels.gender_id',
-            DB::raw('COUNT(*) as total')
-        )
-        ->leftJoin('positions', 'positions.id', '=', 'personels.position_id')
-        ->groupBy(
-            'personels.branch_id',
-            'personels.rank_id',
-            'positions.status',
-            'personels.gender_id'
-        )
-        ->get();
-
-
-    $ranks    = Rank::where('category_id', 2)->orderBy('id')->get();
-    $branches = Branch::where('id', '<', 4)->orderBy('id')->get();
-
-    $map = [];
-
-    foreach ($agg as $row) {
-        // misal: kalau kamu punya field 'is_military', bisa ubah jadi:
-        // $status = $row->is_military ? 'M' : 'P';
-        // untuk sekarang, kita asumsikan semua status 'M'
-        $status = 'M';
-
-        if (!isset($map[$row->branch_id][$row->rank_id][$status][$row->gender_id])) {
-            $map[$row->branch_id][$row->rank_id][$status][$row->gender_id] = 0;
-        }
-
-        $map[$row->branch_id][$row->rank_id][$status][$row->gender_id] += $row->total;
-    }
-
-    $out = collect();
-
-    // grand total sederhana
-    $grandTotal = [
-        'male' => 0,
-        'female' => 0,
-        'total_person' => 0,
-    ];
-
-    foreach ($branches as $branch) {
-        $branchRows = collect();
-
-        foreach ($ranks as $rank) {
-            if ($rank->id <= 4) {
-                $branchRows->push($this->buildRow(
-                    $rank->name . ' (M)',
-                    $map[$branch->id][$rank->id]['M'] ?? []
-                ));
-                $branchRows->push($this->buildRow(
-                    $rank->name . ' (P)',
-                    $map[$branch->id][$rank->id]['P'] ?? []
-                ));
-            } else {
-                $combined = $this->combineStatus(
-                    $map[$branch->id][$rank->id]['M'] ?? [],
-                    $map[$branch->id][$rank->id]['P'] ?? []
-                );
-                $branchRows->push($this->buildRow($rank->name, $combined));
-            }
-        }
-
-        // hitung total per branch
-        $branchTotal = [
-            'male' => 0,
-            'female' => 0,
-            'total' => 0,
-        ];
-
-        foreach ($branchRows as $row) {
-            $branchTotal['male']   += $row->male;
-            $branchTotal['female'] += $row->female;
-            $branchTotal['total']  += $row->total;
-        }
-
-        // tambahkan ke grand total
-        $grandTotal['male']         += $branchTotal['male'];
-        $grandTotal['female']       += $branchTotal['female'];
-        $grandTotal['total_person'] += $branchTotal['total'];
-
-        $out->push([
-            'branch' => $branch->name,
-            'rows'   => $branchRows,
-            'total'  => (object) $branchTotal,
-        ]);
-    }
-
-    return [
-        'branches'   => $out,
-        'grandTotal' => (object) $grandTotal,
-    ];
-}
-
-
-    private function buildRow($name, $data)
     {
-        $male   = $data[1] ?? 0; // gender_id 1 = laki
-        $female = $data[2] ?? 0; // gender_id 2 = perempuan
+        $ranks = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();
+        $branches = Branch::whereIn('name', ['TNI AD', 'TNI AL', 'TNI AU'])->orderBy('id')->get();
 
-        return (object)[
-            'name'   => $name,
-            'male'   => $male,
-            'female' => $female,
-            'total'  => $male + $female,
-        ];
-    }
+        $counts = $this->countedPersonel()
+            ->leftJoin('positions', 'positions.id', '=', 'personels.position_id')
+            ->whereIn('personels.branch_id', $branches->modelKeys())
+            ->select('personels.branch_id', 'personels.rank_id', 'positions.status', 'personels.gender_id')
+            ->selectRaw('COUNT(*) AS total')
+            ->groupBy('personels.branch_id', 'personels.rank_id', 'positions.status', 'personels.gender_id')
+            ->get()
+            ->groupBy('branch_id');
 
-    private function combineStatus($m, $p)
-    {
-        // cukup gabungkan total pria/wanita
-        $combined = [];
-        foreach ([$m, $p] as $statusData) {
-            foreach ($statusData as $genderId => $count) {
-                if (!isset($combined[$genderId])) {
-                    $combined[$genderId] = 0;
+        $sections = $branches->map(function (Branch $branch) use ($ranks, $counts) {
+            $branchCounts = $counts->get($branch->id, collect());
+            $byRank = $branchCounts->groupBy('rank_id');
+
+            $rows = $ranks->flatMap(function (Rank $rank) use ($byRank) {
+                $rankCounts = $byRank->get($rank->id, collect());
+                if (! in_array(strtolower(trim($rank->name)), ['bintang 2', 'bintang 1', 'kolonel', 'letkol'], true)) {
+                    return [$this->buildRow($rank->name, $rankCounts)];
                 }
-                $combined[$genderId] += $count;
+
+                $rows = [
+                    $this->buildRow($rank->name . ' (M)', $rankCounts->where('status', 'M')),
+                    $this->buildRow($rank->name . ' (P)', $rankCounts->where('status', 'P')),
+                ];
+
+                $unknown = $rankCounts->whereNotIn('status', ['M', 'P']);
+                if ($unknown->isNotEmpty()) {
+                    $rows[] = $this->buildRow($rank->name . ' (tanpa M/P)', $unknown);
+                }
+
+                return $rows;
+            });
+
+            $unknownRanks = $branchCounts->whereNotIn('rank_id', $ranks->modelKeys());
+            if ($unknownRanks->isNotEmpty()) {
+                $rows->push($this->buildRow('Pangkat belum sesuai', $unknownRanks));
             }
-        }
-        return $combined;
+
+            return [
+                'branch' => $branch->name,
+                'rows' => $rows,
+                'total' => (object) [
+                    'male' => $rows->sum('male'),
+                    'female' => $rows->sum('female'),
+                    'total' => $rows->sum('total'),
+                ],
+            ];
+        });
+
+        return [
+            'branches' => $sections,
+            'grandTotal' => (object) [
+                'male' => $sections->sum('total.male'),
+                'female' => $sections->sum('total.female'),
+                'total_person' => $sections->sum('total.total'),
+            ],
+        ];
     }
 
+    private function buildRow(string $name, Collection $counts): object
+    {
+        return (object) [
+            'name' => $name,
+            'male' => $counts->where('gender_id', 1)->sum('total'),
+            'female' => $counts->where('gender_id', 2)->sum('total'),
+            'total' => $counts->sum('total'),
+        ];
+    }
 
       public function download()
     {

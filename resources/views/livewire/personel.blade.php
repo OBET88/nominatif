@@ -229,12 +229,9 @@
                                 <div class="form-group mb-3">
                                     <label class="d-block mb-2 fw-bold text-primary">Foto</label>
                                     <div class="form-group">
-                                        @if($photo)
+                                        @if ($isEdit || $photo)
                                             <div class="text-center mb-2">
-                                                <img src="{{ is_object($photo) ? $photo->temporaryUrl() : asset('storage/' . $photo) }}"
-                                                     alt="Preview"
-                                                     style="width: 80px; height: 80px; object-fit: cover;"
-                                                     class="img-thumbnail rounded">
+                                                @include('livewire.partials.personel-photo', ['image' => $photo, 'photoAlt' => 'Pratinjau foto personel'])
                                             </div>
                                         @endif
                                         <div class="custom-file my-1">
@@ -633,17 +630,7 @@
                     @if ($viewingPersonel)
                         <div class="row mb-3 align-items-center">
                             <div class="col-auto">
-                                @if ($viewingPersonel->photo && file_exists(storage_path('app/public/' . $viewingPersonel->photo)))
-                                    <img src="{{ asset('storage/' . $viewingPersonel->photo) }}"
-                                         alt="{{ $viewingPersonel->name }}"
-                                         class="img-thumbnail rounded"
-                                         style="width: 80px; height: 80px; object-fit: cover;">
-                                @else
-                                    <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted"
-                                         style="width: 80px; height: 80px;">
-                                        <i class="fa fa-user fa-2x"></i>
-                                    </div>
-                                @endif
+                                @include('livewire.partials.personel-photo', ['image' => $viewingPersonel->photo, 'photoAlt' => $viewingPersonel->name])
                             </div>
                             <div class="col">
                                 <h5 class="mb-1 fw-bold">{{ $viewingPersonel->name }}</h5>

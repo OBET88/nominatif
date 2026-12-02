@@ -114,9 +114,9 @@ class Monthly112Export implements FromCollection, WithStyles, ShouldAutoSize
             $rows->push([
                 '',
                 'Total ' . $branch['branch'],
-                '',
                 $t->male ?? 0,
-                $t->total ?? $t->total ?? 0, // cautious: use available field
+                $t->female ?? 0,
+                $t->total ?? 0,
                 '', '', '', '', '', '', '', '',
                 $t->male ?? 0,
                 $t->female ?? 0,
@@ -132,9 +132,9 @@ class Monthly112Export implements FromCollection, WithStyles, ShouldAutoSize
         $rows->push(array_fill(0, 17, ''));
         $rows->push([
             '', 'GRAND TOTAL',
-            '',
             $this->grandTotal->male ?? 0,
-            $this->grandTotal->total_person ?? $this->grandTotal->total_person ?? 0,
+            $this->grandTotal->female ?? 0,
+            $this->grandTotal->total_person ?? 0,
             '', '', '', '', '', '', '', '',
             $this->grandTotal->male ?? 0,
             $this->grandTotal->female ?? 0,
