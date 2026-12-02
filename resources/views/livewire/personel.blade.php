@@ -453,7 +453,7 @@
                                                 <option value="">Pilih Departemen</option>
                                                 @foreach ($actualDepartments as $dept)
                                                     <option value="{{ $dept->id }}">
-                                                        {{ $dept->alias3 ? $dept->name . ' - ' . $dept->alias3 : $dept->name }}
+                                                        {{ $dept->name }}{{ $dept->alias1 ? ' - ' . $dept->alias1 : '' }}{{ $dept->alias2 ? ' - ' . $dept->alias2 : '' }}{{ $dept->alias3 ? ' - ' . $dept->alias3 : '' }}
                                                     </option>
                                                 @endforeach
                                             </select>
