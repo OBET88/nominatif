@@ -195,6 +195,7 @@
                             <li><a href="{{ route('rekap-rutin-pmpp') }}">Rekap Rutin PMPP</a></li>
                             <li><a href="{{ route('rekap-rutin-pmpp-pangkat') }}">Rekap Rutin PMPP (Pangkat)</a></li>
                             <li><a href="{{ route('rekap-personel-per-satker') }}">Rekap Personel per Satker</a></li>
+                            <li><a href="{{ route('rekap-personel-per-satker-pangkat') }}">Rekap Personel per Satker (Pangkat)</a></li>
                         </ul>
                     </li>
                     @endif
