@@ -24,7 +24,7 @@ class Monthly110 extends Component
 // Method untuk mendapatkan data rekap personel berdasarkan pangkat dan jenis kelamin
 public function getRanks()
 {
-    return Rank::where('category_id', 2)
+    return Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI'))
         ->orderBy('id')
         ->get();
 }
@@ -69,7 +69,11 @@ public function getRekapPersonelChildren()
 
 public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
 {
-    $rows = $ranks->map(function ($rank) use ($rekapGender, $rekapMarital, $rekapChildren) {
+    $maritalIds = \App\Models\MaritalStatus::pluck('id', 'status');
+    $marriedIds = $maritalIds->only(['Married'])->values()->all();
+    $formerMaritalIds = $maritalIds->only(['Divorced', 'Widowed'])->values()->all();
+
+    $rows = $ranks->map(function ($rank) use ($rekapGender, $rekapMarital, $rekapChildren, $marriedIds, $formerMaritalIds) {
 
         // === Total berdasarkan gender ===
         $male = $rekapGender
@@ -86,25 +90,25 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
         $janda = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 2)
-            ->where('marital_status_id', '>', 2)
+            ->whereIn('marital_status_id', $formerMaritalIds)
             ->sum('total');
 
         $duda = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 1)
-            ->where('marital_status_id', '>', 2)
+            ->whereIn('marital_status_id', $formerMaritalIds)
             ->sum('total');
 
         $istri = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 2)
-            ->where('marital_status_id', 2)
+            ->whereIn('marital_status_id', $marriedIds)
             ->sum('total');
 
         $suami = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 1)
-            ->where('marital_status_id', 2)
+            ->whereIn('marital_status_id', $marriedIds)
             ->sum('total');
 
         // === Jumlah anak ===
@@ -125,8 +129,8 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             'duda'            => $duda,
             'total_duda_janda'=> $duda + $janda,
 
-            'istri'           => $istri,
-            'suami'           => $suami,
+            'istri'           => $suami,
+            'suami'           => $istri,
             'total_suami_istri'     => $suami + $istri,
 
             'anak'        => $children,
@@ -214,9 +218,10 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             ->whereIn('rank_id', $ranks->modelKeys())
             ->whereIn('gender_id', [1, 2])
             ->groupBy('marital_status_id');
-        $maritalLabels = [1 => 'Belum menikah', 2 => 'Menikah', 3 => 'Cerai hidup', 4 => 'Cerai mati'];
+        $maritalLabels = ['Single' => 'Belum menikah', 'Married' => 'Menikah', 'Divorced' => 'Cerai hidup', 'Widowed' => 'Cerai mati'];
+        $maritalIds = \App\Models\MaritalStatus::pluck('id', 'status');
         $maritalDistribution = collect($maritalLabels)->mapWithKeys(
-            fn ($label, $id) => [$label => $maritalCounts->get($id, collect())->sum('total')]
+            fn ($label, $status) => [$label => $maritalCounts->get($maritalIds->get($status), collect())->sum('total')]
         );
         $classifiedMarital = $maritalDistribution->sum();
         if ($classifiedMarital < $grandTotals->total_all) {

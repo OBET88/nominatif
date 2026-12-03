@@ -123,17 +123,17 @@
                 <tr>
                     <td>{{ $i + 1 }}</td>
                     <td>{{ $row->name }}</td>
-                    <td>{{ $row->male }}</td>
-                    <td>{{ $row->female }}</td>
-                    <td>{{ $row->total }}</td>
+                    <td>{{ $row->organicMale }}</td>
+                    <td>{{ $row->organicFemale }}</td>
+                    <td>{{ $row->organicTotal }}</td>
+                    <td>{{ $row->lfMale }}</td>
+                    <td>{{ $row->lfFemale }}</td>
                     <td></td>
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td>{{ $row->nonOrganicMale }}</td>
+                    <td>{{ $row->nonOrganicFemale }}</td>
                     <td>{{ $row->male }}</td>
                     <td>{{ $row->female }}</td>
                     <td>{{ $row->total }}</td>
@@ -144,17 +144,17 @@
             {{-- total per branch --}}
             <tr class="fw-bold">
                 <td colspan="2">Total {{ $branchData['branch'] }}</td>
-                <td>{{ $branchData['total']->male }}</td>
-                <td>{{ $branchData['total']->female }}</td>
-                <td>{{ $branchData['total']->total }}</td>
-                <td></td>
+                <td>{{ $branchData['total']->organicMale }}</td>
+                <td>{{ $branchData['total']->organicFemale }}</td>
+                <td>{{ $branchData['total']->organicTotal }}</td>
+                <td>{{ $branchData['total']->lfMale }}</td>
+                    <td>{{ $branchData['total']->lfFemale }}</td>
                     <td></td>
                     <td></td>
                     <td></td>
                     <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
+                    <td>{{ $branchData['total']->nonOrganicMale }}</td>
+                    <td>{{ $branchData['total']->nonOrganicFemale }}</td>
                     <td>{{ $branchData['total']->male }}</td>
                 <td>{{ $branchData['total']->female }}</td>
                 <td>{{ $branchData['total']->total }}</td>
@@ -168,10 +168,21 @@
 <table>
     <tr class="fw-bold table-primary">
         <td colspan="2">GRAND TOTAL</td>
+        <td>{{ $grandTotal->organicMale }}</td>
+        <td>{{ $grandTotal->organicFemale }}</td>
+        <td>{{ $grandTotal->organicTotal }}</td>
+        <td>{{ $grandTotal->lfMale }}</td>
+        <td>{{ $grandTotal->lfFemale }}</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>{{ $grandTotal->nonOrganicMale }}</td>
+        <td>{{ $grandTotal->nonOrganicFemale }}</td>
         <td>{{ $grandTotal->male }}</td>
         <td>{{ $grandTotal->female }}</td>
         <td>{{ $grandTotal->total_person }}</td>
-        
+        <td></td>
     </tr>
 </table>
 

@@ -39,12 +39,13 @@ class MonthlyRekap extends Component
      public function download()
     {
      // Rank kategori TNI (misalnya category_id = 2)
-$ranksTNI = Rank::where('category_id', 2)
+$ranksTNI = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI'))
     ->orderBy('id')
     ->get();
 
 // Rank kategori PNS (misalnya category_id = 1)
-$ranksPNS = Rank::where('category_id', 1)
+$ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
+    ->where('code', 'not like', 'PPPK-%')
     ->orderBy('id')
     ->get();
 
@@ -53,8 +54,8 @@ $ranksPNS = Rank::where('category_id', 1)
     $rekap = $this->getRekap();
 
     // Pisahkan branch berdasarkan id
-    $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();   // branch < 3
-    $branchPNS   = Branch::where('id', '>', 3)->orderBy('id')->get();  // branch >= 3
+    $branchTNI = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();   // branch < 3
+    $branchPNS   = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->where('name', '!=', 'PPPK')->orderBy('id')->get();  // branch >= 3
 
         $pdf = Pdf::loadView('pdf.monthlyRekap_pdf', [
             'filterLabel' => $this->filterLabel(),
@@ -79,12 +80,13 @@ $ranksPNS = Rank::where('category_id', 1)
 public function exportExcel()
 {
     // Rank kategori TNI
-    $ranksTNI = Rank::where('category_id', 2)
+    $ranksTNI = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI'))
         ->orderBy('id')
         ->get();
 
     // Rank kategori PNS
-    $ranksPNS = Rank::where('category_id', 1)
+    $ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
+        ->where('code', 'not like', 'PPPK-%')
         ->orderBy('id')
         ->get();
 
@@ -92,8 +94,8 @@ public function exportExcel()
     $rekap = $this->getRekap();
 
     // Branch
-    $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();
-    $branchPNS = Branch::where('id', '>', 3)->orderBy('id')->get();
+    $branchTNI = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();
+    $branchPNS = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->where('name', '!=', 'PPPK')->orderBy('id')->get();
 
     return Excel::download(
         new MonthlyRekapExport(
@@ -113,12 +115,13 @@ public function render()
 {
    
     // Rank kategori TNI (misalnya category_id = 2)
-$ranksTNI = Rank::where('category_id', 2)
+$ranksTNI = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI'))
     ->orderBy('id')
     ->get();
 
 // Rank kategori PNS (misalnya category_id = 1)
-$ranksPNS = Rank::where('category_id', 1)
+$ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
+    ->where('code', 'not like', 'PPPK-%')
     ->orderBy('id')
     ->get();
 
@@ -127,8 +130,8 @@ $ranksPNS = Rank::where('category_id', 1)
     $rekap = $this->getRekap();
 
     // Pisahkan branch berdasarkan id
-    $branchTNI = Branch::where('id', '<=', 3)->orderBy('id')->get();   // branch < 3
-    $branchPNS   = Branch::where('id', '>', 3)->orderBy('id')->get();  // branch >= 3
+    $branchTNI = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();   // branch < 3
+    $branchPNS   = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->where('name', '!=', 'PPPK')->orderBy('id')->get();  // branch >= 3
 
     return view('livewire.monthly-rekap', [
         ...$this->strengthFilterData(),

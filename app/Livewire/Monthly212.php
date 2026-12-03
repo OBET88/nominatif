@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Rank;
+use App\Models\Branch;
 use App\Livewire\Concerns\FiltersReportStrengthTypes;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -23,7 +24,8 @@ class Monthly212 extends Component
 // Method untuk mendapatkan data rekap personel berdasarkan pangkat dan jenis kelamin
 public function getRanks()
 {
-    return Rank::where('category_id', 1)
+    return Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
+        ->where('code', 'not like', 'PPPK-%')
         ->orderBy('id')
         ->get();
 }
@@ -34,37 +36,55 @@ public function getRekapPersonel($branchId)
     return $this->countedPersonel()->select(
             'rank_id',
             'gender_id',
+            'strength_type',
             DB::raw('COUNT(*) as total')
         )
         ->where('branch_id', $branchId)
-        ->groupBy('rank_id', 'gender_id')
+        ->groupBy('rank_id', 'gender_id', 'strength_type')
         ->get();
 }
 
+
+private function getCivilianCounts(): array
+{
+    $branches = Branch::whereIn('name', ['PNS', 'CPNS'])->pluck('id', 'name');
+
+    return collect(['PNS', 'CPNS'])->map(fn ($name) => $branches->has($name)
+        ? $this->getRekapPersonel($branches->get($name))
+        : collect())->all();
+}
 
 // Method untuk membangun data rekap dalam format yang mudah digunakan
  public function buildRekap($ranks, $rekap4, $rekap5)
     {
         return $ranks->map(function ($rank) use ($rekap4, $rekap5) {
-            // Branch 4
-            $male4   = $rekap4->where('rank_id', $rank->id)->where('gender_id', 1)->first()->total ?? 0;
-            $female4 = $rekap4->where('rank_id', $rank->id)->where('gender_id', 2)->first()->total ?? 0;
+            $pns = $rekap4->where('rank_id', $rank->id);
+            $cpns = $rekap5->where('rank_id', $rank->id);
+            $counts = $pns->concat($cpns);
+            $pnsOrganic = $pns->where('strength_type', 'organic');
+            $cpnsOrganic = $cpns->where('strength_type', 'organic');
+            $bp = $counts->where('strength_type', 'bp');
+            $lf = $counts->where('strength_type', 'luar_formasi');
+            $nonOrganic = $counts->where('strength_type', '!=', 'organic');
+            $organic = $counts->where('strength_type', 'organic');
 
-            // Branch 5
-            $male5   = $rekap5->where('rank_id', $rank->id)->where('gender_id', 1)->first()->total ?? 0;
-            $female5 = $rekap5->where('rank_id', $rank->id)->where('gender_id', 2)->first()->total ?? 0;
-
-            return (object)[
-                'name'     => $rank->name,
-                'male4'    => $male4,
-                'female4'  => $female4,
-                'total4'   => $male4 + $female4,
-                'male5'    => $male5,
-                'female5'  => $female5,
-                'total5'   => $male5 + $female5,
-                'totalmale' => $male4 + $male5,
-                'totalfemale' => $female4 + $female5,
-                'alltotal' => ($male4 + $female4) + ($male5 + $female5),
+            return (object) [
+                'name' => $rank->name,
+                'male4' => $pnsOrganic->where('gender_id', 1)->sum('total'),
+                'female4' => $pnsOrganic->where('gender_id', 2)->sum('total'),
+                'male5' => $cpnsOrganic->where('gender_id', 1)->sum('total'),
+                'female5' => $cpnsOrganic->where('gender_id', 2)->sum('total'),
+                'organicMale' => $organic->where('gender_id', 1)->sum('total'),
+                'organicFemale' => $organic->where('gender_id', 2)->sum('total'),
+                'bpMale' => $bp->where('gender_id', 1)->sum('total'),
+                'bpFemale' => $bp->where('gender_id', 2)->sum('total'),
+                'lfMale' => $lf->where('gender_id', 1)->sum('total'),
+                'lfFemale' => $lf->where('gender_id', 2)->sum('total'),
+                'nonOrganicMale' => $nonOrganic->where('gender_id', 1)->sum('total'),
+                'nonOrganicFemale' => $nonOrganic->where('gender_id', 2)->sum('total'),
+                'totalmale' => $counts->where('gender_id', 1)->sum('total'),
+                'totalfemale' => $counts->where('gender_id', 2)->sum('total'),
+                'alltotal' => $counts->sum('total'),
             ];
         });
     }
@@ -73,25 +93,20 @@ public function getRekapPersonel($branchId)
         // Hitung total keseluruhan (sum male4, female4, male5, female5)
     public function getGrandTotals($rekapRanks)
     {
-        return (object)[
-            'male4'   => $rekapRanks->sum('male4'),
-            'female4' => $rekapRanks->sum('female4'),
-            'total4'  => $rekapRanks->sum('total4'),
-            'male5'   => $rekapRanks->sum('male5'),
-            'female5' => $rekapRanks->sum('female5'),
-            'total5'  => $rekapRanks->sum('total5'),
-            'totalmale' => $rekapRanks->sum('totalmale'),
-            'totalfemale' => $rekapRanks->sum('totalfemale'),
-            'alltotal' => $rekapRanks->sum('alltotal'),
+        $fields = [
+            'male4', 'female4', 'male5', 'female5', 'organicMale', 'organicFemale',
+            'bpMale', 'bpFemale', 'lfMale', 'lfFemale', 'nonOrganicMale', 'nonOrganicFemale',
+            'totalmale', 'totalfemale', 'alltotal',
         ];
+
+        return (object) collect($fields)->mapWithKeys(fn ($field) => [$field => $rekapRanks->sum($field)])->all();
     }
 
 
           public function download()
     {
         $ranks  = $this->getRanks();
-        $rekap4 = $this->getRekapPersonel(4);
-        $rekap5 = $this->getRekapPersonel(5);
+        [$rekap4, $rekap5] = $this->getCivilianCounts();
 
         $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
 
@@ -116,8 +131,7 @@ public function exportExcel()
 {
     // Hitung ulang data seperti di render()
     $ranks  = $this->getRanks();
-    $rekap4 = $this->getRekapPersonel(4);
-    $rekap5 = $this->getRekapPersonel(5);
+    [$rekap4, $rekap5] = $this->getCivilianCounts();
 
     $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
     $grandTotals = $this->getGrandTotals($rekapRanks);
@@ -135,8 +149,7 @@ public function exportExcel()
 public function render()
  {
         $ranks  = $this->getRanks();
-        $rekap4 = $this->getRekapPersonel(4);
-        $rekap5 = $this->getRekapPersonel(5);
+        [$rekap4, $rekap5] = $this->getCivilianCounts();
 
         $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
 

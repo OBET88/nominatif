@@ -153,6 +153,38 @@ elseif (in_array($rank->name, ['Prada', 'Pratu', 'Praka'])) {
     $plusminus_au = $rank->plusminus3pradapraka ?? '-';
 }
 // ==============================================
+// MERGER PNS III/d - III/c (III/d sebagai master nilai)
+// ==============================================
+elseif ($rank->category_name === 'PNS' && in_array($rank->name, ['III/d', 'III/c'])) {
+    $dsp_ad       = $rank->name === 'III/d' ? ($rank->group_dsp_pns ?? $rank->dsp_ad ?? '-') : '-';
+    $nyata_ad     = $rank->name === 'III/d' ? ($rank->nyata1pns ?? '-') : '-';
+    $plusminus_ad = $rank->name === 'III/d' ? ($rank->plusminus1pns ?? '-') : '-';
+
+    $dsp_al       = $rank->dsp_al ?? '-';
+    $nyata_al     = $rank->nyata2 ?? '-';
+    $plusminus_al = $rank->plusminus2 ?? '-';
+
+    $dsp_au       = $rank->dsp_au ?? '-';
+    $nyata_au     = $rank->nyata3 ?? '-';
+    $plusminus_au = $rank->plusminus3 ?? '-';
+}
+// ==============================================
+// MERGER PNS II/d - II/c (II/d sebagai master nilai)
+// ==============================================
+elseif ($rank->category_name === 'PNS' && in_array($rank->name, ['II/d', 'II/c'])) {
+    $dsp_ad       = $rank->name === 'II/d' ? ($rank->group_dsp_pns ?? $rank->dsp_ad ?? '-') : '-';
+    $nyata_ad     = $rank->name === 'II/d' ? ($rank->nyata2pns ?? '-') : '-';
+    $plusminus_ad = $rank->name === 'II/d' ? ($rank->plusminus2pns ?? '-') : '-';
+
+    $dsp_al       = $rank->dsp_al ?? '-';
+    $nyata_al     = $rank->nyata2 ?? '-';
+    $plusminus_al = $rank->plusminus2 ?? '-';
+
+    $dsp_au       = $rank->dsp_au ?? '-';
+    $nyata_au     = $rank->nyata3 ?? '-';
+    $plusminus_au = $rank->plusminus3 ?? '-';
+}
+// ==============================================
 // PANGKAT BIASA (default)
 // ==============================================
 else {
@@ -281,66 +313,48 @@ else {
         $sheet->mergeCells('A1:A2');
         $sheet->mergeCells('B1:B2');
         $sheet->mergeCells('C1:C2');
-        $sheet->mergeCells('C9:C10');
-        $sheet->mergeCells('C11:C13');
-        $sheet->mergeCells('C14:C16');
-        $sheet->mergeCells('C17:C19');
-        $sheet->mergeCells('C20:C22');
         $sheet->mergeCells('D1:E1');
         $sheet->mergeCells('F1:F2');
-        $sheet->mergeCells('F9:F10');
-        $sheet->mergeCells('F11:F13');
-        $sheet->mergeCells('F14:F16');
-        $sheet->mergeCells('F17:F19');
-        $sheet->mergeCells('F20:F22');
         $sheet->mergeCells('G1:G2');
-        $sheet->mergeCells('G9:G10');
-        $sheet->mergeCells('G11:G13');
-        $sheet->mergeCells('G14:G16');
-        $sheet->mergeCells('G17:G19');
-        $sheet->mergeCells('G20:G22');
         $sheet->mergeCells('H1:H2');
         $sheet->mergeCells('I1:I2');
-        $sheet->mergeCells('I9:I10');
-        $sheet->mergeCells('I11:I13');
-        $sheet->mergeCells('I14:I16');
-        $sheet->mergeCells('I17:I19');
-        $sheet->mergeCells('I20:I22');
         $sheet->mergeCells('J1:K1');
         $sheet->mergeCells('L1:L2');
-        $sheet->mergeCells('L9:L10');
-        $sheet->mergeCells('L11:L13');
-        $sheet->mergeCells('L14:L16');
-        $sheet->mergeCells('L17:L19');
-        $sheet->mergeCells('L20:L22');
         $sheet->mergeCells('M1:M2');
-        $sheet->mergeCells('M9:M10');
-        $sheet->mergeCells('M11:M13');
-        $sheet->mergeCells('M14:M16');
-        $sheet->mergeCells('M17:M19');
-        $sheet->mergeCells('M20:M22');
         $sheet->mergeCells('N1:N2');
         $sheet->mergeCells('O1:O2');
-        $sheet->mergeCells('O9:O10');
-        $sheet->mergeCells('O11:O13');
-        $sheet->mergeCells('O14:O16');
-        $sheet->mergeCells('O17:O19');
-        $sheet->mergeCells('O20:O22');
         $sheet->mergeCells('P1:Q1');
         $sheet->mergeCells('R1:R2');
-        $sheet->mergeCells('R9:R10');
-        $sheet->mergeCells('R11:R13');
-        $sheet->mergeCells('R14:R16');
-        $sheet->mergeCells('R17:R19');
-        $sheet->mergeCells('R20:R22');
         $sheet->mergeCells('S1:S2');
-        $sheet->mergeCells('S9:S10');
-        $sheet->mergeCells('S11:S13');
-        $sheet->mergeCells('S14:S16');
-        $sheet->mergeCells('S17:S19');
-        $sheet->mergeCells('S20:S22');
         $sheet->mergeCells('T1:T2');
         $sheet->mergeCells('U1:U2');
+
+        // Merge grup pangkat secara dinamis
+        $dataRow = 3;
+        foreach ($this->rekapRanks->groupBy('category_id') as $ranks) {
+            foreach ($ranks as $rank) {
+                $span = match ($rank->name) {
+                    'Lettu' => 2,
+                    'Peltu', 'Serka', 'Kopka', 'Praka' => 3,
+                    'III/d', 'II/d' => $rank->category_name === 'PNS' ? 2 : 1,
+                    default => 1,
+                };
+
+                if ($span > 1) {
+                    $endRow = $dataRow + $span - 1;
+                    foreach (['C', 'F', 'G'] as $col) {
+                        $sheet->mergeCells("{$col}{$dataRow}:{$col}{$endRow}");
+                    }
+                    if ($rank->category_name !== 'PNS') {
+                        foreach (['I', 'L', 'M', 'O', 'R', 'S'] as $col) {
+                            $sheet->mergeCells("{$col}{$dataRow}:{$col}{$endRow}");
+                        }
+                    }
+                }
+                $dataRow++;
+            }
+            $dataRow++; // baris Jumlah kategori
+        }
 
         // Header colors
         $sheet->getStyle('A1:U2')->getFill()

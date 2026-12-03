@@ -30,6 +30,7 @@ public function getRanks()
 {
     return Rank::select('ranks.id', 'ranks.name', 'ranks.category_id', 'ranks.dsp_ad', 'ranks.dsp_al','ranks.dsp_au', 'ranks.dsp_pns', 'categories.name as category_name')
         ->join('categories', 'categories.id', '=', 'ranks.category_id')
+        ->where('ranks.code', 'not like', 'PPPK-%')
         ->orderBy('ranks.id')
         ->get();
 }
@@ -54,24 +55,32 @@ public function getRekapPersonel()
  
 public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
 {
-    return $ranks->map(function ($rank) use ($rekap,$rekap2,$rekap3) {
+    $matraIds = \App\Models\Branch::whereIn('name', ['TNI AD', 'TNI AL', 'TNI AU'])->pluck('id', 'name');
+    $adId = $matraIds->get('TNI AD');
+    $alId = $matraIds->get('TNI AL');
+    $auId = $matraIds->get('TNI AU');
+    $pnsBranchIds = \App\Models\Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
+        ->where('name', '!=', 'PPPK')->pluck('id');
+    $pnsCounts = $rekap->whereIn('branch_id', $pnsBranchIds);
 
-        if ($rank->category_id == 1) {
-            $male1   = $rekap->where('rank_id', $rank->id)->where('gender_id', 1)->sum('total');
-            $female1 = $rekap->where('rank_id', $rank->id)->where('gender_id', 2)->sum('total');
+    return $ranks->map(function ($rank) use ($ranks, $rekap, $rekap2, $rekap3, $adId, $alId, $auId, $pnsCounts) {
+
+        if ($rank->category_name === 'PNS') {
+            $male1   = $pnsCounts->where('rank_id', $rank->id)->where('gender_id', 1)->sum('total');
+            $female1 = $pnsCounts->where('rank_id', $rank->id)->where('gender_id', 2)->sum('total');
 
             $male2 = $female2 = null;
             $male3 = $female3 = null;
            
         } else {
-            $male1   = $rekap->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 1)->sum('total');
-            $female1 = $rekap->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 1)->sum('total');
+            $male1   = $rekap->where('rank_id', $rank->id)->where('gender_id', 1)->whereStrict('branch_id', $adId)->sum('total');
+            $female1 = $rekap->where('rank_id', $rank->id)->where('gender_id', 2)->whereStrict('branch_id', $adId)->sum('total');
 
-            $male2   = $rekap2->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 2)->sum('total');
-            $female2 = $rekap2->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 2)->sum('total');
+            $male2   = $rekap2->where('rank_id', $rank->id)->where('gender_id', 1)->whereStrict('branch_id', $alId)->sum('total');
+            $female2 = $rekap2->where('rank_id', $rank->id)->where('gender_id', 2)->whereStrict('branch_id', $alId)->sum('total');
 
-            $male3   = $rekap3->where('rank_id', $rank->id)->where('gender_id', 1)->where('branch_id', 3)->sum('total');
-            $female3 = $rekap3->where('rank_id', $rank->id)->where('gender_id', 2)->where('branch_id', 3)->sum('total');
+            $male3   = $rekap3->where('rank_id', $rank->id)->where('gender_id', 1)->whereStrict('branch_id', $auId)->sum('total');
+            $female3 = $rekap3->where('rank_id', $rank->id)->where('gender_id', 2)->whereStrict('branch_id', $auId)->sum('total');
         }
 
 
@@ -96,12 +105,12 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
 $nyata1pns = null;
 $plusminus1pns = null;
 
-if ($rank->category_id == 1 && $rank->name === 'III/d') {
-    $iiid = $rank->firstWhere('name', 'III/d');
-    $iiic = $rank->firstWhere('name', 'III/c');
+if ($rank->category_name === 'PNS' && $rank->name === 'III/d') {
+    $iiid = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'III/d');
+    $iiic = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'III/c');
 
-    $nyataIIID = $iiid ? $rekap->where('rank_id', $iiid->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
-    $nyataIIIC = $iiic ? $rekap->where('rank_id', $iiic->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+    $nyataIIID = $iiid ? $pnsCounts->where('rank_id', $iiid->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+    $nyataIIIC = $iiic ? $pnsCounts->where('rank_id', $iiic->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
 
     // total gabungan
     $nyata1pns = $nyataIIID + $nyataIIIC;
@@ -112,7 +121,7 @@ if ($rank->category_id == 1 && $rank->name === 'III/d') {
 }
 
 // kalau III/c → kosongkan biar tidak muncul dobel
-if ($rank->category_id == 1 && $rank->name === 'III/c') {
+if ($rank->category_name === 'PNS' && $rank->name === 'III/c') {
     $nyata1pns = null;
     $plusminus1pns = null;
 }
@@ -121,12 +130,12 @@ if ($rank->category_id == 1 && $rank->name === 'III/c') {
 $nyata2pns = null;
 $plusminus2pns = null;
 
-if ($rank->category_id == 1 && $rank->name === 'II/d') {
-    $iid = $rank->firstWhere('name', 'II/d');
-    $iic = $rank->firstWhere('name', 'II/c');
+if ($rank->category_name === 'PNS' && $rank->name === 'II/d') {
+    $iid = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'II/d');
+    $iic = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'II/c');
 
-    $nyataIID = $iid ? $rekap->where('rank_id', $iid->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
-    $nyataIIC = $iic ? $rekap->where('rank_id', $iic->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+    $nyataIID = $iid ? $pnsCounts->where('rank_id', $iid->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
+    $nyataIIC = $iic ? $pnsCounts->where('rank_id', $iic->id)->whereIn('gender_id', [1,2])->sum('total') : 0;
 
     // total gabungan
     $nyata2pns = $nyataIID + $nyataIIC;
@@ -137,17 +146,17 @@ if ($rank->category_id == 1 && $rank->name === 'II/d') {
 }
 
 // kalau II/c → kosongkan biar tidak muncul dobel
-if ($rank->category_id == 1 && $rank->name === 'II/c') {
+if ($rank->category_name === 'PNS' && $rank->name === 'II/c') {
     $nyata2pns = null;
     $plusminus2pns = null;
 }
 
         // Jika Lettu → gabungkan dengan Letda
         if ($rank->name === 'Lettu') {
-            $letda = $rank->firstWhere('name', 'Letda');
+            $letda = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Letda');
 
             $nyataLetda = $letda ? (
-                $rekap->where('rank_id', $letda->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total')
+                $rekap->where('rank_id', $letda->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total')
             ) : 0;
 
             $nyata1letnan = $nyata1letnan + $nyataLetda;
@@ -168,13 +177,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus1peltuserma = null;
 
         if ($rank->name === 'Peltu') {
-            $peltu = $rank->firstWhere('name', 'Peltu');
-            $pelda = $rank->firstWhere('name', 'Pelda');
-            $serma = $rank->firstWhere('name', 'Serma');
+            $peltu = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Peltu');
+            $pelda = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Pelda');
+            $serma = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serma');
 
-            $nyataPeltu = $peltu ? $rekap->where('rank_id', $peltu->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataPelda = $pelda ? $rekap->where('rank_id', $pelda->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataSerma = $serma ? $rekap->where('rank_id', $serma->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
+            $nyataPeltu = $peltu ? $rekap->where('rank_id', $peltu->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataPelda = $pelda ? $rekap->where('rank_id', $pelda->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataSerma = $serma ? $rekap->where('rank_id', $serma->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata1peltuserma = $nyataPeltu + $nyataPelda + $nyataSerma;
@@ -196,13 +205,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus1serdaserka = null;
 
         if ($rank->name === 'Serka') {
-            $serka = $rank->firstWhere('name', 'Serka');
-            $sertu = $rank->firstWhere('name', 'Sertu');
-            $serda = $rank->firstWhere('name', 'Serda');
+            $serka = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serka');
+            $sertu = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Sertu');
+            $serda = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serda');
 
-            $nyataSerka = $serka ? $rekap->where('rank_id', $serka->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataSertu = $sertu ? $rekap->where('rank_id', $sertu->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataSerda = $serda ? $rekap->where('rank_id', $serda->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
+            $nyataSerka = $serka ? $rekap->where('rank_id', $serka->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataSertu = $sertu ? $rekap->where('rank_id', $sertu->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataSerda = $serda ? $rekap->where('rank_id', $serda->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata1serdaserka = $nyataSerka + $nyataSertu + $nyataSerda;
@@ -224,13 +233,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus1kopdakopka = null;
 
         if ($rank->name === 'Kopka') {
-            $kopka = $rank->firstWhere('name', 'Kopka');
-            $koptu = $rank->firstWhere('name', 'Koptu');
-            $kopda = $rank->firstWhere('name', 'Kopda');
+            $kopka = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Kopka');
+            $koptu = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Koptu');
+            $kopda = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Kopda');
 
-            $nyataKopka = $kopka ? $rekap->where('rank_id', $kopka->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataKoptu = $koptu ? $rekap->where('rank_id', $koptu->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataKopda = $kopda ? $rekap->where('rank_id', $kopda->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
+            $nyataKopka = $kopka ? $rekap->where('rank_id', $kopka->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataKoptu = $koptu ? $rekap->where('rank_id', $koptu->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataKopda = $kopda ? $rekap->where('rank_id', $kopda->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata1kopdakopka = $nyataKopka + $nyataKoptu + $nyataKopda;
@@ -253,13 +262,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         
 
         if ($rank->name === 'Praka') {
-            $praka = $rank->firstWhere('name', 'Praka');
-            $pratu = $rank->firstWhere('name', 'Pratu');
-            $prada = $rank->firstWhere('name', 'Prada');
+            $praka = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Praka');
+            $pratu = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Pratu');
+            $prada = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Prada');
 
-            $nyataPraka = $praka ? $rekap->where('rank_id', $praka->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataPratu = $pratu ? $rekap->where('rank_id', $pratu->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
-            $nyataPrada = $prada ? $rekap->where('rank_id', $prada->id)->whereIn('gender_id', [1,2])->where('branch_id', 1)->sum('total') : 0;
+            $nyataPraka = $praka ? $rekap->where('rank_id', $praka->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataPratu = $pratu ? $rekap->where('rank_id', $pratu->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
+            $nyataPrada = $prada ? $rekap->where('rank_id', $prada->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $adId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata1pradapraka = $nyataPraka + $nyataPratu + $nyataPrada;
@@ -275,7 +284,7 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         }
 
      
-        $dsp = $rank->category_id == 1 ? $rank->dsp_pns : $rank->dsp_ad;
+        $dsp = $rank->category_name === 'PNS' ? $rank->dsp_pns : $rank->dsp_ad;
          $plusminus1 = $dsp - $nyata1;
 
     
@@ -298,10 +307,10 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
 
         // Jika Lettu → gabungkan dengan Letda
         if ($rank->name === 'Lettu') {
-            $letda2 = $rank->firstWhere('name', 'Letda');
+            $letda2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Letda');
 
             $nyataLetda2 = $letda2 ? (
-                $rekap2->where('rank_id', $letda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total')
+                $rekap2->where('rank_id', $letda2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total')
             ) : 0;
 
             $nyata2letnan = $nyata2letnan + $nyataLetda2;
@@ -322,13 +331,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus2peltuserma = null;
 
         if ($rank->name === 'Peltu') {
-            $peltu2 = $rank->firstWhere('name', 'Peltu');
-            $pelda2 = $rank->firstWhere('name', 'Pelda');
-            $serma2 = $rank->firstWhere('name', 'Serma');
+            $peltu2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Peltu');
+            $pelda2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Pelda');
+            $serma2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serma');
 
-            $nyataPeltu2 = $peltu2 ? $rekap2->where('rank_id', $peltu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataPelda2 = $pelda2 ? $rekap2->where('rank_id', $pelda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataSerma2 = $serma2 ? $rekap2->where('rank_id', $serma2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataPeltu2 = $peltu2 ? $rekap2->where('rank_id', $peltu2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataPelda2 = $pelda2 ? $rekap2->where('rank_id', $pelda2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataSerma2 = $serma2 ? $rekap2->where('rank_id', $serma2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata2peltuserma = $nyataPeltu2 + $nyataPelda2 + $nyataSerma2;
@@ -350,13 +359,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus2serdaserka = null;
 
         if ($rank->name === 'Serka') {
-            $serka2 = $rank->firstWhere('name', 'Serka');
-            $sertu2 = $rank->firstWhere('name', 'Sertu');
-            $serda2 = $rank->firstWhere('name', 'Serda');
+            $serka2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serka');
+            $sertu2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Sertu');
+            $serda2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serda');
 
-            $nyataSerka2 = $serka2 ? $rekap2->where('rank_id', $serka2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataSertu2 = $sertu2 ? $rekap2->where('rank_id', $sertu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataSerda2 = $serda2 ? $rekap2->where('rank_id', $serda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataSerka2 = $serka2 ? $rekap2->where('rank_id', $serka2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataSertu2 = $sertu2 ? $rekap2->where('rank_id', $sertu2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataSerda2 = $serda2 ? $rekap2->where('rank_id', $serda2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata2serdaserka = $nyataSerka2 + $nyataSertu2 + $nyataSerda2;
@@ -368,7 +377,7 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         // Jika serka atau serda-serka → kosongkan biar tidak tampil
         if (in_array($rank->name, ['Sertu', 'Serda'])) {
             $nyata2serdaserka = null;
-            $plusminus1serdaserka = null;
+            $plusminus2serdaserka = null;
         }
 
 
@@ -378,13 +387,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus2kopdakopka = null;
 
         if ($rank->name === 'Kopka') {
-            $kopka2 = $rank->firstWhere('name', 'Kopka');
-            $koptu2 = $rank->firstWhere('name', 'Koptu');
-            $kopda2 = $rank->firstWhere('name', 'Kopda');
+            $kopka2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Kopka');
+            $koptu2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Koptu');
+            $kopda2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Kopda');
 
-            $nyataKopka2 = $kopka2 ? $rekap2->where('rank_id', $kopka2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataKoptu2 = $koptu2 ? $rekap2->where('rank_id', $koptu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataKopda2 = $kopda2 ? $rekap2->where('rank_id', $kopda2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataKopka2 = $kopka2 ? $rekap2->where('rank_id', $kopka2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataKoptu2 = $koptu2 ? $rekap2->where('rank_id', $koptu2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataKopda2 = $kopda2 ? $rekap2->where('rank_id', $kopda2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata2kopdakopka = $nyataKopka2 + $nyataKoptu2 + $nyataKopda2;
@@ -407,13 +416,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         
 
         if ($rank->name === 'Praka') {
-            $praka2 = $rank->firstWhere('name', 'Praka');
-            $pratu2 = $rank->firstWhere('name', 'Pratu');
-            $prada2 = $rank->firstWhere('name', 'Prada');
+            $praka2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Praka');
+            $pratu2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Pratu');
+            $prada2 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Prada');
 
-            $nyataPraka2 = $praka2 ? $rekap2->where('rank_id', $praka2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataPratu2 = $pratu2 ? $rekap2->where('rank_id', $pratu2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
-            $nyataPrada2 = $prada2 ? $rekap2->where('rank_id', $prada2->id)->whereIn('gender_id', [1,2])->where('branch_id', 2)->sum('total') : 0;
+            $nyataPraka2 = $praka2 ? $rekap2->where('rank_id', $praka2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataPratu2 = $pratu2 ? $rekap2->where('rank_id', $pratu2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
+            $nyataPrada2 = $prada2 ? $rekap2->where('rank_id', $prada2->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $alId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata2pradapraka = $nyataPraka2 + $nyataPratu2 + $nyataPrada2;
@@ -447,10 +456,10 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
 
         // Jika Lettu → gabungkan dengan Letda
         if ($rank->name === 'Lettu') {
-            $letda3 = $rank->firstWhere('name', 'Letda');
+            $letda3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Letda');
 
             $nyataLetda3 = $letda3 ? (
-                $rekap3->where('rank_id', $letda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total')
+                $rekap3->where('rank_id', $letda3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total')
             ) : 0;
 
             $nyata3letnan = $nyata3letnan + $nyataLetda3;
@@ -471,13 +480,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus3peltuserma = null;
 
         if ($rank->name === 'Peltu') {
-            $peltu3 = $rank->firstWhere('name', 'Peltu');
-            $pelda3 = $rank->firstWhere('name', 'Pelda');
-            $serma3 = $rank->firstWhere('name', 'Serma');
+            $peltu3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Peltu');
+            $pelda3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Pelda');
+            $serma3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serma');
 
-            $nyataPeltu3 = $peltu3 ? $rekap3->where('rank_id', $peltu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataPelda3 = $pelda3 ? $rekap3->where('rank_id', $pelda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataSerma3 = $serma3 ? $rekap3->where('rank_id', $serma3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataPeltu3 = $peltu3 ? $rekap3->where('rank_id', $peltu3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataPelda3 = $pelda3 ? $rekap3->where('rank_id', $pelda3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataSerma3 = $serma3 ? $rekap3->where('rank_id', $serma3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata3peltuserma = $nyataPeltu3 + $nyataPelda3 + $nyataSerma3;
@@ -499,13 +508,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus3serdaserka = null;
 
         if ($rank->name === 'Serka') {
-            $serka3 = $rank->firstWhere('name', 'Serka');
-            $sertu3 = $rank->firstWhere('name', 'Sertu');
-            $serda3 = $rank->firstWhere('name', 'Serda');
+            $serka3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serka');
+            $sertu3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Sertu');
+            $serda3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Serda');
 
-            $nyataSerka3 = $serka3 ? $rekap3->where('rank_id', $serka3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataSertu3 = $sertu3 ? $rekap3->where('rank_id', $sertu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataSerda3 = $serda3 ? $rekap3->where('rank_id', $serda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataSerka3 = $serka3 ? $rekap3->where('rank_id', $serka3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataSertu3 = $sertu3 ? $rekap3->where('rank_id', $sertu3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataSerda3 = $serda3 ? $rekap3->where('rank_id', $serda3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata3serdaserka = $nyataSerka3 + $nyataSertu3 + $nyataSerda3;
@@ -517,7 +526,7 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         // Jika serka atau serda-serka → kosongkan biar tidak tampil
         if (in_array($rank->name, ['Sertu', 'Serda'])) {
             $nyata3serdaserka = null;
-            $plusminus1serdaserka = null;
+            $plusminus3serdaserka = null;
         }
 
 
@@ -527,13 +536,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         $plusminus3kopdakopka = null;
 
         if ($rank->name === 'Kopka') {
-            $kopka3 = $rank->firstWhere('name', 'Kopka');
-            $koptu3 = $rank->firstWhere('name', 'Koptu');
-            $kopda3 = $rank->firstWhere('name', 'Kopda');
+            $kopka3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Kopka');
+            $koptu3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Koptu');
+            $kopda3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Kopda');
 
-            $nyataKopka3 = $kopka3 ? $rekap3->where('rank_id', $kopka3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataKoptu3 = $koptu3 ? $rekap3->where('rank_id', $koptu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataKopda3 = $kopda3 ? $rekap3->where('rank_id', $kopda3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataKopka3 = $kopka3 ? $rekap3->where('rank_id', $kopka3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataKoptu3 = $koptu3 ? $rekap3->where('rank_id', $koptu3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataKopda3 = $kopda3 ? $rekap3->where('rank_id', $kopda3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata3kopdakopka = $nyataKopka3 + $nyataKoptu3 + $nyataKopda3;
@@ -556,13 +565,13 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
         
 
         if ($rank->name === 'Praka') {
-            $praka3 = $rank->firstWhere('name', 'Praka');
-            $pratu3 = $rank->firstWhere('name', 'Pratu');
-            $prada3 = $rank->firstWhere('name', 'Prada');
+            $praka3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Praka');
+            $pratu3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Pratu');
+            $prada3 = $ranks->where('category_id', $rank->category_id)->firstWhere('name', 'Prada');
 
-            $nyataPraka3 = $praka3 ? $rekap3->where('rank_id', $praka3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataPratu3 = $pratu3 ? $rekap3->where('rank_id', $pratu3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
-            $nyataPrada3 = $prada3 ? $rekap3->where('rank_id', $prada3->id)->whereIn('gender_id', [1,2])->where('branch_id', 3)->sum('total') : 0;
+            $nyataPraka3 = $praka3 ? $rekap3->where('rank_id', $praka3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataPratu3 = $pratu3 ? $rekap3->where('rank_id', $pratu3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
+            $nyataPrada3 = $prada3 ? $rekap3->where('rank_id', $prada3->id)->whereIn('gender_id', [1,2])->whereStrict('branch_id', $auId)->sum('total') : 0;
 
             // total gabungan (langsung dihitung ulang, tidak pakai nilai lama)
             $nyata3pradapraka = $nyataPraka3 + $nyataPratu3 + $nyataPrada3;
@@ -586,6 +595,11 @@ if ($rank->category_id == 1 && $rank->name === 'II/c') {
             'category_name' => $rank->category_name,
             
             'dsp_ad'    => $dsp,
+            'group_dsp_pns' => match (true) {
+                $nyata1pns !== null => $dspGabungan,
+                $nyata2pns !== null => $dspGabungan2,
+                default => $dsp,
+            },
             'name'     => $rank->name,
             'male1'    => $male1,
             'female1'  => $female1,

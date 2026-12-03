@@ -22,7 +22,8 @@ class Monthly210 extends Component
 // Method untuk mendapatkan data rekap personel berdasarkan pangkat dan jenis kelamin
 public function getRanks()
 {
-    return Rank::where('category_id', 1)
+    return Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
+        ->where('code', 'not like', 'PPPK-%')
         ->orderBy('id')
         ->get();
 }
@@ -69,44 +70,48 @@ public function getRekapPersonelChildren()
 
 public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
 {
-    return $ranks->map(function ($rank) use ($rekapGender, $rekapMarital, $rekapChildren) {
+    $maritalIds = \App\Models\MaritalStatus::pluck('id', 'status');
+    $marriedIds = $maritalIds->only(['Married'])->values()->all();
+    $formerMaritalIds = $maritalIds->only(['Divorced', 'Widowed'])->values()->all();
+
+    $rows = $ranks->map(function ($rank) use ($rekapGender, $rekapMarital, $rekapChildren, $marriedIds, $formerMaritalIds) {
 
         // === Total berdasarkan gender ===
         $male = $rekapGender
             ->where('rank_id', $rank->id)
             ->where('gender_id', 1)
-            ->where('marital_status_id','<',3)
+            ->whereNotIn('marital_status_id', $formerMaritalIds)
             ->sum('total');
 
         $female = $rekapGender
             ->where('rank_id', $rank->id)
             ->where('gender_id', 2)
-            ->where('marital_status_id','<',3)
+            ->whereNotIn('marital_status_id', $formerMaritalIds)
             ->sum('total');
 
         // === Marital status ===
         $janda = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 2)
-            ->where('marital_status_id', '>', 2)
+            ->whereIn('marital_status_id', $formerMaritalIds)
             ->sum('total');
 
         $duda = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 1)
-            ->where('marital_status_id', '>', 2)
+            ->whereIn('marital_status_id', $formerMaritalIds)
             ->sum('total');
 
         $istri = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 2)
-            ->where('marital_status_id', 2)
+            ->whereIn('marital_status_id', $marriedIds)
             ->sum('total');
 
         $suami = $rekapMarital
             ->where('rank_id', $rank->id)
             ->where('gender_id', 1)
-            ->where('marital_status_id', 2)
+            ->whereIn('marital_status_id', $marriedIds)
             ->sum('total');
 
         // === Jumlah anak ===
@@ -115,8 +120,10 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             ->sum('total_children');
 
         // === Gabungkan hasilnya ===
-        return (object)[
+        return [
             'name'            => $rank->name,
+            'label'           => $rank->name,
+            'dsp'             => (int) $rank->dsp_pns,
             'male'            => $male,
             'female'          => $female,
             'total_all'       => $male + $female,
@@ -129,13 +136,15 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
             'total_female'     => $female + $janda,
             'total_all_fm'     => $male + $female + $duda + $janda,
 
-            'istri'           => $istri,
-            'suami'           => $suami,
+            'istri'           => $suami,
+            'suami'           => $istri,
             'total_suami_istri'     => $suami + $istri,
 
             'anak'        => $children,
         ];
     });
+
+    return \App\Support\RekapDsp::mergeRankCells($rows)->map(fn (array $row) => (object) $row);
 }
 
 
@@ -143,6 +152,7 @@ public function buildRekap($ranks, $rekapGender, $rekapMarital, $rekapChildren)
     public function getGrandTotals($rekapRanks)
     {
         return (object)[
+            'dsp'    => $rekapRanks->sum('dsp'),
             'male'   => $rekapRanks->sum('male'),
             'female' => $rekapRanks->sum('female'),
             'total_all'  => $rekapRanks->sum('total_all'),
@@ -222,7 +232,7 @@ public function exportExcel()
             ...$this->strengthFilterData(),
             'rekapRanks' => $rekapRanks,
             'totalKeseluruhan' => $grandTotals, // <-- tambahkan ini
-            'headSlot'   => 'Bentuk Pers-110.1',
+            'headSlot'   => 'Bentuk Pers-210',
         ]);
     }
 }

@@ -27,9 +27,9 @@ class Monthly112 extends Component
         $counts = $this->countedPersonel()
             ->leftJoin('positions', 'positions.id', '=', 'personels.position_id')
             ->whereIn('personels.branch_id', $branches->modelKeys())
-            ->select('personels.branch_id', 'personels.rank_id', 'positions.status', 'personels.gender_id')
+            ->select('personels.branch_id', 'personels.rank_id', 'positions.status', 'personels.gender_id', 'personels.strength_type')
             ->selectRaw('COUNT(*) AS total')
-            ->groupBy('personels.branch_id', 'personels.rank_id', 'positions.status', 'personels.gender_id')
+            ->groupBy('personels.branch_id', 'personels.rank_id', 'positions.status', 'personels.gender_id', 'personels.strength_type')
             ->get()
             ->groupBy('branch_id');
 
@@ -64,19 +64,14 @@ class Monthly112 extends Component
             return [
                 'branch' => $branch->name,
                 'rows' => $rows,
-                'total' => (object) [
-                    'male' => $rows->sum('male'),
-                    'female' => $rows->sum('female'),
-                    'total' => $rows->sum('total'),
-                ],
+                'total' => $this->sumRows($rows),
             ];
         });
 
         return [
             'branches' => $sections,
             'grandTotal' => (object) [
-                'male' => $sections->sum('total.male'),
-                'female' => $sections->sum('total.female'),
+                ...(array) $this->sumRows($sections->pluck('total')),
                 'total_person' => $sections->sum('total.total'),
             ],
         ];
@@ -84,12 +79,30 @@ class Monthly112 extends Component
 
     private function buildRow(string $name, Collection $counts): object
     {
+        $organic = $counts->where('strength_type', 'organic');
+        $lf = $counts->where('strength_type', 'luar_formasi');
+        $nonOrganic = $counts->where('strength_type', '!=', 'organic');
+
         return (object) [
             'name' => $name,
+            'organicMale' => $organic->where('gender_id', 1)->sum('total'),
+            'organicFemale' => $organic->where('gender_id', 2)->sum('total'),
+            'organicTotal' => $organic->sum('total'),
+            'lfMale' => $lf->where('gender_id', 1)->sum('total'),
+            'lfFemale' => $lf->where('gender_id', 2)->sum('total'),
+            'nonOrganicMale' => $nonOrganic->where('gender_id', 1)->sum('total'),
+            'nonOrganicFemale' => $nonOrganic->where('gender_id', 2)->sum('total'),
             'male' => $counts->where('gender_id', 1)->sum('total'),
             'female' => $counts->where('gender_id', 2)->sum('total'),
             'total' => $counts->sum('total'),
         ];
+    }
+
+    private function sumRows(Collection $rows): object
+    {
+        $fields = ['organicMale', 'organicFemale', 'organicTotal', 'lfMale', 'lfFemale', 'nonOrganicMale', 'nonOrganicFemale', 'male', 'female', 'total'];
+
+        return (object) collect($fields)->mapWithKeys(fn ($field) => [$field => $rows->sum($field)])->all();
     }
 
       public function download()

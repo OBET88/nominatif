@@ -102,14 +102,14 @@
 
              {{-- DSP kolom (rowspan gabung iiid dan iiic) --}}
         @elseif($rank->name == 'III/d')
-            @php $dspValuepns1 = $rank->dsp_ad; @endphp
+            @php $dspValuepns1 = $rank->group_dsp_pns; @endphp
             <td style="text-align: center" rowspan="2">{{ $dspValuepns1 }}</td>
         @elseif($rank->name == 'III/c')
             {{-- kosong karena sudah digabung --}}
 
              {{-- DSP kolom (rowspan gabung iid dan iic) --}}
         @elseif($rank->name == 'II/d')
-            @php $dspValuepns2 = $rank->dsp_ad; @endphp
+            @php $dspValuepns2 = $rank->group_dsp_pns; @endphp
             <td style="text-align: center" rowspan="2">{{ $dspValuepns2 }}</td>
         @elseif($rank->name == 'II/c')
             {{-- kosong karena sudah digabung --}}

@@ -109,13 +109,14 @@ class Monthly212Export implements FromArray, WithHeadings, WithStyles, ShouldAut
                 $rank->female4 ?? 0,
                 $rank->male5 ?? 0,
                 $rank->female5 ?? 0,
-                0,0, // MILTIT
-                0,0, // JUMLAH
+                0, 0,
+                $rank->organicMale, $rank->organicFemale,
+                0, 0, 0, 0,
+                $rank->bpMale, $rank->bpFemale,
+                $rank->lfMale, $rank->lfFemale,
+                0, 0, 0, 0,
+                $rank->nonOrganicMale, $rank->nonOrganicFemale,
 
-                // NON AKTIF 14 kolom (P,W)
-                0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0,
-
-                // PNS TNI
                 $rank->totalmale ?? 0,
                 $rank->totalfemale ?? 0,
 
@@ -135,12 +136,15 @@ class Monthly212Export implements FromArray, WithHeadings, WithStyles, ShouldAut
             $this->grandTotals->female4 ?? 0,
             $this->grandTotals->male5 ?? 0,
             $this->grandTotals->female5 ?? 0,
-            0,0,
-            0,0,
+                0, 0,
+                $this->grandTotals->organicMale, $this->grandTotals->organicFemale,
+                0, 0, 0, 0,
+                $this->grandTotals->bpMale, $this->grandTotals->bpFemale,
+                $this->grandTotals->lfMale, $this->grandTotals->lfFemale,
+                0, 0, 0, 0,
+                $this->grandTotals->nonOrganicMale, $this->grandTotals->nonOrganicFemale,
 
-            0,0, 0,0, 0,0, 0,0, 0,0, 0,0, 0,0,
-
-            $this->grandTotals->totalmale ?? 0,
+                $this->grandTotals->totalmale ?? 0,
             $this->grandTotals->totalfemale ?? 0,
 
             $this->grandTotals->alltotal ?? 0,

@@ -5,9 +5,10 @@ namespace App\Exports;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class Monthly210Export implements FromArray, WithHeadings, WithStyles
+class Monthly210Export implements FromArray, WithHeadings, WithStyles, WithStrictNullComparison
 {
     protected $rows;
     protected $total;
@@ -55,7 +56,7 @@ class Monthly210Export implements FromArray, WithHeadings, WithStyles
             $output[] = [
                 $no++,
                 $row->name,
-                333,
+                ($row->dspRows ?? 1) > 0 ? ($row->groupDsp ?? $row->dsp) : null,
                 $row->male,
                 $row->female,
                 $row->total_all,
@@ -81,7 +82,7 @@ class Monthly210Export implements FromArray, WithHeadings, WithStyles
         // BARIS TOTAL
         // ==========================
         $output[] = [
-            'TOTAL', '', '',
+            'TOTAL', '', $this->total->dsp,
             $this->total->male,
             $this->total->female,
             $this->total->total_all,
@@ -125,6 +126,15 @@ class Monthly210Export implements FromArray, WithHeadings, WithStyles
 
     $sheet->mergeCells('P1:P2'); // ANAK MENDAPAT TUNJANGAN
     $sheet->mergeCells('Q1:Q2'); // KET
+
+    $dataRow = 3;
+    foreach ($this->rows as $row) {
+        $span = $row->dspRows ?? 1;
+        if ($span > 1) {
+            $sheet->mergeCells('C' . $dataRow . ':C' . ($dataRow + $span - 1));
+        }
+        $dataRow++;
+    }
 
     // Header style
     $sheet->getStyle('A1:Q2')->getFont()->setBold(true);

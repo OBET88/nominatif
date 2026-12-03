@@ -117,7 +117,7 @@
             <tr>
                 <td style="text-align: center">{{ $no++ }}</td>
                 <td>{{ $rank->name }}</td>
-                <td style="text-align: center">333</td>
+                @include('livewire.partials.rekap-dsp-cell', ['row' => (array) $rank])
                 <td style="text-align: center">{{ $rank->male}}</td>
                 <td style="text-align: center">{{ $rank->female}}</td>
                 <td style="text-align: center">{{ $rank->total_all}}</td>                
@@ -137,18 +137,18 @@
             </tr>
         @empty
             <tr>
-                <td colspan="12" style="text-align: center">(Belum ada data rank)</td>
+                <td colspan="17" style="text-align: center">(Belum ada data rank)</td>
             </tr>
         @endforelse
         <tr style="font-weight: bold; background-color: #f0f0f0;">
                 <td colspan="2" style="text-align: center"><b>Total</b></td>
-                <td></td>
+                <td style="text-align: center">{{ $totalKeseluruhan->dsp }}</td>
                 
                 <td style="text-align: center">{{ $totalKeseluruhan->male}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->female}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total_all}}</td>
-                <td style="text-align: center">{{ $totalKeseluruhan->janda}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->duda}}</td>
+                <td style="text-align: center">{{ $totalKeseluruhan->janda}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total_duda_janda}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total_male}}</td>
                 <td style="text-align: center">{{ $totalKeseluruhan->total_female}}</td>

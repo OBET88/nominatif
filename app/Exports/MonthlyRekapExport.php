@@ -221,14 +221,19 @@ class MonthlyRekapExport implements FromCollection, WithStyles, ShouldAutoSize
     // =========================
     // HEADER BARIS 1 & 2
     // =========================
+    $tableIndex = 0;
     for ($r = 4; $r <= $highestRow; $r++) {
         $firstCell = $sheet->getCell("A{$r}")->getValue();
 
         if ($firstCell === "No") {
+            $activeRanks = $tableIndex === 0 ? $this->ranksTNI : $this->ranksPNS;
+            $tableIndex++;
+            $lastColIndex = 2 + ($activeRanks->count() * 2) + 3;
+            $tableEndCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($lastColIndex);
 
             // Merge header rank L/P
             $col = 3;
-            foreach ($this->ranksTNI as $rank) {
+            foreach ($activeRanks as $rank) {
                 $sheet->mergeCellsByColumnAndRow($col, $r, $col + 1, $r);
                 $sheet->getStyleByColumnAndRow($col, $r, $col + 1, $r)
                     ->getFill()->setFillType(Fill::FILL_SOLID)
@@ -238,18 +243,25 @@ class MonthlyRekapExport implements FromCollection, WithStyles, ShouldAutoSize
             }
 
             // Jumlah & Total
-            $sheet->getStyle("{$sheet->getCellByColumnAndRow($col, $r)->getCoordinate()}:{$highestCol}{$r}")
+            $sheet->getStyle("{$sheet->getCellByColumnAndRow($col, $r)->getCoordinate()}:{$tableEndCol}{$r}")
                 ->getFill()->setFillType(Fill::FILL_SOLID)
                 ->getStartColor()->setRGB('BBDEFB');
-            $sheet->getStyle("{$sheet->getCellByColumnAndRow($col, $r)->getCoordinate()}:{$highestCol}{$r}")
+            $sheet->getStyle("{$sheet->getCellByColumnAndRow($col, $r)->getCoordinate()}:{$tableEndCol}{$r}")
                 ->getFont()->setBold(true);
 
             // Header Baris 2 (L/P)
-            $sheet->getStyle("A" . ($r + 1) . ":{$highestCol}" . ($r + 1))
+            $sheet->getStyle("A" . ($r + 1) . ":{$tableEndCol}" . ($r + 1))
                 ->getFill()->setFillType(Fill::FILL_SOLID)
                 ->getStartColor()->setRGB('E3F2FD'); // biru lebih terang
-            $sheet->getStyle("A" . ($r + 1) . ":{$highestCol}" . ($r + 1))
+            $sheet->getStyle("A" . ($r + 1) . ":{$tableEndCol}" . ($r + 1))
                 ->getFont()->setBold(true);
+        }
+
+        if ($firstCell === "Grand Total") {
+            $sheet->getStyle("A{$r}:{$highestCol}{$r}")
+                ->getFill()->setFillType(Fill::FILL_SOLID)
+                ->getStartColor()->setRGB('FFE082'); // oranye/kuning
+            $sheet->getStyle("A{$r}:{$highestCol}{$r}")->getFont()->setBold(true);
         }
     }
 
@@ -266,15 +278,6 @@ class MonthlyRekapExport implements FromCollection, WithStyles, ShouldAutoSize
             }
         }
     }
-
-    // =========================
-    // GRAND TOTAL
-    // =========================
-    $grandRow = $highestRow;
-    $sheet->getStyle("A{$grandRow}:{$highestCol}{$grandRow}")
-        ->getFill()->setFillType(Fill::FILL_SOLID)
-        ->getStartColor()->setRGB('FFE082'); // oranye/kuning
-    $sheet->getStyle("A{$grandRow}:{$highestCol}{$grandRow}")->getFont()->setBold(true);
 
     // =========================
     // CENTER ALL CELLS
