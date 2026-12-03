@@ -45,7 +45,6 @@ $ranksTNI = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI
 
 // Rank kategori PNS (misalnya category_id = 1)
 $ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
-    ->where('code', 'not like', 'PPPK-%')
     ->orderBy('id')
     ->get();
 
@@ -86,7 +85,6 @@ public function exportExcel()
 
     // Rank kategori PNS
     $ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
-        ->where('code', 'not like', 'PPPK-%')
         ->orderBy('id')
         ->get();
 
@@ -121,7 +119,6 @@ $ranksTNI = Rank::whereHas('category', fn ($query) => $query->where('name', 'TNI
 
 // Rank kategori PNS (misalnya category_id = 1)
 $ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
-    ->where('code', 'not like', 'PPPK-%')
     ->orderBy('id')
     ->get();
 

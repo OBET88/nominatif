@@ -23,7 +23,6 @@ class Monthly210 extends Component
 public function getRanks()
 {
     return Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
-        ->where('code', 'not like', 'PPPK-%')
         ->orderBy('id')
         ->get();
 }

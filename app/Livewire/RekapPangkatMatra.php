@@ -30,7 +30,6 @@ public function getRanks()
 {
     return Rank::select('ranks.id', 'ranks.name', 'ranks.category_id', 'ranks.dsp_ad', 'ranks.dsp_al','ranks.dsp_au', 'ranks.dsp_pns', 'categories.name as category_name')
         ->join('categories', 'categories.id', '=', 'ranks.category_id')
-        ->where('ranks.code', 'not like', 'PPPK-%')
         ->orderBy('ranks.id')
         ->get();
 }
