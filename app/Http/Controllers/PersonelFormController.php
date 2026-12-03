@@ -7,6 +7,7 @@ use App\Models\Position;
 use App\Models\QrCampaign;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 
 class PersonelFormController extends Controller
 {
@@ -46,11 +47,18 @@ class PersonelFormController extends Controller
     {
         $campaign = QrCampaign::where('token', $token)->firstOrFail();
 
-        if (! $campaign->isActive()) {
-            abort(404, 'Kampanye ini tidak aktif.');
-        }
+        $sessionKey = $campaign->registrationSessionKey();
+        $receipt = Session::get($sessionKey . '_receipt', []);
+        abort_unless((string) Session::get($sessionKey . '_nrp') === $nrp
+            && ($receipt['expires'] ?? 0) > now()->timestamp, 404);
 
-        $personel = $this->resolvePersonel($token, $nrp);
+        $personel = Personel::whereKey($receipt['personel_id'])->where('nrp', $nrp)
+            ->with(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch'])
+            ->firstOrFail();
+
+        if (filled($personel->temporary_position)) {
+            $personel->setRelation('position', new Position(['name' => $personel->temporary_position]));
+        }
 
         $pdf = $this->buildPdf($personel, $campaign);
 
@@ -81,7 +89,7 @@ class PersonelFormController extends Controller
     {
         $photoPath = null;
         if ($personel->photo) {
-            $photoPath = storage_path('public/' . $personel->photo);
+            $photoPath = Storage::disk('public')->path($personel->photo);
         }
 
         $view = view('pdfs.formulir-inti', [
@@ -100,27 +108,28 @@ class PersonelFormController extends Controller
     /**
      * Resolve Personel dari DB atau session (untuk form registrasi publik).
      */
-    protected function resolvePersonel(string $token, string $nrp): Personel
+    protected function resolvePersonel(QrCampaign $campaign, string $nrp): Personel
     {
-        $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
-        abort_unless((string) Session::get($sessionKey . '_nrp') === $nrp, 404, 'Data formulir tidak ditemukan.');
+        $sessionKey = $campaign->registrationSessionKey();
+        abort_unless((string) Session::get($sessionKey . '_nrp') === $nrp
+            && (string) Session::get($sessionKey . '_review_ready') === $nrp, 404, 'Data formulir tidak ditemukan.');
 
         $draft = Session::get($sessionKey, []);
-        $personel = Personel::where('nrp', $nrp)
-            ->with(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch'])
-            ->first();
+        abort_if(empty($draft), 404, 'Data formulir tidak ditemukan. Lengkapi form terlebih dahulu.');
 
-        if (! $personel) {
-            abort_if(empty($draft), 404, 'Data formulir tidak ditemukan. Lengkapi form terlebih dahulu.');
-
+        $personel = Personel::where('nrp', $nrp)->first();
+        if ($personel) {
+            abort_unless($campaign->canEditPersonel($personel), 404);
+        } else {
             $personel = new Personel(['nrp' => $nrp]);
-            foreach ($this->sessionFieldMap as $sessionField => $modelField) {
-                if (array_key_exists($sessionField, $draft)) {
-                    $personel->{$modelField} = $draft[$sessionField];
-                }
-            }
-            $personel->load(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch']);
         }
+
+        foreach ($this->sessionFieldMap as $sessionField => $modelField) {
+            if (array_key_exists($sessionField, $draft)) {
+                $personel->{$modelField} = $draft[$sessionField] === '' ? null : $draft[$sessionField];
+            }
+        }
+        $personel->load(['religion', 'maritalStatus', 'rank', 'position', 'actualDepartment', 'branch']);
 
         $temporaryPosition = $draft['temporary_position'] ?? $personel->temporary_position;
         if (is_string($temporaryPosition) && trim($temporaryPosition) !== '') {
@@ -141,14 +150,11 @@ class PersonelFormController extends Controller
     public function downloadKtaK($token, $nrp)
     {
         $campaign = QrCampaign::where('token', $token)->firstOrFail();
-        if (!$campaign->isActive()) {
-            abort(404, 'Kampanye tidak aktif.');
-        }
 
-        $personel = $this->resolvePersonel($token, $nrp);
+        $personel = $this->resolveStepFivePersonel($campaign, $nrp);
 
         // Nama istri dari model atau session
-        $sessionKey = 'qr_registration_' . $token . '_' . session()->getId();
+        $sessionKey = $campaign->registrationSessionKey();
         $sessionData = \Illuminate\Support\Facades\Session::get($sessionKey, []);
         $namaIstri = $personel->spouse_name ?: ($sessionData['spouse_name'] ?? $sessionData['nama_istri'] ?? null);
 
@@ -167,11 +173,8 @@ class PersonelFormController extends Controller
     public function downloadKtpTni($token, $nrp)
     {
         $campaign = QrCampaign::where('token', $token)->firstOrFail();
-        if (!$campaign->isActive()) {
-            abort(404, 'Kampanye tidak aktif.');
-        }
 
-        $personel = $this->resolvePersonel($token, $nrp);
+        $personel = $this->resolveStepFivePersonel($campaign, $nrp);
 
         $pdf = Pdf::loadView('pdfs.ktp-tni', [
             'personel' => $personel,
@@ -187,11 +190,8 @@ class PersonelFormController extends Controller
     public function downloadFormRonda($token, $nrp)
     {
         $campaign = QrCampaign::where('token', $token)->firstOrFail();
-        if (!$campaign->isActive()) {
-            abort(404, 'Kampanye tidak aktif.');
-        }
 
-        $personel = $this->resolvePersonel($token, $nrp);
+        $personel = $this->resolveStepFivePersonel($campaign, $nrp);
 
         return Pdf::loadView('pdfs.form-ronda', [
             'personel' => $personel,
@@ -205,16 +205,42 @@ class PersonelFormController extends Controller
     public function downloadFaktaIntegritas($token, $nrp)
     {
         $campaign = QrCampaign::where('token', $token)->firstOrFail();
-        if (!$campaign->isActive()) {
-            abort(404, 'Kampanye tidak aktif.');
-        }
 
-        $personel = $this->resolvePersonel($token, $nrp);
+        $personel = $this->resolveStepFivePersonel($campaign, $nrp);
 
         return Pdf::loadView('pdfs.fakta-integritas', [
             'personel' => $personel,
             'campaign' => $campaign,
         ])->download('fakta-integritas-' . str_replace('/', '-', $nrp) . '.pdf');
+    }
+
+    protected function resolveStepFivePersonel(QrCampaign $campaign, string $nrp): Personel
+    {
+        abort_unless($campaign->isActive(), 404, 'Kampanye tidak aktif.');
+        $personel = $this->resolvePersonel($campaign, $nrp);
+        abort_unless($campaign->showsStepFiveDownloads($personel->is_status), 404);
+
+        return $personel;
+    }
+
+    public function downloadStoredDocument(Personel $personel, int $document)
+    {
+        $document = $personel->documents()->findOrFail($document);
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($document->file_path), 404);
+
+        return $disk->download($document->file_path, $document->original_name ?: null);
+    }
+
+    public function downloadLegacyDocument(Personel $personel, string $column)
+    {
+        abort_unless(array_key_exists($column, Personel::LEGACY_DOCUMENT_COLUMNS) && $personel->{$column}, 404);
+
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($personel->{$column}), 404);
+
+        return $disk->download($personel->{$column});
     }
 
     protected function findPersonelForAdmin(string $nrp): Personel

@@ -10,6 +10,15 @@ class Personel extends Model
     /** @use HasFactory<\Database\Factories\PersonelFactory> */
     use HasFactory;
 
+    public const LEGACY_DOCUMENT_COLUMNS = [
+        'riwayat_hidup_path' => 'Riwayat Hidup',
+        'kep_path' => 'KEP',
+        'skp_path' => 'SKP',
+        'kk_path' => 'KK',
+        'bpjs_path' => 'BPJS',
+        'npwp_path' => 'NPWP',
+    ];
+
     protected $hidden = ['notes', 'temporary_position'];
 
     protected $fillable = [
@@ -33,6 +42,10 @@ class Personel extends Model
         'npwp_path',
         'rank_id',
         'position_id',
+        'kep_pangkat',
+        'tmt_pangkat',
+        'kep_jabatan',
+        'tmt_jabatan',
         'actual_department_id',
         'is_status',
         'date_of_joining',
@@ -50,6 +63,46 @@ class Personel extends Model
         'father_name',
         'mother_name',
     ];
+    protected $casts = [
+        'tmt_pangkat' => 'date',
+        'tmt_jabatan' => 'date',
+    ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $personel) {
+            if ($personel->isDirty('rank_id') && ! $personel->isDirty(['kep_pangkat', 'tmt_pangkat'])) {
+                $personel->kep_pangkat = null;
+                $personel->tmt_pangkat = null;
+            }
+
+            if (! $personel->isDirty(['position_id', 'temporary_position'])
+                || $personel->isDirty(['kep_jabatan', 'tmt_jabatan'])) {
+                return;
+            }
+
+            $previousTemporary = $personel->getOriginal('temporary_position');
+            $oldPositionName = $previousTemporary
+                ?: Position::whereKey($personel->getOriginal('position_id'))->value('name');
+            $newPositionName = $personel->temporary_position
+                ?: Position::whereKey($personel->position_id)->value('name');
+
+            $sameAppointment = $personel->isDirty('position_id') && $personel->isDirty('temporary_position')
+                && filled($previousTemporary) && blank($personel->temporary_position)
+                && filled($newPositionName)
+                && mb_strtolower(trim($oldPositionName)) === mb_strtolower(trim($newPositionName));
+
+            $sameTemporaryLabel = ! $personel->isDirty('position_id') && filled($oldPositionName)
+                && filled($newPositionName)
+                && mb_strtolower(trim($oldPositionName)) === mb_strtolower(trim($newPositionName));
+
+            if (! $sameAppointment && ! $sameTemporaryLabel) {
+                $personel->kep_jabatan = null;
+                $personel->tmt_jabatan = null;
+            }
+        });
+    }
+
     public function religion()
     {
         return $this->belongsTo(Religions::class);

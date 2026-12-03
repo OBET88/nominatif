@@ -252,7 +252,7 @@
                                             <span class="text-muted">{{ $savedDoc->original_name ?: basename($savedDoc->file_path) }}</span>
                                         </div>
                                         <div class="d-flex gap-1 flex-shrink-0">
-                                            <a href="{{ asset('storage/' . $savedDoc->file_path) }}" target="_blank"
+                                            <a href="{{ Storage::disk('local')->temporaryUrl($savedDoc->file_path, now()->addMinutes(5)) }}" target="_blank"
                                                class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem;">Buka</a>
                                             <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:.75rem;"
                                                     wire:click="deleteExistingSavedDocument({{ $savedDoc->id }})">Hapus</button>
@@ -268,7 +268,7 @@
                                             <span class="text-muted">{{ $sDoc['original_name'] ?: basename($sDoc['file_path']) }}</span>
                                         </div>
                                         <div class="d-flex gap-1 flex-shrink-0">
-                                            <a href="{{ asset('storage/' . $sDoc['file_path']) }}" target="_blank"
+                                            <a href="{{ Storage::disk('local')->temporaryUrl($sDoc['file_path'], now()->addMinutes(5)) }}" target="_blank"
                                                class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.75rem;">Buka</a>
                                             <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size:.75rem;"
                                                     wire:click="removeSessionExtraDocument({{ $sIdx }})">Hapus</button>

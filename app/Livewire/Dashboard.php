@@ -23,6 +23,10 @@ class Dashboard extends Component
     {
         // Statistik Personel
         $totalPersonel = Personel::count();
+        $personelPerJenis = Personel::whereIn('strength_type', ['bp', 'luar_formasi'])
+            ->selectRaw('strength_type, count(*) as total')
+            ->groupBy('strength_type')
+            ->pluck('total', 'strength_type');
         $aktifPersonel = Personel::where('is_status', 'active')->count();
         $nonaktifPersonel = Personel::where('is_status', 'inactive')->count();
 
@@ -111,6 +115,8 @@ class Dashboard extends Component
             'isAdmin' => $isAdmin,
             // Stats
             'totalPersonel' => $totalPersonel,
+            'totalPersonelBp' => $personelPerJenis->get('bp', 0),
+            'totalPersonelLf' => $personelPerJenis->get('luar_formasi', 0),
             'aktifPersonel' => $aktifPersonel,
             'nonaktifPersonel' => $nonaktifPersonel,
             'totalPosisi' => $totalPosisi,

@@ -433,6 +433,16 @@
                                             @error('rank') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold" for="personel-kep_pangkat">Nomor KEP Pangkat Terakhir</label>
+                                            <input id="personel-kep_pangkat" type="text" class="form-control" wire:model="kep_pangkat" maxlength="255">
+                                            @error('kep_pangkat') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold" for="personel-tmt_pangkat">TMT Pangkat Terakhir</label>
+                                            <input id="personel-tmt_pangkat" type="date" class="form-control" wire:model="tmt_pangkat">
+                                            @error('tmt_pangkat') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Jenis Kekuatan <span class="text-danger">*</span></label>
                                             <select class="form-control" wire:model="strength_type">
                                                 <option value="">Pilih Jenis Kekuatan</option>
@@ -456,6 +466,16 @@
                                                 @endforeach
                                             </select>
                                             @error('position') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold" for="personel-kep_jabatan">Nomor KEP Jabatan Terakhir</label>
+                                            <input id="personel-kep_jabatan" type="text" class="form-control" wire:model="kep_jabatan" maxlength="255">
+                                            @error('kep_jabatan') <span class="text-danger small">{{ $message }}</span> @enderror
+                                        </div>
+                                        <div class="col-sm-6 form-group mb-2">
+                                            <label class="form-label small fw-semibold" for="personel-tmt_jabatan">TMT Jabatan Terakhir</label>
+                                            <input id="personel-tmt_jabatan" type="date" class="form-control" wire:model="tmt_jabatan">
+                                            @error('tmt_jabatan') <span class="text-danger small">{{ $message }}</span> @enderror
                                         </div>
                                         <div class="col-sm-12 form-group">
                                             <label class="form-label small fw-semibold">Departemen Aktual <span class="text-danger">*</span></label>
@@ -504,7 +524,7 @@
                                                         <span class="text-muted">{{ basename($legDoc['path']) }}</span>
                                                     </div>
                                                     <div class="btn-group btn-group-sm flex-shrink-0">
-                                                        <a href="{{ asset('storage/' . $legDoc['path']) }}" target="_blank"
+                                                        <a href="{{ route('personel.legacy-documents.download', ['personel' => $personelId, 'column' => $legDoc['column']]) }}" target="_blank"
                                                            class="btn btn-outline-primary" title="Lihat Dokumen">
                                                             <i class="fa fa-eye"></i>
                                                         </a>
@@ -525,7 +545,7 @@
                                                         <span class="text-muted">{{ $savedDoc->original_name ?: basename($savedDoc->file_path) }}</span>
                                                     </div>
                                                     <div class="btn-group btn-group-sm flex-shrink-0">
-                                                        <a href="{{ asset('storage/' . $savedDoc->file_path) }}" target="_blank"
+                                                        <a href="{{ route('personel.documents.download', ['personel' => $personelId, 'document' => $savedDoc->id]) }}" target="_blank"
                                                            class="btn btn-outline-primary" title="Lihat Dokumen">
                                                             <i class="fa fa-eye"></i>
                                                         </a>
@@ -673,7 +693,11 @@
                                 <table class="table table-sm table-borderless small mb-3">
                                     <tr><th width="42%">Branch / Matra</th><td>{{ $viewingPersonel->branch?->name ?? '-' }}</td></tr>
                                     <tr><th>Jenis Kekuatan</th><td>{{ $viewingPersonel->strengthTypeLabel() }}</td></tr>
+                                    <tr><th>Nomor KEP Pangkat Terakhir</th><td>{{ $viewingPersonel->kep_pangkat ?? '-' }}</td></tr>
+                                    <tr><th>TMT Pangkat Terakhir</th><td>{{ $viewingPersonel->tmt_pangkat?->format('d-m-Y') ?? '-' }}</td></tr>
                                     <tr><th>Jabatan</th><td>{{ $viewingPersonel->position?->name ?? '-' }}</td></tr>
+                                    <tr><th>Nomor KEP Jabatan Terakhir</th><td>{{ $viewingPersonel->kep_jabatan ?? '-' }}</td></tr>
+                                    <tr><th>TMT Jabatan Terakhir</th><td>{{ $viewingPersonel->tmt_jabatan?->format('d-m-Y') ?? '-' }}</td></tr>
                                     <tr><th>Dept. Aktual</th><td>{{ $viewingPersonel->actual_department?->name ?? '-' }}</td></tr>
                                     <tr><th>Tgl Bergabung</th><td>{{ $viewingPersonel->date_of_joining ? \Illuminate\Support\Carbon::parse($viewingPersonel->date_of_joining)->format('d-m-Y') : '-' }}</td></tr>
                                     <tr><th>Status Pernikahan</th><td>{{ $viewingPersonel->maritalStatus?->status ?? '-' }}</td></tr>

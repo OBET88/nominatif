@@ -39,18 +39,4 @@
         </button>
     </div>
 
-    @if ($nrpExists && $existingPersonel)
-        <div class="alert alert-info mt-4">
-            <h6 class="fw-bold">NRP Ditemukan - Mode Edit</h6>
-            <p class="mb-1"><strong>Nama:</strong> {{ $existingPersonel->name }}</p>
-            <p class="mb-1"><strong>NRP:</strong> {{ $existingPersonel->nrp }}</p>
-            <p class="mb-1"><strong>Pangkat:</strong> {{ $existingPersonel->rank->name ?? '-' }}</p>
-            <p class="mb-1"><strong>Jabatan:</strong> {{ $existingPersonel->position->name ?? '-' }}</p>
-            @if ($canEditExisting)
-                <p class="mb-1"><span class="badge bg-success">Bisa Edit</span> {{ $editInfoMessage }}</p>
-            @else
-                <p class="mb-1"><span class="badge bg-danger">Tidak Bisa Edit</span> {{ $editInfoMessage }}</p>
-            @endif
-        </div>
-    @endif
 </form>

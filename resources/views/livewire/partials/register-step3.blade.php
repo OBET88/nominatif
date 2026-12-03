@@ -42,6 +42,26 @@
     </div>
 
     <div class="row">
+        @foreach ([
+            'kep_pangkat' => ['Nomor KEP Pangkat Terakhir', 'text'],
+            'tmt_pangkat' => ['TMT Pangkat Terakhir', 'date'],
+            'kep_jabatan' => ['Nomor KEP Jabatan Terakhir', 'text'],
+            'tmt_jabatan' => ['TMT Jabatan Terakhir', 'date'],
+        ] as $field => [$label, $type])
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <label class="col-form-label col-md-5" for="qr-{{ $field }}">{{ $label }}</label>
+                    <div class="col-md-7">
+                        <input id="qr-{{ $field }}" type="{{ $type }}" wire:model="{{ $field }}"
+                               class="form-control @error($field) is-invalid @enderror" @if ($type === 'text') maxlength="255" @endif>
+                        @error($field) <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="row">
         <div class="col-md-6">
             <div class="form-group row">
                 <label class="col-form-label col-md-5" for="actual_department">Departemen <span class="text-danger">*</span></label>

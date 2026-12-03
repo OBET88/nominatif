@@ -45,7 +45,11 @@
                 <div class="card-body">
                     <table class="table table-sm table-borderless mb-0">
                         <tr><th width="35%">Pangkat</th><td>{{ $ranks->firstWhere('id', $rank)?->name ?? '-' }}</td></tr>
+                        <tr><th>Nomor KEP Pangkat Terakhir</th><td>{{ $kep_pangkat !== '' ? $kep_pangkat : '—' }}</td></tr>
+                        <tr><th>TMT Pangkat Terakhir</th><td>{{ $tmt_pangkat ?: '—' }}</td></tr>
                         <tr><th>Jabatan sementara</th><td>{{ $temporaryPosition ?: '—' }}</td></tr>
+                        <tr><th>Nomor KEP Jabatan Terakhir</th><td>{{ $kep_jabatan !== '' ? $kep_jabatan : '—' }}</td></tr>
+                        <tr><th>TMT Jabatan Terakhir</th><td>{{ $tmt_jabatan ?: '—' }}</td></tr>
                         <tr><th>Departemen</th><td>{{ $departments->firstWhere('id', $actual_department)?->name ?? '-' }}</td></tr>
                         <tr><th>Cabang</th><td>{{ $branches->firstWhere('id', $branch_id)?->name ?? '-' }}</td></tr>
                         <tr><th>Korps</th><td>{{ $korps ?? '-' }}</td></tr>
@@ -169,7 +173,7 @@
         <h6 class="fw-bold"><i class="fa fa-exclamation-triangle me-2"></i>Konfirmasi</h6>
         <ul class="mb-0 small">
             @if ($nrpExists && !$canEditExisting)
-                <li class="text-danger"><i class="fa fa-lock me-1"></i> <strong>Data sudah submit > 7 jam lalu.</strong> Edit hanya via admin sistem.</li>
+                <li class="text-danger"><i class="fa fa-lock me-1"></i> <strong>Masa edit sudah berakhir.</strong> Edit hanya via admin sistem.</li>
             @elseif ($nrpExists && $canEditExisting)
                 <li class="text-success"><i class="fa fa-edit me-1"></i> <strong>Mode Edit Aktif:</strong> {{ $editInfoMessage }}</li>
                 <li>Perubahan akan mengupdate data existing.</li>
@@ -186,7 +190,7 @@
             <i class="fa fa-arrow-left me-1"></i> Kembali
         </button>
         <div class="d-flex flex-wrap gap-2">
-            @if($nrp)
+            @if ($showStepFiveDownloads)
                 <a href="{{ route('kta-k.download', ['token' => $campaign->token, 'nrp' => $nrp]) }}"
                    target="_blank"
                    class="btn btn-outline-primary" title="Download Formulir KTA-K">

@@ -16,14 +16,24 @@ use App\Models\Level;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
-use Illuminate\Support\Facades\Hash;
+use Livewire\Attributes\Locked;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 
 class PublicRegister extends Component
 {
     use WithFileUploads;
+
+    private const DECREE_RULES = [
+        'kep_pangkat' => 'nullable|string|max:255',
+        'tmt_pangkat' => 'nullable|date_format:Y-m-d',
+        'kep_jabatan' => 'nullable|string|max:255',
+        'tmt_jabatan' => 'nullable|date_format:Y-m-d',
+    ];
 
     #[Layout('components.layouts.public', [
         'title' => 'Registrasi Personel',
@@ -67,6 +77,10 @@ class PublicRegister extends Component
     public $rank = '';
     public $rank_search = '';
     public $temporaryPosition = '';
+    public $kep_pangkat = '';
+    public $tmt_pangkat = '';
+    public $kep_jabatan = '';
+    public $tmt_jabatan = '';
     public $actual_department = '';
     public $date_of_joining = '';
     
@@ -91,6 +105,7 @@ class PublicRegister extends Component
     public array $extraDocumentsFromSession = [];
 
     // Session key
+    #[Locked]
     public $sessionKey = '';
     
     // Edit control
@@ -116,6 +131,10 @@ class PublicRegister extends Component
         'gender_id.required' => 'Jenis kelamin wajib diisi!',
         'branch_id.required' => 'Cabang wajib diisi!',
         'rank.required' => 'Pangkat wajib diisi!',
+        'kep_pangkat.max' => 'Nomor KEP pangkat maksimal 255 karakter.',
+        'kep_jabatan.max' => 'Nomor KEP jabatan maksimal 255 karakter.',
+        'tmt_pangkat.date_format' => 'Tanggal TMT pangkat tidak valid.',
+        'tmt_jabatan.date_format' => 'Tanggal TMT jabatan tidak valid.',
         'temporaryPosition.required' => 'Jabatan sementara wajib diisi!',
         'actual_department.required' => 'Departemen aktual wajib diisi!',
         'date_of_joining.required' => 'Tanggal bergabung wajib diisi!',
@@ -138,14 +157,21 @@ class PublicRegister extends Component
         }
 
         // Initialize session
-        $this->sessionKey = 'qr_registration_' . $this->campaign->token . '_' . session()->getId();
+        $this->sessionKey = $this->campaign->registrationSessionKey();
 
         // Load data dari session JIKA ada NRP tersimpan — artinya user
         // pernah input NRP sebelumnya (navigate antar step).
         // Jika tak ada NRP di session, step 1 harus kosong.
         $savedNrp = Session::get($this->sessionKey . '_nrp');
         if ($savedNrp) {
-            $this->loadFromSession();
+            $existing = Personel::where('nrp', $savedNrp)->first();
+            if (! $existing || $this->campaign->canEditPersonel($existing)) {
+                $this->loadFromSession();
+            } else {
+                $this->nrp = $savedNrp;
+                $this->clearSession();
+                $this->nrp = $savedNrp;
+            }
         }
 
         // Selalu load flag upload agar step 4 & 5 bisa tampilkan file yang sudah tersimpan
@@ -165,7 +191,7 @@ class PublicRegister extends Component
         // - Eloquent model ($existingPersonel) — harus re-fetch dari DB
     }
 
-    public function loadFromSession()
+    private function loadFromSession()
     {
         $data = Session::get($this->sessionKey, []);
         foreach ($data as $key => $value) {
@@ -173,6 +199,9 @@ class PublicRegister extends Component
                 $this->$key = $value;
             }
         }
+
+        $this->marital_status = $data['marital_status_id'] ?? $this->marital_status;
+        $this->temporaryPosition = $data['temporary_position'] ?? $this->temporaryPosition;
 
         // Load upload flags so step 4 & 5 can show previously uploaded files
         $this->photoFromSession          = Session::get($this->sessionKey . '_photo', false);
@@ -217,7 +246,8 @@ class PublicRegister extends Component
 
     public function deleteExistingSavedDocument(int $docId): void
     {
-        if (!$this->nrpExists || !$this->existingPersonel) {
+        $campaign = $this->campaign?->fresh();
+        if (! $this->existingPersonel || ! $campaign?->canEditPersonel($this->existingPersonel)) {
             return;
         }
 
@@ -226,15 +256,12 @@ class PublicRegister extends Component
             ->first();
 
         if ($doc) {
-            $fullPath = storage_path('app/public/' . $doc->file_path);
-            if (file_exists($fullPath)) {
-                @unlink($fullPath);
-            }
+            Storage::disk('local')->delete($doc->file_path);
             $doc->delete();
         }
     }
 
-    public function saveToSession()
+    private function saveToSession()
     {
         $data = [
             'nrp' => $this->nrp,
@@ -259,6 +286,10 @@ class PublicRegister extends Component
             'korps' => $this->korps,
             'branch_id' => $this->branch_id,
             'rank' => $this->rank,
+            'kep_pangkat' => $this->kep_pangkat,
+            'tmt_pangkat' => $this->tmt_pangkat,
+            'kep_jabatan' => $this->kep_jabatan,
+            'tmt_jabatan' => $this->tmt_jabatan,
             'temporary_position' => $this->temporaryPosition,
             'actual_department' => $this->actual_department,
             'date_of_joining' => $this->date_of_joining,
@@ -277,7 +308,9 @@ class PublicRegister extends Component
         Session::forget($this->sessionKey . '_photo');
         Session::forget($this->sessionKey . '_documents');
         Session::forget($this->sessionKey . '_extra_documents');
-        Session::forget($this->sessionKey . '_step');
+        Session::forget([
+            $this->sessionKey . '_step', $this->sessionKey . '_receipt', $this->sessionKey . '_review_ready',
+        ]);
 
         // Reset form fields
         $this->reset([
@@ -285,6 +318,7 @@ class PublicRegister extends Component
             'name', 'email', 'phone', 'address', 'place_of_birth', 'date_of_birth',
             'religion_id', 'marital_status', 'gender_id', 'children', 'nik', 'npwp', 'no_bpjs', 'korps', 'branch_id',
             'rank', 'temporaryPosition', 'actual_department', 'date_of_joining',
+            'kep_pangkat', 'tmt_pangkat', 'kep_jabatan', 'tmt_jabatan',
             'photo', 'documents', 'npwp_doc', 'extraDocumentsFromSession', 'error', 'success'
         ]);
         $this->initExtraDocuments();
@@ -300,6 +334,13 @@ class PublicRegister extends Component
 
         // Jika NRP berbeda dari yang tersimpan di session, reset form
         // supaya data orang sebelumnya tidak ikut terbawa
+        $rateKey = 'qr-nrp-lookup:' . request()->ip();
+        if (RateLimiter::tooManyAttempts($rateKey, 10)) {
+            $this->error = 'Terlalu banyak pencarian NRP/NIP. Coba lagi dalam satu menit.';
+            return;
+        }
+        RateLimiter::hit($rateKey, 60);
+
         $savedNrp = Session::get($this->sessionKey . '_nrp');
         $inputNrp = $this->nrp;
         if ($savedNrp && $savedNrp !== $inputNrp) {
@@ -307,44 +348,27 @@ class PublicRegister extends Component
             $this->nrp = $inputNrp; // clearSession() mereset $this->nrp — kembalikan
         }
 
+        $campaign = $this->campaign?->fresh();
+        if (! $campaign || ! $campaign->isActive()) {
+            $this->error = 'Kampanye tidak aktif atau kuota sudah penuh.';
+            return;
+        }
+
         $existing = Personel::where('nrp', $this->nrp)->first();
-        
+
         if ($existing) {
-            // Check registration log for 7-day edit rule
-            $registrationLog = RegistrationLog::where('qr_campaign_id', $this->campaign->id)
-                ->where('nrp', $this->nrp)
-                ->where('status', 'submitted')
-                ->latest('submitted_at')
-                ->first();
-            
-            $canEdit = false;
-            $editMessage = '';
-            
-            if ($registrationLog && $registrationLog->submitted_at) {
-                $daysSinceSubmit = $registrationLog->submitted_at->diffInDays(now());
-                if ($daysSinceSubmit < 7) {
-                    $canEdit = true;
-                    $editMessage = "Data dapat diedit (submit {$daysSinceSubmit} hari lalu).";
-                } else {
-                    $editMessage = "Data sudah submit {$daysSinceSubmit} hari lalu. Edit hanya via admin.";
-                }
-            } else {
-                // No registration log found, allow edit
-                $canEdit = true;
-                $editMessage = 'Data dapat diedit.';
-            }
-            
-            $this->nrpExists = true;
-            $this->existingPersonel = $existing;
-            $this->canEditExisting = $canEdit;
-            $this->editInfoMessage = $editMessage;
-            
-            // Check if campaign allows editing existing
-            if (!$this->campaign->allow_edit_existing || !$canEdit) {
-                $this->error = $editMessage ?: 'NRP sudah terdaftar dan tidak dapat diedit.';
+            if (! $campaign->canEditPersonel($existing)) {
+                $this->error = 'Perubahan lewat QR hanya tersedia untuk data yang dibuat kurang dari ' . $campaign->edit_window_days . ' hari saat izin edit aktif. Hubungi admin.';
                 return;
             }
-            
+
+            $this->error = '';
+            $this->nrpExists = true;
+            $this->existingPersonel = $existing;
+            $this->canEditExisting = true;
+            $this->editInfoMessage = 'Data bisa diedit sampai ' . $existing->created_at->copy()
+                ->addDays($campaign->edit_window_days)->timezone('Asia/Jakarta')->format('d-m-Y H:i') . ' WIB.';
+
             // Pre-fill data from existing personel
             $this->name = $existing->name;
             $this->email = $existing->email;
@@ -367,6 +391,10 @@ class PublicRegister extends Component
             $this->korps = $existing->korps;
             $this->branch_id = $existing->branch_id;
             $this->rank = $existing->rank_id;
+            $this->kep_pangkat = $existing->kep_pangkat ?? '';
+            $this->tmt_pangkat = $existing->tmt_pangkat?->format('Y-m-d') ?? '';
+            $this->kep_jabatan = $existing->kep_jabatan ?? '';
+            $this->tmt_jabatan = $existing->tmt_jabatan?->format('Y-m-d') ?? '';
             $this->temporaryPosition = $existing->temporary_position ?? $existing->position?->name ?? '';
             $this->actual_department = $existing->actual_department_id;
             $this->date_of_joining = $existing->date_of_joining;
@@ -470,13 +498,30 @@ class PublicRegister extends Component
     {
         Log::info('savePersonal called', ['step_before' => $this->step, 'nrpExists' => $this->nrpExists]);
         
+        try {
+            $this->validate($this->personalRules());
+            $this->saveToSession();
+            $this->nextStep();
+            Log::info('savePersonal done', ['step_after' => $this->step]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Log::error('savePersonal validation failed', ['errors' => $e->errors()]);
+            throw $e;
+        } catch (\Throwable $e) {
+            Log::error('savePersonal exception', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            throw $e;
+        }
+    }
+
+    // Step 3: Organizational Data
+    private function personalRules(): array
+    {
         $rules = [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:personels,email',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:255',
             'place_of_birth' => 'required|string|max:255',
-            'date_of_birth' => 'required|date',
+            'date_of_birth' => 'required|date_format:Y-m-d',
             'religion_id' => 'required|integer|exists:religions,id',
             'marital_status' => 'required|integer|exists:marital_statuses,id',
             'gender_id' => 'required|integer|exists:genders,id',
@@ -499,34 +544,9 @@ class PublicRegister extends Component
             $rules['nik'] = 'required|string|size:16|unique:personels,nik,' . $this->existingPersonel->id . ',id';
         }
 
-        Log::info('savePersonal rules', ['rules' => $rules]);
-        Log::info('savePersonal data', [
-            'name' => $this->name,
-            'email' => $this->email,
-            'nik' => $this->nik,
-            'religion_id' => $this->religion_id,
-            'marital_status_id' => $this->marital_status,
-            'gender_id' => $this->gender_id,
-            'branch_id' => $this->branch_id,
-            'date_of_birth' => $this->date_of_birth,
-        ]);
-
-        try {
-            $validated = $this->validate($rules);
-            Log::info('savePersonal validation passed', ['validated' => $validated]);
-            $this->saveToSession();
-            $this->nextStep();
-            Log::info('savePersonal done', ['step_after' => $this->step]);
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            Log::error('savePersonal validation failed', ['errors' => $e->errors()]);
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('savePersonal exception', ['message' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
-            throw $e;
-        }
+        return $rules;
     }
 
-    // Step 3: Organizational Data
     public function saveOrganizational()
     {
         \Log::info('saveOrganizational called', [
@@ -545,6 +565,7 @@ class PublicRegister extends Component
                 }
             }],
             'temporaryPosition' => 'required|string|max:255',
+            ...self::DECREE_RULES,
             'actual_department' => 'required|integer|exists:departments,id',
             'date_of_joining' => 'required|date',
         ];
@@ -563,6 +584,15 @@ class PublicRegister extends Component
     // Step 4: Upload
     public function saveUpload()
     {
+        $campaign = $this->campaign?->fresh();
+        $existing = Personel::where('nrp', $this->nrp)->first();
+        if (! $campaign?->isActive() || $this->step !== 4
+            || Session::get($this->sessionKey . '_nrp') !== $this->nrp
+            || ($existing && ! $campaign->canEditPersonel($existing))) {
+            $this->error = 'Sesi unggah sudah berakhir. Kembali ke Langkah 1.';
+            return;
+        }
+
         // Jika sudah ada path di session (user kembali dari step 5), tak perlu re-upload
         $existingPhoto = Session::get($this->sessionKey . '_photo');
         $existingDocs = Session::get($this->sessionKey . '_documents', []);
@@ -578,6 +608,8 @@ class PublicRegister extends Component
         // Dokumen: riwayat_hidup required jika belum ada di session
         if (empty($existingDocs['riwayat_hidup'])) {
             $rules['riwayat_hidup'] = 'required|mimes:pdf,jpg,jpeg,png|max:5120';
+        } elseif ($this->riwayat_hidup) {
+            $rules['riwayat_hidup'] = 'mimes:pdf,jpg,jpeg,png|max:5120';
         }
         foreach (['kep', 'skp', 'kk', 'bpjs', 'npwp_doc'] as $field) {
             if ($this->$field) {
@@ -621,7 +653,7 @@ class PublicRegister extends Component
         $docPaths = $existingDocs;
         foreach (['riwayat_hidup', 'kep', 'skp', 'kk', 'bpjs', 'npwp_doc'] as $field) {
             if ($this->$field) {
-                $docPaths[$field] = $this->$field->store('qr_registrations/documents', 'public');
+                $docPaths[$field] = $this->$field->store('qr_registrations/documents', 'local');
             }
         }
         Session::put($this->sessionKey . '_documents', $docPaths);
@@ -641,11 +673,18 @@ class PublicRegister extends Component
 
             $extraDocs[] = [
                 'document_name' => $docName,
-                'file_path' => $doc['file']->store('qr_registrations/documents', 'public'),
+                'file_path' => $doc['file']->store('qr_registrations/documents', 'local'),
                 'original_name' => $doc['file']->getClientOriginalName(),
             ];
         }
         Session::put($this->sessionKey . '_extra_documents', $extraDocs);
+
+        if (! $photoPath || empty($docPaths['riwayat_hidup'])) {
+            $this->error = 'Foto atau riwayat hidup belum tersimpan. Silakan unggah kembali.';
+            return;
+        }
+
+        Session::put($this->sessionKey . '_review_ready', $this->nrp);
 
         // Reset property upload agar blade step 4 tampilkan data dari session, bukan temporaryUrl()
         $this->photo         = null;
@@ -682,13 +721,24 @@ class PublicRegister extends Component
                 return;
             }
 
-            // Re-fetch existingPersonel dari DB (Eloquent model tidak bisa di-serialize Livewire)
-            if ($this->nrpExists && !$this->existingPersonel) {
-                $this->existingPersonel = Personel::where('nrp', $this->nrp)->first();
+            $sessionData = Session::get($this->sessionKey, []);
+            if ($this->step !== 5 || ($sessionData['nrp'] ?? null) !== $this->nrp
+                || Session::get($this->sessionKey . '_nrp') !== $this->nrp
+                || Session::get($this->sessionKey . '_review_ready') !== $this->nrp) {
+                DB::rollBack();
+                $this->error = 'Draf registrasi tidak ditemukan. Mulai kembali dari Langkah 1.';
+                return;
             }
 
-            // Cek duplikat secara eksplisit sebelum create/update
-            if (!$this->nrpExists || !$this->existingPersonel) {
+            $this->existingPersonel = Personel::where('nrp', $this->nrp)->lockForUpdate()->first();
+            $this->nrpExists = $this->existingPersonel !== null;
+            if ($this->existingPersonel && ! $campaign->canEditPersonel($this->existingPersonel)) {
+                DB::rollBack();
+                $this->error = 'Izin atau masa edit sudah berakhir. Hubungi admin.';
+                return;
+            }
+
+            if (! $this->existingPersonel) {
                 $emailTaken = Personel::where('email', $this->email)->exists();
                 $nikTaken  = Personel::where('nik', $this->nik)->exists();
                 $nrpTaken  = Personel::where('nrp', $this->nrp)->exists();
@@ -709,7 +759,27 @@ class PublicRegister extends Component
                 }
             }
 
-            $sessionData = Session::get($this->sessionKey, []);
+            $personalData = $sessionData;
+            $personalData['marital_status'] = $personalData['marital_status_id'] ?? null;
+            $personalValidator = Validator::make($personalData, $this->personalRules(), $this->messages);
+            if ($personalValidator->fails()) {
+                DB::rollBack();
+                $this->step = 2;
+                $this->setErrorBag($personalValidator->errors());
+                return;
+            }
+
+            $organizationValidator = Validator::make($sessionData, [
+                'actual_department' => 'required|integer|exists:departments,id',
+                'date_of_joining' => 'required|date',
+            ], $this->messages);
+            if ($organizationValidator->fails()) {
+                DB::rollBack();
+                $this->step = 3;
+                $this->setErrorBag($organizationValidator->errors());
+                return;
+            }
+
             $branch = Branch::find($sessionData['branch_id'] ?? null);
             if (empty($sessionData['rank']) || ! $this->registrationRanks($branch)->whereKey($sessionData['rank'])->exists()) {
                 DB::rollBack();
@@ -725,6 +795,15 @@ class PublicRegister extends Component
                 DB::rollBack();
                 $this->step = 3;
                 $this->addError('temporaryPosition', 'Isi jabatan sementara sebelum mengirim registrasi.');
+                return;
+            }
+
+            $decreeValidator = Validator::make($sessionData, self::DECREE_RULES, $this->messages);
+            if ($decreeValidator->fails()) {
+                DB::rollBack();
+                $this->step = 3;
+                $this->setErrorBag($decreeValidator->errors());
+
                 return;
             }
 
@@ -745,6 +824,11 @@ class PublicRegister extends Component
                 if ($value === null || $value === '') continue;
                 $dbKey = $sessionToDb[$key] ?? $key;
                 $dbData[$dbKey] = $value;
+            }
+
+            foreach ($decreeValidator->validated() as $field => $value) {
+                $value = is_string($value) ? trim($value) : $value;
+                $dbData[$field] = $value === '' ? null : $value;
             }
 
             // Mapping dokumen session → DB column
@@ -830,10 +914,16 @@ class PublicRegister extends Component
 
             DB::commit();
 
+            Session::put($this->sessionKey . '_receipt', [
+                'personel_id' => $personel->id,
+                'expires' => now()->addHour()->timestamp,
+            ]);
+
             // Clear session
             Session::forget($this->sessionKey);
             Session::forget($this->sessionKey . '_photo');
             Session::forget($this->sessionKey . '_documents');
+            Session::forget($this->sessionKey . '_review_ready');
 
             $this->success = 'Registrasi berhasil disimpan!';
             $this->step = 6; // Success step
@@ -897,51 +987,17 @@ class PublicRegister extends Component
             }
         }
 
-        // Re-fetch existingPersonel dari DB (Eloquent model tidak bisa di-serialize snapshot)
-        if ($this->nrpExists && $this->nrp && !$this->existingPersonel) {
-            $this->existingPersonel = Personel::where('nrp', $this->nrp)->first();
-        }
-
-        // Re-load form data dari session — snapshot Livewire bisa punya nilai lama
-        // (sebelum checkNrp pre-fill dari DB). Session selalu punya nilai terbaru.
-        if ($this->sessionKey && $this->step > 1) {
-            $sessionData = Session::get($this->sessionKey, []);
-            // Session key → property mapping (session uses DB column names,
-            // properties use Livewire names)
-            $sessionToProperty = [
-                'nrp'                 => 'nrp',
-                'name'                => 'name',
-                'email'               => 'email',
-                'phone'               => 'phone',
-                'address'             => 'address',
-                'place_of_birth'      => 'place_of_birth',
-                'date_of_birth'       => 'date_of_birth',
-                'religion_id'         => 'religion_id',
-                'marital_status_id'   => 'marital_status',
-                'gender_id'           => 'gender_id',
-                'children'            => 'children',
-                'nik'                 => 'nik',
-                'npwp'                => 'npwp',
-                'no_bpjs'             => 'no_bpjs',
-                'korps'               => 'korps',
-                'branch_id'           => 'branch_id',
-                'rank'                => 'rank',
-                'temporary_position'  => 'temporaryPosition',
-                'actual_department'   => 'actual_department',
-                'date_of_joining'     => 'date_of_joining',
-                'canEditExisting'     => 'canEditExisting',
-                'editInfoMessage'     => 'editInfoMessage',
-            ];
-            foreach ($sessionToProperty as $sessionKey2 => $prop) {
-                $val = $sessionData[$sessionKey2] ?? null;
-                if ($val !== null && $val !== '' && property_exists($this, $prop)) {
-                    $this->$prop = $val;
-                }
-            }
-            // Ensure nrpExists is set if NRP was saved to session AND personel masih ada di DB.
-            // Jangan set nrpExists=true secara buta dari session — NRP bisa sudah dihapus admin.
-            if (!empty($sessionData['nrp'])) {
-                $this->nrpExists = Personel::where('nrp', $sessionData['nrp'])->exists();
+        if ($this->sessionKey && $this->step > 1 && $this->step <= $this->maxSteps) {
+            $savedNrp = Session::get($this->sessionKey . '_nrp');
+            $existing = $savedNrp ? Personel::where('nrp', $savedNrp)->first() : null;
+            if ($existing && ! $this->campaign?->canEditPersonel($existing)) {
+                $nrp = $this->nrp;
+                $this->clearSession();
+                $this->nrp = $nrp;
+                $this->error = 'Izin atau masa edit sudah berakhir. Hubungi admin.';
+            } else {
+                $this->existingPersonel = $existing;
+                $this->nrpExists = $existing !== null;
             }
         }
 
@@ -958,6 +1014,13 @@ class PublicRegister extends Component
             ? PersonelDocument::where('personel_id', $this->existingPersonel->id)->latest()->get()
             : collect();
 
+        $showStepFiveDownloads = false;
+        if ($this->step === 5 && $this->campaign && $this->nrp
+            && Session::get($this->sessionKey . '_review_ready') === $this->nrp) {
+            $personelStatus = Personel::where('nrp', $this->nrp)->value('is_status');
+            $showStepFiveDownloads = $this->campaign->showsStepFiveDownloads($personelStatus);
+        }
+
         return view('livewire.public-register', [
             'campaign' => $this->campaign,
             'progressPercent' => $this->progressPercent,
@@ -969,6 +1032,7 @@ class PublicRegister extends Component
             'departments' => Department::all(),
             'documentPresets' => \App\Livewire\Personel::DOCUMENT_PRESETS,
             'existingSavedDocuments' => $existingSavedDocuments,
+            'showStepFiveDownloads' => $showStepFiveDownloads,
         ]);
     }
 }

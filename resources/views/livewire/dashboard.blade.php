@@ -19,9 +19,13 @@
                                 <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
                                     Total Personel</div>
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalPersonel }}</div>
+                                <div class="small mt-2">
+                                    <span class="d-inline-block mr-2">BP <strong>{{ $totalPersonelBp }}</strong></span>
+                                    <span class="d-inline-block" title="Luar Formasi">LF <strong>{{ $totalPersonelLf }}</strong></span>
+                                </div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-users fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-users fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -39,7 +43,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $aktifPersonel }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-user-check fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-user-plus fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -57,7 +61,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $nonaktifPersonel }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-user-times fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-user-times fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -75,7 +79,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $posisiKosong }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-chair fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-square-o fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -95,7 +99,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalPosisi }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-briefcase fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-briefcase fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -112,7 +116,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalDepartemen }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-building fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-building fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -129,7 +133,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalPangkat }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-medal fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-star fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>
@@ -146,7 +150,7 @@
                                 <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $totalCabang }}</div>
                             </div>
                             <div class="col-auto">
-                                <i class="fas fa-map-marker-alt fa-2x text-gray-300"></i>
+                                <i aria-hidden="true" class="fa fa-map-marker fa-2x text-muted"></i>
                             </div>
                         </div>
                     </div>

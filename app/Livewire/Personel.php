@@ -15,6 +15,7 @@ use App\Models\Branch;
 use App\Models\Gender;
 use App\Models\StrengthType;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -56,6 +57,10 @@ class Personel extends Component
     public $rank;
     public $actual_department;
     public $notes;
+    public $kep_pangkat;
+    public $tmt_pangkat;
+    public $kep_jabatan;
+    public $tmt_jabatan;
     public $photo;     // untuk file upload baru
     public $oldPhoto;  // untuk path foto lama
     // public $photo;
@@ -80,14 +85,6 @@ class Personel extends Component
         'Ijazah',
     ];
 
-    public const LEGACY_DOC_COLUMNS = [
-        'riwayat_hidup_path' => 'Riwayat Hidup',
-        'kep_path' => 'KEP',
-        'skp_path' => 'SKP',
-        'kk_path' => 'KK',
-        'bpjs_path' => 'BPJS',
-        'npwp_path' => 'NPWP',
-    ];
 
     public $gender_id;
     public $blood_type;
@@ -171,7 +168,7 @@ class Personel extends Component
             'phone' => 'required|string|max:20',
             'address' => 'required|string|max:255',
             'place_of_birth' => 'required|string|max:255',
-            'date_of_birth' => 'required|date',
+            'date_of_birth' => 'required|date_format:Y-m-d',
             'marital_status' => 'required|integer|exists:marital_statuses,id',
             'position' => 'required|integer|exists:positions,id|unique:personels,position_id',
             'rank' => ['bail', 'required', 'integer', function ($attribute, $value, $fail) use ($branch, $savedRankId) {
@@ -181,6 +178,10 @@ class Personel extends Component
             }],
             'actual_department' => 'required|integer|exists:departments,id',
             'notes' => 'nullable|string|max:10000',
+            'kep_pangkat' => 'nullable|string|max:255',
+            'tmt_pangkat' => 'nullable|date_format:Y-m-d',
+            'kep_jabatan' => 'nullable|string|max:255',
+            'tmt_jabatan' => 'nullable|date_format:Y-m-d',
             'nik' => 'required|unique:personels,nik|size:16',
             'npwp' => 'nullable|string|max:30',
             'no_bpjs' => 'nullable|string|max:30',
@@ -208,15 +209,6 @@ class Personel extends Component
             $rules['photo'] = 'mimes:jpg,jpeg,png,gif,webp|max:2048';
         }
 
-        // Pastikan date_of_birth selalu dalam format Y-m-d
-        if (!empty($this->date_of_birth)) {
-            try {
-                $this->date_of_birth = date('Y-m-d', strtotime($this->date_of_birth));
-            } catch (\Exception $e) {
-                $this->date_of_birth = null;
-            }
-        }
-
         if ($this->isEdit && $this->personelId) {
             $rules['nrp'] = 'required|unique:personels,nrp,' . $this->personelId;
             $rules['email'] = 'required|email|max:255|unique:personels,email,' . $this->personelId;
@@ -231,6 +223,7 @@ class Personel extends Component
             'name.required' => 'Nama wajib diisi!',
             'place_of_birth.required' => 'Tempat lahir wajib diisi!',
             'date_of_birth.required' => 'Tanggal lahir wajib diisi!',
+            'date_of_birth.date_format' => 'Tanggal lahir tidak valid.',
             'religion_id.required' => 'Agama wajib diisi!',
             'email.email' => 'Format email tidak valid!',
             'email.max' => 'Email tidak boleh lebih dari 255 karakter!',
@@ -246,6 +239,10 @@ class Personel extends Component
             'position.unique' => 'Posisi sudah terdaftar untuk personel lain!',
             'rank.required' => 'Pangkat wajib diisi!',
             'actual_department.required' => 'Departemen aktual wajib diisi!',
+            'kep_jabatan.max' => 'Nomor KEP jabatan maksimal 255 karakter.',
+            'tmt_jabatan.date_format' => 'Tanggal TMT jabatan tidak valid.',
+            'kep_pangkat.max' => 'Nomor KEP pangkat maksimal 255 karakter.',
+            'tmt_pangkat.date_format' => 'Tanggal TMT pangkat tidak valid.',
             // 'photo.required' => 'Foto wajib diupload!',
             'photo.mimes' => 'Foto harus berupa file gambar (jpg, jpeg, png, gif, webp)!',
             'photo.max' => 'Ukuran foto maksimal 2MB!',
@@ -287,9 +284,18 @@ class Personel extends Component
             }
         }
 
-        $this->validate($rules, $messages);
+        $validated = $this->validate($rules, $messages);
 
-        DB::transaction(function () use ($savedPersonel) {
+        $decreeData = [
+            'kep_pangkat' => trim($validated['kep_pangkat'] ?? ''),
+            'tmt_pangkat' => $validated['tmt_pangkat'] ?? null,
+            'kep_jabatan' => trim($validated['kep_jabatan'] ?? ''),
+            'tmt_jabatan' => $validated['tmt_jabatan'] ?? null,
+        ];
+
+        $decreeData = array_map(fn ($value) => $value === '' ? null : $value, $decreeData);
+
+        DB::transaction(function () use ($savedPersonel, $decreeData) {
             $position = Position::lockForUpdate()->find($this->position);
             if (! $position || ! Position::availableFor($savedPersonel?->id)->whereKey($position->id)->exists()) {
                 throw ValidationException::withMessages(['position' => 'Jabatan sudah digunakan. Pilih jabatan lain.']);
@@ -324,6 +330,7 @@ class Personel extends Component
                         'position_id' => $this->position,
                         'actual_department_id' => $this->actual_department,
                         'notes' => $this->notes,
+                        ...$decreeData,
                         'is_status' => 'active', // Set status to active when updating
                         'nik' => $this->nik,
                         'npwp' => $this->npwp ?: null,
@@ -376,6 +383,7 @@ class Personel extends Component
                     'position_id' => $this->position,
                     'actual_department_id' => $this->actual_department,
                     'notes' => $this->notes,
+                    ...$decreeData,
                     'is_status' => 'active', // Set default status to active when creating
                     'nik' => $this->nik,
                     'npwp' => $this->npwp ?: null,
@@ -419,7 +427,7 @@ class Personel extends Component
                 continue;
             }
 
-            $path = $doc['file']->store('personel_documents', 'public');
+            $path = $doc['file']->store('personel_documents', 'local');
 
             PersonelDocument::create([
                 'personel_id' => $personel->id,
@@ -437,26 +445,20 @@ class Personel extends Component
             ->first();
 
         if ($doc) {
-            $fullPath = storage_path('app/public/' . $doc->file_path);
-            if (file_exists($fullPath)) {
-                @unlink($fullPath);
-            }
+            Storage::disk('local')->delete($doc->file_path);
             $doc->delete();
         }
     }
 
     public function deleteLegacyDocument(string $column): void
     {
-        if (!array_key_exists($column, self::LEGACY_DOC_COLUMNS) || !$this->personelId) {
+        if (!array_key_exists($column, ModelsPersonel::LEGACY_DOCUMENT_COLUMNS) || !$this->personelId) {
             return;
         }
 
         $personel = ModelsPersonel::find($this->personelId);
         if ($personel && $personel->{$column}) {
-            $fullPath = storage_path('app/public/' . $personel->{$column});
-            if (file_exists($fullPath)) {
-                @unlink($fullPath);
-            }
+            Storage::disk('local')->delete($personel->{$column});
             $personel->update([$column => null]);
         }
     }
@@ -487,6 +489,10 @@ class Personel extends Component
             $this->position = $personel->position_id;
             $this->actual_department = $personel->actual_department_id;
             $this->notes = $personel->notes;
+            $this->kep_pangkat = $personel->kep_pangkat;
+            $this->tmt_pangkat = $personel->tmt_pangkat?->format('Y-m-d');
+            $this->kep_jabatan = $personel->kep_jabatan;
+            $this->tmt_jabatan = $personel->tmt_jabatan?->format('Y-m-d');
             // $this->is_status = $personel->is_status;
             $this->nik = $personel->nik;
             $this->npwp = $personel->npwp;
@@ -551,17 +557,11 @@ class Personel extends Component
                 }
             }
             foreach ($personel->documents as $doc) {
-                $docPath = storage_path('app/public/' . $doc->file_path);
-                if (file_exists($docPath)) {
-                    @unlink($docPath);
-                }
+                Storage::disk('local')->delete($doc->file_path);
             }
-            foreach (array_keys(self::LEGACY_DOC_COLUMNS) as $col) {
+            foreach (array_keys(ModelsPersonel::LEGACY_DOCUMENT_COLUMNS) as $col) {
                 if ($personel->{$col}) {
-                    $legacyPath = storage_path('app/public/' . $personel->{$col});
-                    if (file_exists($legacyPath)) {
-                        @unlink($legacyPath);
-                    }
+                    Storage::disk('local')->delete($personel->{$col});
                 }
             }
             if ($personel->position_id) {
@@ -599,6 +599,10 @@ class Personel extends Component
             'position',
             'actual_department',
             'notes',
+            'kep_pangkat',
+            'tmt_pangkat',
+            'kep_jabatan',
+            'tmt_jabatan',
             'is_status',
             'isEdit',
             'oldPhoto', // Reset old photo path
@@ -689,7 +693,7 @@ class Personel extends Component
 
             $editingPersonel = ModelsPersonel::find($this->personelId);
             if ($editingPersonel) {
-                foreach (self::LEGACY_DOC_COLUMNS as $col => $label) {
+                foreach (ModelsPersonel::LEGACY_DOCUMENT_COLUMNS as $col => $label) {
                     if (!empty($editingPersonel->{$col})) {
                         $legacyDocuments[] = [
                             'column' => $col,

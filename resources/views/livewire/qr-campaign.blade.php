@@ -259,6 +259,23 @@
                                             </label>
                                         </div>
                                     </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold" for="edit-window-days">Batas edit QR (hari)</label>
+                                        <input id="edit-window-days" type="number" min="1" max="65535" step="1"
+                                               class="form-control @error('edit_window_days') is-invalid @enderror"
+                                               wire:model="edit_window_days" aria-describedby="edit-window-days-help">
+                                        <small class="text-muted" id="edit-window-days-help">Dihitung sejak data personel pertama disimpan.</small>
+                                        @error('edit_window_days') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" wire:model="show_downloads_for_active" id="show-downloads-for-active" aria-describedby="show-downloads-for-active-help">
+                                            <label class="form-check-label small" for="show-downloads-for-active">
+                                                Tampilkan unduhan Langkah 5 untuk personel aktif
+                                            </label>
+                                        </div>
+                                        <small id="show-downloads-for-active-help" class="text-muted">Jika dimatikan, unduhan hanya tampil untuk pendaftar baru dan personel nonaktif.</small>
+                                    </div>
                                 </div>
                             </div>
                             <div class="modal-footer">
