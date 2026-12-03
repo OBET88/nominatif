@@ -25,25 +25,36 @@
 
         {{-- ====== FOTO PROFIL ====== --}}
         <div class="col-md-4 mb-4">
+            @php
+                $hasStoredPhoto = is_string($photoFromSession)
+                    && $photoFromSession !== ''
+                    && $photoFromSession !== 'photos/default.png'
+                    && \Illuminate\Support\Facades\Storage::disk('public')->exists($photoFromSession);
+            @endphp
             <div class="form-group row">
                 <label class="col-form-label col-md-4">Foto <span class="text-danger">*</span></label>
                 <div class="col-md-8">
 
-                    @if ($photoFromSession)
+                    @if ($hasStoredPhoto)
                         <div class="d-flex align-items-start gap-3 mb-2">
-                            <img src="{{ asset('storage/' . $photoFromSession) }}" alt="Foto"
-                                 class="rounded shadow-sm flex-shrink-0"
-                                 style="width:72px; height:72px; object-fit:cover;">
+                            <div class="flex-shrink-0">
+                                @include('livewire.partials.personel-photo', [
+                                    'image' => $photo ?: $photoFromSession,
+                                    'photoAlt' => 'Foto',
+                                ])
+                            </div>
                             <div class="small flex-grow-1" style="min-width:0;">
                                 <div class="text-success fw-bold"><i class="fa fa-check-circle me-1"></i>Tersimpan</div>
-                                <div class="text-muted text-truncate mt-1" title="{{ basename($photoFromSession) }}">
-                                    {{ basename($photoFromSession) }}
+                                <div class="text-muted text-truncate mt-1" title="{{ is_object($photo) ? $photo->getClientOriginalName() : basename($photoFromSession) }}">
+                                    {{ is_object($photo) ? $photo->getClientOriginalName() : basename($photoFromSession) }}
                                 </div>
                                 <div class="mt-1 d-flex gap-1">
-                                    <a href="{{ asset('storage/' . $photoFromSession) }}" target="_blank"
-                                       class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.7rem;">
-                                        Buka
-                                    </a>
+                                    @unless (is_object($photo))
+                                        <a href="{{ asset('storage/' . $photoFromSession) }}" target="_blank"
+                                           class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:.7rem;">
+                                            Buka
+                                        </a>
+                                    @endunless
                                     <label class="btn btn-sm btn-outline-secondary py-0 px-2 m-0"
                                            style="cursor:pointer; font-size:.7rem;">
                                         Ganti
@@ -53,19 +64,23 @@
                             </div>
                         </div>
                     @else
+                        <div class="mb-2">
+                            @include('livewire.partials.personel-photo', [
+                                'image' => $photo,
+                                'photoAlt' => 'Foto default',
+                            ])
+                        </div>
                         <input type="file" class="form-control form-control-sm @error('photo') is-invalid @enderror"
                                wire:model="photo" accept="image/*">
                         @if ($photo)
-                            <div class="d-flex align-items-center gap-2 mt-2">
-                                <img src="{{ $photo->temporaryUrl() }}" alt="Preview"
-                                     class="rounded shadow-sm" style="width:48px; height:48px; object-fit:cover;">
-                                <span class="text-success small"><i class="fa fa-check me-1"></i>{{ $photo->getClientOriginalName() }}</span>
+                            <div class="text-success small mt-1">
+                                <i class="fa fa-check me-1"></i>{{ $photo->getClientOriginalName() }}
                             </div>
                         @endif
                     @endif
 
                     @error('photo') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
-                    @unless($photoFromSession)<div class="form-text text-muted small">JPG/PNG, max 2 MB</div>@endunless
+                    @unless($hasStoredPhoto)<div class="form-text text-muted small">JPG/PNG, max 2 MB</div>@endunless
                 </div>
             </div>
         </div>

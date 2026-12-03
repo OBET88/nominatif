@@ -8,6 +8,7 @@ use App\Models\QrCampaign;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class PersonelFormController extends Controller
 {
@@ -223,6 +224,21 @@ class PersonelFormController extends Controller
         return $personel;
     }
 
+    protected function buildPersonelDownloadName(Personel $personel, string $prefix, string $filePath, ?string $fallbackExtFrom = null): string
+    {
+        $prefixSlug = Str::slug($prefix, '_') ?: 'file';
+        $nameSlug = Str::slug((string) ($personel->name ?: 'personel'), '_') ?: 'personel';
+        $nrpSlug = preg_replace('/[^A-Za-z0-9_-]+/', '_', trim((string) $personel->nrp));
+        $nrpSlug = trim((string) $nrpSlug, '_') ?: 'tanpa_nrp';
+
+        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        if ($ext === '' && $fallbackExtFrom) {
+            $ext = strtolower(pathinfo($fallbackExtFrom, PATHINFO_EXTENSION));
+        }
+
+        return $prefixSlug . '_' . $nameSlug . '_' . $nrpSlug . ($ext !== '' ? '.' . $ext : '');
+    }
+
     public function downloadStoredDocument(Personel $personel, int $document)
     {
         $document = $personel->documents()->findOrFail($document);
@@ -230,7 +246,14 @@ class PersonelFormController extends Controller
         $disk = Storage::disk('local');
         abort_unless($disk->exists($document->file_path), 404);
 
-        return $disk->download($document->file_path, $document->original_name ?: null);
+        $filename = $this->buildPersonelDownloadName(
+            $personel,
+            $document->document_name ?: 'dokumen',
+            $document->file_path,
+            $document->original_name
+        );
+
+        return $disk->download($document->file_path, $filename);
     }
 
     public function downloadLegacyDocument(Personel $personel, string $column)
@@ -240,7 +263,13 @@ class PersonelFormController extends Controller
         $disk = Storage::disk('local');
         abort_unless($disk->exists($personel->{$column}), 404);
 
-        return $disk->download($personel->{$column});
+        $filename = $this->buildPersonelDownloadName(
+            $personel,
+            Personel::LEGACY_DOCUMENT_COLUMNS[$column],
+            $personel->{$column}
+        );
+
+        return $disk->download($personel->{$column}, $filename);
     }
 
     public function downloadPhoto(Personel $personel)
@@ -248,7 +277,9 @@ class PersonelFormController extends Controller
         $disk = Storage::disk('public');
         abort_unless($personel->photo && $disk->exists($personel->photo), 404);
 
-        return $disk->download($personel->photo);
+        $filename = $this->buildPersonelDownloadName($personel, 'foto', $personel->photo);
+
+        return $disk->download($personel->photo, $filename);
     }
 
     protected function findPersonelForAdmin(string $nrp): Personel
