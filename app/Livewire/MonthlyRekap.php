@@ -24,7 +24,7 @@ class MonthlyRekap extends Component
 
     public function getRekap()
     {
-        return $this->countedPersonel()->select(
+        return $this->countedPersonel(includePppk: true)->select(
                 'branch_id',
                 'rank_id',
                 'gender_id',
@@ -54,7 +54,7 @@ $ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS
 
     // Pisahkan branch berdasarkan id
     $branchTNI = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();   // branch < 3
-    $branchPNS   = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->where('name', '!=', 'PPPK')->orderBy('id')->get();  // branch >= 3
+    $branchPNS   = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->orderBy('id')->get();  // branch >= 3
 
         $pdf = Pdf::loadView('pdf.monthlyRekap_pdf', [
             'filterLabel' => $this->filterLabel(),
@@ -93,7 +93,7 @@ public function exportExcel()
 
     // Branch
     $branchTNI = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();
-    $branchPNS = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->where('name', '!=', 'PPPK')->orderBy('id')->get();
+    $branchPNS = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->orderBy('id')->get();
 
     return Excel::download(
         new MonthlyRekapExport(
@@ -128,7 +128,7 @@ $ranksPNS = Rank::whereHas('category', fn ($query) => $query->where('name', 'PNS
 
     // Pisahkan branch berdasarkan id
     $branchTNI = Branch::whereHas('category', fn ($query) => $query->where('name', 'TNI'))->orderBy('id')->get();   // branch < 3
-    $branchPNS   = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->where('name', '!=', 'PPPK')->orderBy('id')->get();  // branch >= 3
+    $branchPNS   = Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))->orderBy('id')->get();  // branch >= 3
 
     return view('livewire.monthly-rekap', [
         ...$this->strengthFilterData(),

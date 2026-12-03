@@ -32,7 +32,7 @@ public function getRanks()
 // Method untuk mendapatkan rekap personel berdasarkan pangkat dan jenis kelamin untuk cabang tertentu
 public function getRekapPersonel($branchId)
 {
-    return $this->countedPersonel()->select(
+    return $this->countedPersonel(includePppk: true)->select(
             'rank_id',
             'gender_id',
             'strength_type',
@@ -46,21 +46,24 @@ public function getRekapPersonel($branchId)
 
 private function getCivilianCounts(): array
 {
-    $branches = Branch::whereIn('name', ['PNS', 'CPNS'])->pluck('id', 'name');
+    $branches = Branch::whereIn('name', ['PNS', 'CPNS', 'PPPK'])->pluck('id', 'name');
 
-    return collect(['PNS', 'CPNS'])->map(fn ($name) => $branches->has($name)
+    return collect(['PNS', 'CPNS', 'PPPK'])->map(fn ($name) => $branches->has($name)
         ? $this->getRekapPersonel($branches->get($name))
         : collect())->all();
 }
 
 // Method untuk membangun data rekap dalam format yang mudah digunakan
- public function buildRekap($ranks, $rekap4, $rekap5)
+ public function buildRekap($ranks, $rekap4, $rekap5, $rekap6 = null)
     {
-        return $ranks->map(function ($rank) use ($rekap4, $rekap5) {
+        $rekap6 = $rekap6 ?? collect();
+
+        return $ranks->map(function ($rank) use ($rekap4, $rekap5, $rekap6) {
             $pns = $rekap4->where('rank_id', $rank->id);
             $cpns = $rekap5->where('rank_id', $rank->id);
-            $counts = $pns->concat($cpns);
-            $pnsOrganic = $pns->where('strength_type', 'organic');
+            $pppk = $rekap6->where('rank_id', $rank->id);
+            $counts = $pns->concat($cpns)->concat($pppk);
+            $pnsOrganic = $pns->concat($pppk)->where('strength_type', 'organic');
             $cpnsOrganic = $cpns->where('strength_type', 'organic');
             $bp = $counts->where('strength_type', 'bp');
             $lf = $counts->where('strength_type', 'luar_formasi');
@@ -105,9 +108,9 @@ private function getCivilianCounts(): array
           public function download()
     {
         $ranks  = $this->getRanks();
-        [$rekap4, $rekap5] = $this->getCivilianCounts();
+        [$rekap4, $rekap5, $rekap6] = $this->getCivilianCounts();
 
-        $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
+        $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5, $rekap6);
 
         $grandTotals = $this->getGrandTotals($rekapRanks);
 
@@ -130,9 +133,9 @@ public function exportExcel()
 {
     // Hitung ulang data seperti di render()
     $ranks  = $this->getRanks();
-    [$rekap4, $rekap5] = $this->getCivilianCounts();
+    [$rekap4, $rekap5, $rekap6] = $this->getCivilianCounts();
 
-    $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
+    $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5, $rekap6);
     $grandTotals = $this->getGrandTotals($rekapRanks);
 
     return Excel::download(
@@ -148,9 +151,9 @@ public function exportExcel()
 public function render()
  {
         $ranks  = $this->getRanks();
-        [$rekap4, $rekap5] = $this->getCivilianCounts();
+        [$rekap4, $rekap5, $rekap6] = $this->getCivilianCounts();
 
-        $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5);
+        $rekapRanks = $this->buildRekap($ranks, $rekap4, $rekap5, $rekap6);
 
         $grandTotals = $this->getGrandTotals($rekapRanks);
         return view('livewire.monthly212', [

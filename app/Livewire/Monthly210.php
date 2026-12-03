@@ -32,7 +32,7 @@ public function getRanks()
 // Total per gender
 public function getRekapPersonelGender()
 {
-    return $this->countedPersonel()->select(
+    return $this->countedPersonel(includePppk: true)->select(
             'rank_id',
             'gender_id',
             'marital_status_id',
@@ -45,7 +45,7 @@ public function getRekapPersonelGender()
 // Total per marital status
 public function getRekapPersonelMarital()
 {
-    return $this->countedPersonel()->select(
+    return $this->countedPersonel(includePppk: true)->select(
             'rank_id',
             'gender_id',
             'marital_status_id',
@@ -58,7 +58,7 @@ public function getRekapPersonelMarital()
 // Total anak per rank
 public function getRekapPersonelChildren()
 {
-    return $this->countedPersonel()->select(
+    return $this->countedPersonel(includePppk: true)->select(
             'rank_id',
             DB::raw('SUM(children) as total_children')
         )

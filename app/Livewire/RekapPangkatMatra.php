@@ -38,7 +38,7 @@ public function getRanks()
 // Method untuk mendapatkan rekap personel berdasarkan pangkat dan jenis kelamin untuk cabang tertentu
 public function getRekapPersonel()
 {
-    return $this->countedPersonel()->select(
+    return $this->countedPersonel(includePppk: true)->select(
             'rank_id',
             'gender_id',
             'branch_id',
@@ -59,7 +59,7 @@ public function buildRekap($ranks, $rekap, $rekap2, $rekap3)
     $alId = $matraIds->get('TNI AL');
     $auId = $matraIds->get('TNI AU');
     $pnsBranchIds = \App\Models\Branch::whereHas('category', fn ($query) => $query->where('name', 'PNS'))
-        ->where('name', '!=', 'PPPK')->pluck('id');
+        ->pluck('id');
     $pnsCounts = $rekap->whereIn('branch_id', $pnsBranchIds);
 
     return $ranks->map(function ($rank) use ($ranks, $rekap, $rekap2, $rekap3, $adId, $alId, $auId, $pnsCounts) {
