@@ -115,7 +115,7 @@
                                     <td>{{ $personel->strengthTypeLabel() }}</td>
                                     <td>{{ $personel->rank->name ?? '-' }}</td>
                                     <td>{{ $personel->position->name ?? '-' }}</td>
-                                    <td>{{ $positionDepartmentLabel ?? '-' }}</td>
+                                    <td>{{ $personel->position?->department?->name ?? '-' }}</td>
                                     <td><small class="text-muted">{{ \Illuminate\Support\Carbon::parse($personel->date_of_birth)->format('d M Y') }}</small></td>
                                     <td>{{ $personel->position->level->name ?? '-' }}</td>
                                     <td>{{ $personel->religion->name ?? '-' }}</td>
@@ -655,8 +655,15 @@
                 <div class="modal-body">
                     @if ($viewingPersonel)
                         <div class="row mb-3 align-items-center">
-                            <div class="col-auto">
+                            <div class="col-auto text-center">
                                 @include('livewire.partials.personel-photo', ['image' => $viewingPersonel->photo, 'photoAlt' => $viewingPersonel->name])
+                                @if ($viewingPersonel->photo && \Illuminate\Support\Facades\Storage::disk('public')->exists($viewingPersonel->photo))
+                                    <div class="mt-1">
+                                        <a href="{{ route('personel.photo.download', $viewingPersonel->id) }}" class="btn btn-xs btn-outline-secondary">
+                                            <i class="fa fa-download me-1"></i> Download Foto
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                             <div class="col">
                                 <h5 class="mb-1 fw-bold">{{ $viewingPersonel->name }}</h5>
@@ -713,6 +720,46 @@
                         <div class="border-top pt-3 mb-3">
                             <h6 class="text-primary fw-bold">Catatan</h6>
                             <div class="text-break" style="white-space: pre-wrap;">{{ $viewingPersonel->notes ?: '—' }}</div>
+                        </div>
+
+                        @php
+                            $viewLegacyDocs = collect(\App\Models\Personel::LEGACY_DOCUMENT_COLUMNS)
+                                ->filter(fn ($label, $col) => !empty($viewingPersonel->{$col}));
+                        @endphp
+                        <div class="border-top pt-3 mb-3">
+                            <h6 class="text-primary fw-bold mb-2">
+                                <i class="fa fa-folder-open me-1"></i> Dokumen Terupload
+                            </h6>
+                            @if ($viewLegacyDocs->isNotEmpty() || $viewingPersonel->documents->isNotEmpty())
+                                <div class="list-group list-group-flush">
+                                    @foreach ($viewLegacyDocs as $col => $label)
+                                        <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2 border rounded mb-1">
+                                            <div class="small text-truncate mr-2">
+                                                <span class="badge badge-info mr-1">{{ $label }}</span>
+                                                <span class="text-muted">{{ basename($viewingPersonel->{$col}) }}</span>
+                                            </div>
+                                            <a href="{{ route('personel.legacy-documents.download', ['personel' => $viewingPersonel->id, 'column' => $col]) }}" target="_blank"
+                                               class="btn btn-sm btn-outline-primary flex-shrink-0">
+                                                <i class="fa fa-download me-1"></i> Download
+                                            </a>
+                                        </div>
+                                    @endforeach
+                                    @foreach ($viewingPersonel->documents as $doc)
+                                        <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2 border rounded mb-1">
+                                            <div class="small text-truncate mr-2">
+                                                <span class="badge badge-success mr-1">{{ $doc->document_name }}</span>
+                                                <span class="text-muted">{{ $doc->original_name ?: basename($doc->file_path) }}</span>
+                                            </div>
+                                            <a href="{{ route('personel.documents.download', ['personel' => $viewingPersonel->id, 'document' => $doc->id]) }}" target="_blank"
+                                               class="btn btn-sm btn-outline-primary flex-shrink-0">
+                                                <i class="fa fa-download me-1"></i> Download
+                                            </a>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="text-muted small">Belum ada dokumen yang diupload.</div>
+                            @endif
                         </div>
 
                         <div class="border-top pt-3 mb-2">

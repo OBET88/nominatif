@@ -110,6 +110,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', Personel::class)->name('personel');
             Route::get('/{personel}/documents/{document}', [\App\Http\Controllers\PersonelFormController::class, 'downloadStoredDocument'])->name('personel.documents.download');
             Route::get('/{personel}/legacy-documents/{column}', [\App\Http\Controllers\PersonelFormController::class, 'downloadLegacyDocument'])->name('personel.legacy-documents.download');
+            Route::get('/{personel}/photo/download', [\App\Http\Controllers\PersonelFormController::class, 'downloadPhoto'])->name('personel.photo.download');
             Route::get('/download/formulir-inti/{nrp}', [\App\Http\Controllers\PersonelFormController::class, 'print'])->name('formulir-inti.print');
             Route::get('/download/kta-k/{nrp}', [\App\Http\Controllers\PersonelFormController::class, 'printKtaK'])->name('kta-k.print');
             Route::get('/download/ktp-tni/{nrp}', [\App\Http\Controllers\PersonelFormController::class, 'printKtpTni'])->name('ktp-tni.print');

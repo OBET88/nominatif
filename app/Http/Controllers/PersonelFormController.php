@@ -243,6 +243,14 @@ class PersonelFormController extends Controller
         return $disk->download($personel->{$column});
     }
 
+    public function downloadPhoto(Personel $personel)
+    {
+        $disk = Storage::disk('public');
+        abort_unless($personel->photo && $disk->exists($personel->photo), 404);
+
+        return $disk->download($personel->photo);
+    }
+
     protected function findPersonelForAdmin(string $nrp): Personel
     {
         return Personel::where('nrp', $nrp)
