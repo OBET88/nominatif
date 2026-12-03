@@ -135,8 +135,8 @@ class PublicRegister extends Component
         'kep_jabatan.max' => 'Nomor KEP jabatan maksimal 255 karakter.',
         'tmt_pangkat.date_format' => 'Tanggal TMT pangkat tidak valid.',
         'tmt_jabatan.date_format' => 'Tanggal TMT jabatan tidak valid.',
-        'temporaryPosition.required' => 'Jabatan sementara wajib diisi!',
-        'actual_department.required' => 'Departemen aktual wajib diisi!',
+        'temporaryPosition.required' => 'Jabatan wajib diisi!',
+        'actual_department.required' => 'Departemen/Satker wajib diisi!',
         'date_of_joining.required' => 'Tanggal bergabung wajib diisi!',
     ];
 
@@ -794,7 +794,7 @@ class PublicRegister extends Component
             if (! is_string($temporaryPosition) || trim($temporaryPosition) === '' || mb_strlen($temporaryPosition) > 255) {
                 DB::rollBack();
                 $this->step = 3;
-                $this->addError('temporaryPosition', 'Isi jabatan sementara sebelum mengirim registrasi.');
+                $this->addError('temporaryPosition', 'Isi jabatan sebelum mengirim registrasi.');
                 return;
             }
 

@@ -30,7 +30,7 @@
         </div>
         <div class="col-md-6">
             <div class="form-group row">
-                <label class="col-form-label col-md-5" for="temporary-position">Jabatan sementara <span class="text-danger">*</span></label>
+                <label class="col-form-label col-md-5" for="temporary-position">Jabatan <span class="text-danger">*</span></label>
                 <div class="col-md-7">
                     <input type="text" class="form-control @error('temporaryPosition') is-invalid @enderror"
                            id="temporary-position" wire:model="temporaryPosition" maxlength="255" required>
@@ -64,12 +64,12 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group row">
-                <label class="col-form-label col-md-5" for="actual_department">Departemen <span class="text-danger">*</span></label>
+                <label class="col-form-label col-md-5" for="actual_department">Departemen/Satker <span class="text-danger">*</span></label>
                 <div class="col-md-7">
                     <select class="form-control select2-searchable @error('actual_department') is-invalid @enderror" id="actual_department" wire:model="actual_department">
                         <option value="">Pilih</option>
                         @foreach ($departments as $dept)
-                            <option value="{{ $dept->id }}">{{ $dept->name }}</option>
+                            <option value="{{ $dept->id }}">{{ collect([$dept->name, $dept->alias1, $dept->alias2, $dept->alias3])->filter(fn ($part) => filled($part))->implode(' - ') }}</option>
                         @endforeach
                     </select>
                     @error('actual_department') <div class="invalid-feedback">{{ $message }}</div> @enderror

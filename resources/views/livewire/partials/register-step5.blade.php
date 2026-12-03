@@ -75,15 +75,11 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-4 text-center">
-                            @if ($photo)
-                                <img src="{{ $photo->temporaryUrl() }}" alt="Foto" class="img-thumbnail" style="max-width: 100px;">
-                                <p class="small mt-1">Foto Profil ✓</p>
-                            @elseif($photoFromSession)
-                                <img src="{{ asset('storage/' . $photoFromSession) }}" alt="Foto" class="img-thumbnail" style="max-width: 100px;">
-                                <p class="small mt-1">Foto Profil ✓ <span class="text-muted small">(dari sesi sebelumnya)</span></p>
-                            @else
-                                <div class="text-muted"><i class="fa fa-user fa-2x"></i><br>Foto Profil ✗</div>
-                            @endif
+                            @include('livewire.partials.personel-photo', [
+                                'image' => $photo ?: $photoFromSession,
+                                'photoAlt' => 'Foto profil',
+                            ])
+                            <p class="small mt-2 mb-3">Foto Profil</p>
                         </div>
                         <div class="col-md-8">
                             <p class="small mb-1"><strong>Dokumen Pendukung:</strong></p>
