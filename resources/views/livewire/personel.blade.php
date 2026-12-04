@@ -209,7 +209,16 @@
     {{-- ─── Modal Add / Edit ─── --}}
     <div wire:ignore.self class="modal fade" id="modal-form" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
+            <div class="modal-content" style="position: relative;">
+                <div wire:loading.flex wire:target="getOne"
+                     class="align-items-center justify-content-center text-center"
+                     style="position: absolute; inset: 0; z-index: 10; background: rgba(255, 255, 255, .92);">
+                    <div class="text-primary">
+                        <i class="fa fa-spinner fa-spin fa-2x mb-2"></i>
+                        <div class="font-weight-bold">Memuat data personel...</div>
+                        <small class="text-muted">Mohon tunggu sebentar</small>
+                    </div>
+                </div>
                 <div class="modal-header">
                     <h5 class="modal-title">
                         <i class="fa fa-{{ $isEdit ? 'edit' : 'plus' }} me-1 text-primary"></i>

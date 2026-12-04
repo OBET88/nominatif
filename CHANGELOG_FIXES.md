@@ -5,6 +5,11 @@
 
 <!-- ENTRI BARU DI BAWAH BARIS INI -->
 
+### Fix #20 — Modal Edit Personel: Tampilkan Status Loading Saat Memuat Data
+| Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | `resources/views/livewire/personel.blade.php` | Modal edit langsung terbuka sebelum request selesai sehingga field yang masih kosong terlihat seperti data hilang atau error | Tombol edit membuka modal Bootstrap bersamaan dengan aksi Livewire `getOne`; belum ada indikator visual selama request berlangsung | Tambahkan overlay loading bertarget `getOne` yang menutupi modal, menampilkan spinner dan pesan "Memuat data personel...", serta mencegah interaksi sampai data selesai | `php artisan view:cache` berhasil; `git diff --check` berhasil | Modal yang dibuka sebelum respons server harus memiliki state loading eksplisit agar state sementara tidak disalahartikan sebagai data kosong | `personel`, `edit-modal`, `loading`, `getOne`, `spinner` | working tree |
+
 ### Fix #19 — Modal Edit Personel: Jabatan dari Database Tidak Terpilih
 | Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
 |---|---|---|---|---|---|---|---|---|
