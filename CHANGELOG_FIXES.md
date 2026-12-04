@@ -5,6 +5,11 @@
 
 <!-- ENTRI BARU DI BAWAH BARIS INI -->
 
+### Fix #21 — Modal Edit Personel: Jabatan Tidak Sinkron Setelah Beberapa Kali Edit
+| Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | `resources/views/livewire/personel.blade.php` | Setelah modal edit dipakai beberapa kali, dropdown jabatan kadang tidak memuat jabatan personel sampai halaman direfresh | Elemen `<select>` jabatan dipertahankan oleh DOM Livewire/Bootstrap antar-render modal sehingga opsi dan nilai selected tidak selalu dibangun ulang | Tambahkan `wire:key` dinamis berdasarkan `personelId` dan `position` agar select dibuat ulang setiap konteks edit berubah | `php artisan view:cache` berhasil; `git diff --check` berhasil | Komponen select dinamis dalam modal berulang perlu key yang mencerminkan identitas data dan nilai terpilih | `personel`, `edit-modal`, `position`, `wire-key`, `select-sync` | working tree |
+
 ### Fix #20 — Modal Edit Personel: Tampilkan Status Loading Saat Memuat Data
 | Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
 |---|---|---|---|---|---|---|---|---|

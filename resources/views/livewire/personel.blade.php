@@ -468,7 +468,9 @@
                                         </div>
                                         <div class="col-sm-6 form-group mb-2">
                                             <label class="form-label small fw-semibold">Jabatan <span class="text-danger">*</span></label>
-                                            <select class="form-control" wire:model="position">
+                                            <select class="form-control"
+                                                    wire:key="position-select-{{ $personelId ?? 'new' }}-{{ $position ?? 'none' }}"
+                                                    wire:model="position">
                                                 <option value="">Pilih Jabatan</option>
                                                 @foreach ($positions as $pos)
                                                     <option value="{{ $pos->id }}" @selected((string) $position === (string) $pos->id)>{{ $pos->name }}{{ $pos->department ? ' - ' . ($pos->department->alias3 ? $pos->department->name . ' - ' . $pos->department->alias3 : $pos->department->name) : '' }}</option>
