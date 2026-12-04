@@ -5,6 +5,11 @@
 
 <!-- ENTRI BARU DI BAWAH BARIS INI -->
 
+### Fix #22 — Halaman Personel: State Loading dan State Modal Tidak Konsisten
+| Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | `resources/views/livewire/personel.blade.php` | Saat pencarian, melihat detail, atau edit berulang, UI dapat terlihat kosong/lambat dan state form/detail lama berisiko tertinggal | Request Livewire berjalan asynchronous sementara Bootstrap membuka modal dan DOM mempertahankan elemen form yang sama; tidak ada feedback loading pada hasil pencarian/detail dan klik ganda masih memungkinkan | Tambah overlay loading hasil pencarian, overlay loading detail, `wire:key` form edit berdasarkan konteks personel, serta disable tombol edit/detail selama request terkait | `php -l app/Livewire/Personel.php` OK; `php artisan view:cache` OK; `git diff --check` OK; test suite 1 pass dan 1 gagal pada test lama `/` (302 redirect login vs ekspektasi 200) | Setiap request async yang mengubah konteks tampilan perlu indikator loading, key konteks, dan pencegahan request ganda | `personel`, `search`, `filter`, `modal`, `loading`, `wire-key`, `race-condition` | working tree |
+
 ### Fix #21 — Modal Edit Personel: Jabatan Tidak Sinkron Setelah Beberapa Kali Edit
 | Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
 |---|---|---|---|---|---|---|---|---|

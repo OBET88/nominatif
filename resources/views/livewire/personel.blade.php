@@ -68,7 +68,12 @@
         </div>
 
         {{-- ─── Data Table Card ─── --}}
-        <div class="card mb-4">
+        <div class="card mb-4" style="position: relative;">
+            <div wire:loading.flex wire:target="keywordNrp, keywordName, keywordReligion, keywordLevelId, keywordDepartment"
+                 class="align-items-center justify-content-center text-primary"
+                 style="position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, .78);">
+                <i class="fa fa-spinner fa-spin mr-2"></i> Memuat hasil pencarian...
+            </div>
             <div class="card-body">
                 <div class="form-row mb-3">
                     <div class="col">
@@ -129,6 +134,7 @@
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-info"
                                                     wire:click="viewPersonel({{ $personel->id }})"
+                                                    wire:loading.attr="disabled" wire:target="viewPersonel"
                                                     data-toggle="modal" data-target="#modal-view"
                                                     title="Lihat Detail &amp; Download Formulir">
                                                 <i class="fa fa-eye"></i>
@@ -136,6 +142,7 @@
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-primary"
                                                     wire:click="getOne({{ $personel->id }})"
+                                                    wire:loading.attr="disabled" wire:target="getOne"
                                                     data-toggle="modal" data-target="#modal-form"
                                                     title="Edit Personel">
                                                 <i class="fa fa-pencil"></i>
@@ -228,7 +235,7 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <form wire:submit.prevent="save()">
+                <form wire:key="personel-form-{{ $isEdit ? 'edit-' . ($personelId ?? 'none') : 'create' }}" wire:submit.prevent="save()">
                     <div class="modal-body">
                         <div class="row">
 
@@ -654,7 +661,16 @@
     {{-- ─── Modal View / Baca Detail Personel ─── --}}
     <div wire:ignore.self class="modal fade" id="modal-view" tabindex="-1" role="dialog">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
+            <div class="modal-content" style="position: relative;">
+                <div wire:loading.flex wire:target="viewPersonel"
+                     class="align-items-center justify-content-center text-center"
+                     style="position: absolute; inset: 0; z-index: 10; background: rgba(255, 255, 255, .92);">
+                    <div class="text-info">
+                        <i class="fa fa-spinner fa-spin fa-2x mb-2"></i>
+                        <div class="font-weight-bold">Memuat detail personel...</div>
+                        <small class="text-muted">Mohon tunggu sebentar</small>
+                    </div>
+                </div>
                 <div class="modal-header">
                     <h5 class="modal-title">
                         <i class="fa fa-id-card me-1 text-info"></i> Detail Personel
