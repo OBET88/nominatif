@@ -719,6 +719,20 @@ class Personel extends Component
                 ->find($this->viewPersonelId)
             : null;
 
+        // Keep the current position in the edit options even if its ownership
+        // data is temporarily out of sync with the availability scope.
+        $positions = Position::availableFor($editingPersonel?->id)
+            ->with('department')
+            ->orderBy('name')
+            ->get();
+        if ($editingPersonel?->position_id && ! $positions->contains('id', $editingPersonel->position_id)) {
+            $currentPosition = Position::with('department')->find($editingPersonel->position_id);
+            if ($currentPosition) {
+                $positions->push($currentPosition);
+                $positions = $positions->sortBy('name')->values();
+            }
+        }
+
         return view('livewire.personel', [
             'headSlot' => 'Personel',
             'personels' => $query
@@ -727,7 +741,7 @@ class Personel extends Component
                 ->paginate(6),
             'religions' => Religions::all(),
             'maritalStatuses' => MaritalStatus::all(),
-            'positions' => Position::availableFor($editingPersonel?->id)->with('department')->orderBy('name')->get(),
+            'positions' => $positions,
             'ranks' => $ranks,
             'actualDepartments' => Department::all(),
             'levels' => Level::all(), // Assuming you have a Level model and table

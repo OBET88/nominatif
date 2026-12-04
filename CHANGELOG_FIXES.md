@@ -5,6 +5,11 @@
 
 <!-- ENTRI BARU DI BAWAH BARIS INI -->
 
+### Fix #19 — Modal Edit Personel: Jabatan dari Database Tidak Terpilih
+| Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-04 | `app/Livewire/Personel.php`, `resources/views/livewire/personel.blade.php` | Saat modal edit dibuka, jabatan yang sudah tersimpan tidak tampil sebagai pilihan aktif sehingga user harus memilih ulang | Nilai `position` sudah diisi dari `position_id`, tetapi opsi jabatan saat render tidak dijamin memuat jabatan aktif personel dan `<option>` tidak menandai nilai terpilih secara eksplisit | Pastikan jabatan aktif personel tetap dimasukkan ke koleksi opsi edit, urutkan kembali, dan tambahkan `@selected` berdasarkan nilai `position` | `php -l app/Livewire/Personel.php` OK; `php artisan view:cache` OK; `php artisan test` 1 unit test pass, 1 test feature lama gagal karena `/` mengembalikan 302 ke login | Form edit harus mempertahankan opsi nilai lama dan menandai selected secara eksplisit saat daftar opsi bersifat dinamis | `personel`, `edit-modal`, `position`, `jabatan`, `selected` | working tree |
+
 ### Fix #18c — QR Register Step 4: Flag "File Tersimpan" Di-Overwrite oleh Hook nextStep Saat step Masih 4
 | Tanggal | File | Masalah | Akar | Fix | Verifikasi | Pelajaran | Log Keyword | Deploy |
 |---|---|---|---|---|---|---|---|---|

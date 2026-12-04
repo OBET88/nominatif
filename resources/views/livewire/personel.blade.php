@@ -462,7 +462,7 @@
                                             <select class="form-control" wire:model="position">
                                                 <option value="">Pilih Jabatan</option>
                                                 @foreach ($positions as $pos)
-                                                    <option value="{{ $pos->id }}">{{ $pos->name }}{{ $pos->department ? ' - ' . ($pos->department->alias3 ? $pos->department->name . ' - ' . $pos->department->alias3 : $pos->department->name) : '' }}</option>
+                                                    <option value="{{ $pos->id }}" @selected((string) $position === (string) $pos->id)>{{ $pos->name }}{{ $pos->department ? ' - ' . ($pos->department->alias3 ? $pos->department->name . ' - ' . $pos->department->alias3 : $pos->department->name) : '' }}</option>
                                                 @endforeach
                                             </select>
                                             @error('position') <span class="text-danger small">{{ $message }}</span> @enderror
